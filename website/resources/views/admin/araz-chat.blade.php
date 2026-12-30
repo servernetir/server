@@ -10,6 +10,9 @@
         'unknown'=>'رسید اجرای قبلی مشخص نیست. پیش از پیگیری دوباره، نتیجه را بررسی کنید.',
     ];
     $support=$desk['cases'];
+    $urgent=$support['metrics']['urgent_waiting']??0;
+    $investigate=$support['metrics']['investigation_required']??null;
+    $uncertainDelivery=$support['metrics']['delivery_uncertain']??null;
     $rolesInChat=$desk['people'];
     $pending=count(array_filter($desk['chats'],fn($j)=>in_array($j['state'],['queued','delegated','running','revision'],true)));
     $names=['awaiting_team'=>'منتظر پاسخ تیم','staff_last'=>'آخرین پاسخ از تیم','unknown_last'=>'پیام نامشخص'];
@@ -50,9 +53,18 @@
 #araz-chat .ac-inbox{padding-inline:14px;background:var(--surface)}
 #araz-chat .ac-cards{max-height:300px;overflow:auto;scrollbar-width:thin}
 #araz-chat .ac-case{border-top:1px solid var(--line2);padding:8px 0;font-size:13px}
+#araz-chat [data-scroll="tickets"]{max-height:min(65vh,640px);overscroll-behavior:contain}
+#araz-chat .ac-case .ac-plan{border-inline-start:3px solid var(--tint);padding:5px 10px;margin-block:8px;overflow-wrap:anywhere;line-height:1.9}
+#araz-chat .ac-case .ac-plan summary{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;cursor:pointer}
+#araz-chat .ac-case .ac-plan summary::before{content:'＋';color:var(--tint)}
+#araz-chat .ac-case .ac-plan[open] summary::before{content:'−'}
 #araz-chat .ac-count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:12px 0}
 #araz-chat .ac-count b{display:block;font-size:21px;line-height:1.55}
 #araz-chat .ac-hot{color:var(--attention)}
+#araz-chat .ac-progress{display:flex;align-items:center;gap:8px;color:var(--tint);font-size:12px;margin:6px 0}
+#araz-chat .ac-progress:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+#araz-chat .ac-preview{display:block;color:var(--text);font-weight:400;line-height:2;margin-block:6px;overflow-wrap:anywhere}
+#araz-chat .ac-priority{display:block;padding:7px 14px;font-size:12px;background:var(--sn-tint);border-bottom:1px solid var(--line2);line-height:1.9}
 #araz-chat .ac-form textarea{display:block;border:none;background:transparent;min-height:44px;width:100%;resize:none;max-height:160px;padding:8px 10px;font-size:16px;line-height:1.75;unicode-bidi:plaintext}
 #araz-chat .ac-field{display:flex;align-items:end;gap:4px;border:1px solid var(--line2);border-radius:17px;background:var(--surface2);padding:4px}
 #araz-chat .ac-field:focus-within{border-color:var(--tint)}
@@ -102,16 +114,33 @@
             <div><b>آراز و تیم شما</b><small>{{ $pending?fa_num($pending).' گفت‌وگو در جریان':'آخرین اجرای پایش · '.$clock($desk['pulse']) }}</small></div>
             <button type="button" data-wide aria-pressed="false">نمای متمرکز</button>
         </div>
+        <div class="ac-priority" data-priority role="status" @if(!$urgent && !$investigate && !$uncertainDelivery) hidden @endif>
+            @if($urgent)
+                <b class="ac-hot">{{ fa_num($urgent) }} تیکت با اولویت بالا یا فوری منتظر تیم است.</b>
+            @endif
+            @if($investigate)
+                <span>{{ fa_num($investigate) }} تیکت نیاز به بررسی فنی دارد.</span>
+            @endif
+            @if($uncertainDelivery)
+                <span>تحویل پاسخ {{ fa_num($uncertainDelivery) }} تیکت نامشخص است. پیش از ارسال مجدد بررسی کنید.</span>
+            @endif
+            @if($urgent || $investigate || $uncertainDelivery)
+                <a href="{{ url('/admin/tickets') }}">مشاهدهٔ صف</a>
+                <small> · {{ $clock($desk['monitor']['support']['at']) }} تهران</small>
+            @endif
+        </div>
         <div class="ac-stream" data-scroll="chat" role="log" aria-live="polite" aria-label="پیام‌ها و نتیجهٔ واگذاری" tabindex="0">
             @forelse($desk['chats'] as $id=>$msg)
                 @php
                     $isCorrection=!empty($msg['correction']);
                     $isTemplate=($msg['marketing_item']??null)==='template';
                     $parts=$desk['parts'][$id]??[];
+                    $ongoing=in_array($msg['state'],['queued','delegated','running','revision'],true);
+                    $readyCount=count(array_filter($parts,fn($p)=>$p['state']==='accepted'));
                     $answer=$msg['answer']??$msg['review']??$explain[$msg['state']]??$states[$msg['state']]??'در انتظار بررسی';
                     $canReply=$msg['state']==='accepted' && !empty($msg['answer']);
                 @endphp
-                <article data-thread="{{ $id }}">
+                <article data-thread="{{ $id }}" @if(!empty($msg['receipt'])) data-receipt="{{ $msg['receipt'] }}" @endif>
                     <div class="ac-msg ac-mine">
                         <div class="ac-meta">
                             <b>{{ $isCorrection?($isTemplate?'اصلاح قالب‌های گرافیکی':'اصلاح هویت برند'):(!empty($msg['reply_to'])?'پیگیری شما':'شما') }}</b>
@@ -126,16 +155,34 @@
                         @endif
                         <div class="ac-answer" dir="auto">{{ $msg['brief'] }}</div>
                     </div>
-                    <div class="ac-meta"><b>آراز</b><span class="badge {{ $msg['state'] }}">{{ $states[$msg['state']]??'نامشخص' }}</span>
+                    <div class="ac-meta"><b>آراز</b><span class="badge {{ $msg['state'] }}">{{ $msg['phase']??$states[$msg['state']]??'نامشخص' }}</span>
                         @if(!empty($msg['finished']))<small><bdi>{{ $clock($msg['finished']) }}</bdi></small>@endif
                     </div>
                     <div class="ac-msg">
+                        @if($ongoing && $parts)
+                            <div class="ac-progress">{{ fa_num($readyCount) }} از {{ fa_num(count($parts)) }} گزارش پذیرفته شده</div>
+                        @endif
                         @foreach($parts as $part)
-                            <details data-key="report-{{ $part['id'] }}"><summary><span>{{ $rolesInChat[$part['role']]['name']??'مدیر' }} · {{ $states[$part['state']]??'نامشخص' }}</span></summary>
-                                <div class="ac-answer" dir="auto">{{ $part['answer']??$part['review']??'در انتظار بررسی آراز' }}</div>
-                            </details>
+                            @php
+                                $partReady=$part['state']==='accepted' && !empty($part['answer']);
+                                $partLabel=($rolesInChat[$part['role']]['name']??'مدیر').' · '.($part['phase']??$states[$part['state']]??'نامشخص');
+                            @endphp
+                            @if(isset($part['phase']))
+                                <div class="ac-hint">{{ $partLabel }}</div>
+                            @else
+                                <details data-key="report-{{ $part['id'] }}">
+                                    <summary>{{ $partLabel }}
+                                        @if($ongoing && $partReady)
+                                            <span class="ac-short ac-preview" dir="auto">{{ \Illuminate\Support\Str::limit($part['answer'],245) }}</span>
+                                        @endif
+                                    </summary>
+                                    <div class="ac-answer" dir="auto">{{ $partReady?$part['answer']:($part['review']??'در انتظار بررسی آراز') }}</div>
+                                </details>
+                            @endif
                         @endforeach
-                        @if(mb_strlen($answer)>620)
+                        @if($ongoing && $parts)
+                            <small class="ac-hint">{{ $readyCount?'گزارش پذیرفته‌شده را می‌توانید همین حالا باز کنید.':'گزارش هر مدیر پس از بازبینی همین‌جا نمایش داده می‌شود.' }}</small>
+                        @elseif(mb_strlen($answer)>620)
                             <details data-key="long-{{ $id }}"><summary><span class="ac-short">{{ \Illuminate\Support\Str::limit($answer,235) }} · متن کامل</span><span class="ac-long">نمایش کوتاه</span></summary>
                                 <div class="ac-answer" dir="auto">{{ $answer }}</div>
                             </details>
@@ -208,7 +255,21 @@
                     @forelse($support['cards'] as $card)
                         <div class="ac-case">
                             <div class="between"><a href="{{ url('/admin/tickets/'.$card['id']) }}">تیکت {{ fa_num($card['id']) }}</a><b>{{ $names[$card['side']] }}</b></div>
-                            <small>{{ ['urgent'=>'فوری','high'=>'بالا','normal'=>'عادی','low'=>'کم'][$card['priority']] }} · {{ $card['minutes']===null?'زمان نامعلوم':fa_num($card['minutes']).' دقیقه از آخرین پیام' }}</small>
+                            <small @if($card['side']==='awaiting_team' && in_array($card['priority'],['urgent','high'],true)) class="ac-hot" @endif>اولویت {{ ['urgent'=>'فوری','high'=>'بالا','normal'=>'عادی','low'=>'کم'][$card['priority']] }} · {{ $card['minutes']===null?'زمان نامعلوم':fa_num($card['minutes']).' دقیقه از آخرین پیام' }}</small>
+                            @if(!empty($card['reports']))
+                                <div class="between"><b>مسئول پیگیری · رها</b><small>{{ $card['handoff'] }}</small></div>
+                                <div class="{{ $card['blocked'] ? 'ac-hot' : 'ac-progress' }}">{{ $card['decision'] }}</div>
+                                <small>بازبینی آراز · {{ fa_num($card['done']) }} از {{ fa_num(count($card['reports'])) }} گزارش پذیرفته شد</small>
+                                @foreach($card['reports'] as $report)
+                                    <details class="ac-plan" data-key="case-{{ $card['id'] }}-{{ $loop->index }}">
+                                        <summary><b>{{ $report['name'] }}</b><span>{{ ['waiting'=>'منتظر ارجاع','paused'=>'مدیر متوقف است','unknown'=>'رسید نامعلوم','accepted'=>'پیشنهاد تأیید شد','blocked'=>'نیازمند بررسی','rejected'=>'نیازمند اصلاح'][$report['state']]??$states[$report['state']]??'نامشخص' }}</span></summary>
+                                        <small>{{ $report['task'] }}</small>
+                                        @if($report['answer'])<p>{{ $report['answer'] }}</p>@endif
+                                        @if($report['reason'])<p class="ac-hot">{{ $report['reason'] }}</p>@endif
+                                    </details>
+                                @endforeach
+                                <small>گزارش‌ها پیشنهاد داخلی‌اند. ارسال پاسخ و رفع مشکل جداگانه بررسی می‌شوند.</small>
+                            @endif
                             <p>{{ $card['step'] }}</p>
                         </div>
                     @empty
@@ -246,11 +307,38 @@
                 </details>
             @endforeach
         </div>
+        @if(isset($desk['gateway']))
+            @php
+                $gateway=$desk['gateway'];
+                $lastCall=$gateway['latest'];
+            @endphp
+            <div class="box" data-araz-gateway>
+                <div class="between"><h3>درگاه هوش مصنوعی سرورنت</h3><small dir="ltr">AI Gateway</small></div>
+                @if($lastCall)
+                    <p class="ac-meta">آخرین پاسخ مدل
+                        <bdi>{{ $lastCall['provider']??'مسیر ثبت‌نشده' }}</bdi>
+                        <bdi>{{ $clock($lastCall['at'],'H:i:s') }}</bdi>
+                        @if($lastCall['ms']!==null)
+                            <span>{{ fa_num(number_format($lastCall['ms']/1000,1)) }} ثانیه</span>
+                        @endif
+                    </p>
+                @endif
+                @if($gateway['incident'])
+                    <p class="ac-hint">آراز از ساعت <bdi>{{ $clock($gateway['incident'],'m/d H:i') }}</bdi> به‌دلیل خطای اعتبار، OpenRouter را تا تأیید رفع مشکل کنار گذاشته است. فقط مسیرهای مجاز دیگر بررسی می‌شوند.</p>
+                @elseif(!empty($desk['backupRoute']))
+                    <p class="ac-hint">چند پاسخ نامعلوم ثبت شده است. آراز فعلاً مسیرهای دیگر را بررسی می‌کند.</p>
+                @endif
+                @if($gateway['unresolved'])
+                    <p class="ac-hint">{{ fa_num($gateway['unresolved']) }} مأموریت منتظر بررسی رسید است. درخواست نامعلوم خودکار تکرار نمی‌شود.</p>
+                @endif
+                <details data-key="gateway-usage">
+                    <summary>{{ fa_num($gateway['completed']) }} پاسخ مدل در ۲۴ ساعت گذشته</summary>
+                    <small>برای {{ fa_num($gateway['receipts']) }} پاسخ، شناسهٔ پیگیری ثبت شده است. زمان هر فراخوانی از ارسال تا دریافت پاسخ محاسبه می‌شود. یک گفت‌وگو می‌تواند چند فراخوانی داشته باشد.</small>
+                </details>
+            </div>
+        @endif
     </aside>
     <div class="ac-queue">
-        @if(!empty($desk['backupRoute']))
-            <p class="notice">مسیر جایگزین برای پردازش‌های تازه فعال است. پاسخ‌های نامعلوم قبلی خودکار تکرار نمی‌شوند.</p>
-        @endif
         @include('admin.araz-queue', ['flow'=>$desk['flow']])</div>
 </div>
 @if(!$fragment)
@@ -280,6 +368,7 @@
             <button type="submit" class="primary" @disabled(!$desk['chatOpen'])>ارسال</button>
         </div>
         <p data-result role="status" hidden></p>
+        <button type="button" class="ac-option" data-separate hidden>ادامهٔ ویرایش به‌عنوان پیام جدا</button>
         <div class="between">
             <small id="ac-privacy">بدون نشانی، اطلاعات مشتری یا رمز. پردازش پیام هزینه دارد.</small>
             <small class="ac-desktop"><bdi>Enter</bdi> ارسال · <bdi>Shift + Enter</bdi> سطر بعد</small>
@@ -298,7 +387,7 @@
     const find=selector=>root.querySelector(selector);
     const form=find('form.ac-form'), fields=form.elements, input=fields.brief, file=fields.picture;
     const context=find('[data-context]'), result=find('[data-result]'), sync=find('[data-sync]');
-    const send=form.querySelector('button[type="submit"]'), jump=find('[data-bottom]');
+    const send=form.querySelector('button[type="submit"]'), jump=find('[data-bottom]'), separate=find('[data-separate]');
     const feed=()=>find('[data-chat-feed]'), stream=()=>find('[data-scroll="chat"]');
     const status=(text,error=false)=>{
         result.textContent=text;
@@ -306,6 +395,35 @@
         result.className=error?'ac-hot':'ac-hint';
     };
     let sending=false, follow=true, etag='', failures=0, timer, reading=null, forceBottom=false;
+    let uncertain=null;
+    // Keep this in memory only. Reconcile a lost acknowledgement with an
+    // authenticated GET, never by automatically repeating a chargeable POST.
+    const snapshot=()=>({id:fields.request_id.value,text:input.value,manager:fields.mention.value,
+        reply:fields.reply_to.value,image:file.files[0]});
+    const unchanged=p=>p.id===fields.request_id.value && p.text===input.value &&
+        p.manager===fields.mention.value && p.reply===fields.reply_to.value && p.image===file.files[0];
+    async function receiptTag(id){
+        try{
+            const bytes=new TextEncoder().encode('chat-'+id);
+            const hash=await crypto.subtle.digest('SHA-256',bytes);
+            return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+        }catch{return '';}
+    }
+    const advanceRequest=()=>{
+        uncertain=null;
+        separate.hidden=true;
+        send.textContent='ارسال';
+        fields.request_id.value=crypto.randomUUID();
+    };
+    const delivered=packet=>{
+        const keepDraft=!unchanged(packet);
+        advanceRequest();
+        if(!keepDraft){
+            input.value='';file.value='';fields.mention.value='';
+            setPicture();resize();selectReply('','');follow=true;forceBottom=true;
+        }
+        status(keepDraft?'پیام قبلی ثبت شد. ویرایش شما برای پیام بعدی حفظ شد.':'پیام ثبت شد.');
+    };
     // Keep an unsubmitted resource request intact across manager updates.
     const edited=el=>Array.from(el.querySelectorAll('input:not([type="hidden"]),textarea,select')).some(n=>{
         if(n.tagName==='SELECT') return Array.from(n.options).some(o=>o.selected!==o.defaultSelected)&&
@@ -332,7 +450,7 @@
     };
     const continueThread=()=>{
         // Never redirect an in-progress draft to a different message during a refresh.
-        if(!follow||input.value||file.files.length||fields.mention.value||sending) return;
+        if(!follow||input.value||file.files.length||fields.mention.value||sending||uncertain) return;
         const id=feed().dataset.auto;
         const button=Array.from(root.querySelectorAll('[data-reply]')).find(el=>el.dataset.reply===id);
         selectReply(button?id:'',button?.dataset.preview||'');
@@ -369,6 +487,16 @@
     root.addEventListener('click',event=>{
         const el=event.target.closest('button');
         if(!el||sending||el.closest('.ac-queue')) return;
+        if(el===separate && uncertain){
+            separate.hidden=true;
+            if(!unchanged(uncertain)){
+                advanceRequest();
+                follow=false;
+                status('پیام قبلی ممکن است ثبت شده باشد. متن ویرایش‌شده هنوز ارسال نشده است.');
+                input.focus();
+            }
+            return;
+        }
         if(el.hasAttribute('data-refresh')) refresh(true);
         if(el.hasAttribute('data-wide')) toggleRoom();
         if(el===jump) scrollEnd();
@@ -432,8 +560,8 @@
     function schedule(){
         clearTimeout(timer);
         if(document.hidden||sending||reading) return;
-        const pending=Number(feed().dataset.pending)>0;
-        const delay=failures?Math.min(90000,5000*2**failures):(pending?4500:30000);
+        const pending=Number(feed().dataset.pending)>0 || (uncertain && Date.now()<uncertain.until);
+        const delay=failures?Math.min(90000,5000*2**failures):(pending?2200:30000);
         timer=setTimeout(()=>refresh(),delay);
     }
     function updateCounters(response){
@@ -456,6 +584,9 @@
         // Keep unchanged turns in place. A heartbeat must not re-announce the entire history or reload private images.
         const items=new Map(Array.from(log.children,n=>[n.dataset.thread,n]));
         const latest=Array.from(incoming.children);
+        if(uncertain?.tag && latest.some(n=>n.dataset.receipt===uncertain.tag)){
+            delivered(uncertain);
+        }
         const ids=new Set(latest.map(n=>n.dataset.thread));
         for(const [id,n] of items) if(!ids.has(id)) n.remove();
         let changed=false;
@@ -473,8 +604,9 @@
         const label=next.querySelector('.ac-bar small').textContent;
         if(find('.ac-bar small').textContent!==label) find('.ac-bar small').textContent=label;
         let deferred=false;
-        for(const selector of ['.ac-side','.ac-inbox','.ac-queue']){
+        for(const selector of ['[data-priority]','.ac-side','.ac-inbox','.ac-queue']){
             const current=find(selector), newer=next.querySelector(selector);
+            if(!current||!newer) continue;
             if(current.isEqualNode(newer)) continue;
             if(current.matches(':focus-within')||edited(current)) deferred=true;
             else current.replaceWith(newer);
@@ -538,6 +670,12 @@
         if(chat&&!input.value.trim()){input.focus();status('متن پیام را بنویسید.',true);return;}
         if(chat) parseMention(true);
         if(chat&&input.value.includes('@')){status('مدیر را از فهرست انتخاب کنید و نشانی یا مشخصات شخصی را ننویسید.',true);return;}
+        if(chat && uncertain && !unchanged(uncertain)){
+            separate.hidden=false;
+            status('رسید قبلی هنوز مشخص نیست. برای تلاش دوباره متن، مدیر، پاسخ و پیوست قبلی را حفظ کنید. برای پیام جدا ابتدا ویرایش را تأیید کنید.',true);
+            return;
+        }
+        const packet=chat?snapshot():null;
         const body=new FormData(source);
         if(chat&&!file.files.length) body.delete('picture');
         if(!chat){
@@ -562,21 +700,21 @@
                         (data?.errors?.picture?'تصویر قابل پذیرش نیست. قالب و حجم آن را بررسی کنید.':'متن را بررسی کنید. نشانی و اطلاعات حساس مجاز نیست.'),
                     429:'کمی صبر کنید و دوباره امتحان کنید.'};
                 if(!messages[response.status]) throw Error();
-                if(chat&&response.status===409) fields.request_id.value=crypto.randomUUID();
+                if(chat&&response.status===409&&!uncertain) advanceRequest();
                 status(messages[response.status],true);
                 return;
             }
             if(!data||!/^[a-f0-9]{24}$/.test(data.id)) throw Error();
-            if(chat){
-                fields.request_id.value=crypto.randomUUID();
-                input.value='';file.value='';fields.mention.value='';
-                setPicture();resize();selectReply('','');follow=true;forceBottom=true;
-            }
+            if(chat) delivered(packet);
+            else status('نظر شما دربارهٔ پاسخ ثبت شد.');
             success=true;
-            status(chat?'پیام ثبت شد.':'نظر شما دربارهٔ پاسخ ثبت شد.');
         }catch(error){
             // Ambiguous delivery: preserve the same request UUID and draft on retry.
-            status('رسید به دست نرسید. ابتدا پیام‌ها را بررسی کنید. برای تلاش دوباره همین درخواست را بدون تغییر بفرستید.',true);
+            if(chat){
+                uncertain={...packet,tag:await receiptTag(packet.id),until:Date.now()+24000};
+                send.textContent='تلاش دوباره';
+                status('رسید به دست نرسید. ثبت پیام را بررسی می‌کنم. برای ارسال مجدد با همان شناسه، پیام را تغییر ندهید و «تلاش دوباره» را بزنید.',true);
+            }else status('رسید نظر به دست نرسید. وضعیت پاسخ را دوباره بررسی کنید.',true);
         }finally{
             clearTimeout(timeout);
             controls.forEach(n=>n.disabled=false);

@@ -440,7 +440,22 @@ class ArvanTrafficMeterTest extends TestCase
         $this->checkClosedRetry(false, true);
     }
 
-    private function checkClosedRetry(bool $change, bool $repeat): void
+    public function test_live_cycle_restarts_with_an_independent_page_boundary(): void
+    {
+        $this->checkClosedRetry(false, false, true);
+    }
+
+    public function test_live_cycle_cannot_change_identity_on_retry(): void
+    {
+        $this->checkClosedRetry(true, false, true);
+    }
+
+    public function test_live_duplicate_after_one_retry_is_still_quarantined(): void
+    {
+        $this->checkClosedRetry(false, true, true);
+    }
+
+    private function checkClosedRetry(bool $change, bool $repeat, bool $live = false): void
     {
         Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
         $snapshot = $this->splitCycleSnapshot();
@@ -454,33 +469,93 @@ class ArvanTrafficMeterTest extends TestCase
         }
         $oldId = $old['cycle']['id'];
         $reads = 0;
-        Http::fake(function ($request) use (&$reads, $change, $repeat, $old, $oldId, $new) {
+        Http::fake(function ($request) use (&$reads, $change, $repeat, $old, $oldId, $new, $live) {
             $this->assertSame('GET', $request->method());
             $isOld = str_contains($request->url(), $oldId);
-            $cycle = $isOld ? $old['cycle'] : $new['cycle'];
+            $cycle = ($isOld || $live) ? $old['cycle'] : $new['cycle'];
             if (! str_contains($request->url(), '/usage-items')) {
                 if ($isOld && ++$reads > 2 && $change) { $cycle['invoiceId'] = 'another-invoice'; }
                 return Http::response(['data' => $cycle]);
             }
             $page = (int) $request['page'];
+            $size = (int) $request['perPage'];
+            $this->assertSame($live && $reads > 2 ? 15 : 20, $size);
             $rows = $isOld ? $old['rows'] : $new['rows'];
             if ($isOld && ($reads === 1 || $repeat)) { $rows[20] = $rows[0]; }
-            return Http::response(['data' => array_slice($rows, ($page - 1) * 20, 20),
+            return Http::response(['data' => array_slice($rows, ($page - 1) * $size, $size),
                 'meta' => ['pagination' => ['current' => $page, 'totalPages' => $isOld ? 2 : 1, 'totalItems' => count($rows)]]]);
         });
         $source = app(ArvanTrafficSource::class);
-        $result = $source->fetch([$oldId => ['pending' => true]]);
+        $result = $source->fetch($live ? [] : [$oldId => ['pending' => true]]);
         $this->assertSame(4, $reads);
-        $this->assertSame($new['rows'], $result['reports'][0]['rows']);
+        if (! $live) {
+            $this->assertSame($new['rows'], $result['reports'][0]['rows']);
+        }
+        $checked = $result['reports'][$live ? 0 : 1];
         if ($change || $repeat) {
-            $this->assertArrayNotHasKey('rejected_pagination', $result['reports'][1]);
+            $this->assertArrayNotHasKey('rejected_pagination', $checked);
             $this->expectException(\RuntimeException::class);
             $this->expectExceptionMessage('Duplicate or missing supplier component');
         } else {
-            $this->assertSame($old['rows'], $result['reports'][1]['rows']);
-            $this->assertSame($old['rows'][0], $result['reports'][1]['rejected_pagination'][20]);
+            $this->assertSame($old['rows'], $checked['rows']);
+            $this->assertSame($old['rows'][0], $checked['rejected_pagination'][20]);
         }
         $source->validate($result);
+    }
+
+    public function test_zero_byte_timeout_discards_partial_pages_before_one_complete_reread(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out after 30011 milliseconds with 0 bytes received', 2, true);
+    }
+
+    public function test_second_timeout_is_not_replayed(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out after 30011 milliseconds with 0 bytes received', 2, false);
+    }
+
+    public function test_partial_transport_failure_and_tls_do_not_trigger_a_reread(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out with 100 bytes received', 1, false);
+        $this->checkTimeoutRestart('cURL error 60: certificate failure', 1, false);
+    }
+
+    private function checkTimeoutRestart(string $reason, int $attempts, bool $recover): void
+    {
+        Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
+        $report = $this->snapshot()['reports'][0];
+        $starts = 0;
+        $pages = [];
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(function ($request) use (&$starts, &$pages, $reason, $recover, $report) {
+            $this->assertSame('GET', $request->method());
+            if (! str_contains($request->url(), '/usage-items')) {
+                return Http::response(['data' => $report['cycle']]);
+            }
+            $page = (int) $request['page'];
+            $pages[] = [$page, (int) $request['perPage']];
+            if ($page === 1) {
+                ++$starts;
+            }
+            if ($page === 2) {
+                throw new \Illuminate\Http\Client\ConnectionException($reason);
+            }
+            $good = $recover && $starts === 2;
+            return Http::response(['data' => $good ? $report['rows'] : [['invalid' => true]],
+                'meta' => ['pagination' => ['current' => 1, 'totalPages' => $good ? 1 : 2, 'totalItems' => $good ? 1 : 2]]]);
+        });
+        $source = app(ArvanTrafficSource::class);
+        try {
+            $result = $source->fetch();
+            $this->assertTrue($recover);
+            $this->assertSame([[1, 20], [2, 20], [1, 15]], $pages);
+            $this->assertTrue($result['reports'][0]['recovered_timeout']);
+            $this->assertEquals($report['rows'], $result['reports'][0]['rows']);
+            $source->validate($result);
+        } catch (\Illuminate\Http\Client\ConnectionException $error) {
+            $this->assertFalse($recover);
+            $this->assertSame($reason, $error->getMessage());
+        }
+        $this->assertSame($attempts, $starts);
     }
 
     private function fakeSupplier(array $snapshot): void

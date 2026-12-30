@@ -13,3 +13,8 @@ Run the parts rental feature suite, existing shop and search regressions, the lo
 Use only the reviewed Git commits and the authorized operator channel. The enrollment helper checks the entire installed catalogue and exact before and after fingerprints. It preserves independent entries, requires byte-identical additions in Git and keeps the previous operator under the shared lock. Stop for review on any drift. A capsule cannot authorize enrollment.
 
 Prepare with the installed operator, verify the plan, apply under the active policy and run activate.py on the exact attempt. Check both pools, the six views, all fourteen deployed digests and each backup, then repeat public checks. No global cache flush. For rollback, check for intervening releases, use that attempt with the installed operator, run activation with --phase before and verify both pools and the original pages. Do not remove profiles belonging to other releases.
+
+
+### Active route cache
+
+The dedicated G26 cache plan accepts only the pinned manifest and the reviewed route cache fingerprint. The routes and configuration stay unchanged. Run `route_cache_install.py check parts-rental-20261230 91751b5c2b74ac652dd2dcc9347dda5a7fa5350b13ec7d132d3968204dd5834a` first. Use the same arguments with `install` for publication or `rollback` with `--attempt` for reversal, then activate the corresponding phase. The installed operator still checks and authorizes each operation. While the cache file is held under a private recovery name the site reads its routes from source. Check the original file and route list after restoration. If interrupted, inspect the attempt journal and use `restore` with the printed work folder after checking the route list. Never replace a newer route cache.

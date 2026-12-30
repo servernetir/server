@@ -148,7 +148,10 @@ class CatalogController extends Controller
             $product[$locale]['seo_d'] = $product[$locale]['hero_d'] = __('server-menu.'.($iso ? 'location_intro' : $slug.'_intro'),
                 ['country' => $country ?? '']);
             if ($iso === null) {
-                $product[$locale]['seo_t'] = $product[$locale]['t'].' · '.$product[$locale]['tag'];
+                $product[$locale]['seo_t'] = __('dedicated-guide.title.'.$slug);
+                foreach ($slug === 'hetzner' ? ['series', 'auction', 'setup', 'delivery'] : ['auction', 'setup', 'delivery'] as $question) {
+                    $product['faqs'][] = [$locale => __('dedicated-guide.faq.'.$question)];
+                }
             }
         } elseif (in_array($category, ['vps', 'dedicated'], true)) {
             [$livePlans, $planHrefs] = $this->livePlansFor($category, $slug);

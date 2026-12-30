@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 
 /** Read-only BSC USDT watcher. Database amounts remain integer micro-USDT (6 decimals). */
@@ -56,13 +57,18 @@ class BscWatcher
             return $low;
         });
 
-        if ($last - $first > 160000) {
+        if (! is_int($first) || $first < 0 || $first > $last || $last - $first > 160000) {
             throw new \RuntimeException('BSC scan window exceeds safe limit');
         }
 
         $to = '0x'.str_pad(strtolower(substr($address, 2)), 64, '0', STR_PAD_LEFT);
+        $key = 'crypto:bsc:empty:v1:'.hash('sha256', implode('|', [
+            self::RPC, '0x38', self::USDT_CONTRACT, self::TRANSFER_TOPIC, $to, $asset, $since, $first,
+        ]));
+        $resume = $this->resumeEmptyWindow($key, $first, $last);
+        $empty = true;
         $transactions = [];
-        for ($start = $first; $start <= $last; $start += 4000) {
+        for ($start = $resume; $start <= $last; $start += 4000) {
             $logs = $this->rpc('eth_getLogs', [[
                 'fromBlock' => '0x'.dechex($start), 'toBlock' => '0x'.dechex(min($last, $start + 3999)),
                 'address' => self::USDT_CONTRACT, 'topics' => [self::TRANSFER_TOPIC, null, $to],
@@ -70,12 +76,18 @@ class BscWatcher
             if (! is_array($logs) || ! array_is_list($logs)) {
                 throw new \RuntimeException('Invalid BSC log response');
             }
+            $empty = $empty && $logs === [];
             foreach ($logs as $log) {
                 if ($this->matches($log, $to) && $this->quantity($log['blockNumber'] ?? null) <= $last
                     && preg_match('/^0x[0-9a-fA-F]{64}$/D', $log['transactionHash'] ?? '')) {
                     $transactions[strtolower($log['transactionHash'])] = true;
                 }
             }
+        }
+
+        // A nonempty page, even a rejected log, may need receipt revalidation.
+        if ($empty) {
+            $this->rememberEmptyWindow($key, $last, $head['hash'] ?? null);
         }
 
         $out = [];
@@ -123,6 +135,50 @@ class BscWatcher
         }
 
         return $out;
+    }
+
+    /** Skip only an authenticated, entirely empty prefix of this exact finalized scan. */
+    private function resumeEmptyWindow(string $key, int $first, int $last): int
+    {
+        try {
+            $saved = Cache::get($key);
+            if (! is_string($saved)) {
+                return $first;
+            }
+            $window = json_decode(Crypt::decryptString($saved), true, 6, JSON_THROW_ON_ERROR);
+        } catch (\Throwable) {
+            return $first;
+        }
+        $through = $window['through'] ?? null;
+        if (($window['key'] ?? null) !== $key || ! is_int($through) || $through < $first + 256
+            || $through > $last || ! is_string($window['hash'] ?? null)
+            || ! preg_match('/^0x[0-9a-f]{64}$/iD', $window['hash'])) {
+            return $first;
+        }
+
+        // Reconfirm the prior boundary on-chain. No progress on an RPC failure or reorg.
+        $block = $this->rpc('eth_getBlockByNumber', ['0x'.dechex($through), false]);
+        if ($this->quantity($block['number'] ?? null) !== $through
+            || ($block['hash'] ?? null) !== $window['hash']) {
+            Cache::forget($key);
+            throw new \RuntimeException('BSC finalized checkpoint changed');
+        }
+
+        // Re-read the tail to allow for delayed indexing, including an unchanged head.
+        return $through - 255;
+    }
+
+    private function rememberEmptyWindow(string $key, int $last, mixed $hash): void
+    {
+        if (! is_string($hash) || ! preg_match('/^0x[0-9a-f]{64}$/iD', $hash)) {
+            return;
+        }
+        try {
+            $value = json_encode(['key' => $key, 'through' => $last, 'hash' => $hash], JSON_THROW_ON_ERROR);
+            Cache::put($key, Crypt::encryptString($value), 14400);
+        } catch (\Throwable) {
+            // A cache outage only costs a complete scan next time.
+        }
     }
 
     private function matches(array $log, string $to): bool
@@ -177,11 +233,15 @@ class BscWatcher
         }
         $response = Http::connectTimeout(min(4, $left))->timeout(min(10, $left))->post(self::RPC, [
             'jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params,
-        ])->throw()->json();
-        if (! is_array($response) || isset($response['error']) || ! array_key_exists('result', $response)) {
+        ])->throw();
+        $result = $response->json();
+        if ($response->status() !== 200 || ! is_array($result) || isset($result['error'])
+            || ($result['jsonrpc'] ?? null) !== '2.0' || ($result['id'] ?? null) !== 1
+            || ! array_key_exists('result', $result)
+            || ($method === 'eth_getLogs' && ! is_array($response->object()->result ?? null))) {
             throw new \RuntimeException('BSC RPC request failed: '.$method);
         }
 
-        return $response['result'];
+        return $result['result'];
     }
 }

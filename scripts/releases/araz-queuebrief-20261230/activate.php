@@ -1,0 +1,122 @@
+<?php
+declare(strict_types=1);
+
+$release = 'araz-queuebrief-20261230';
+if (PHP_SAPI !== 'fpm-fcgi' || getenv('SERVERNET_LOCAL_RELEASE') !== $release
+    || ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1') { http_response_code(404); exit; }
+header('Content-Type: application/json');
+try {
+    $plan = (string) getenv('SERVERNET_STUDIO_PUBLICATION_PLAN');
+    $phase = (string) getenv('SERVERNET_STUDIO_PUBLICATION_PHASE');
+    if (!preg_match('~\A/home/servernetcloud/deploy-backups/web-release-executor/araz-queuebrief-20261230-[a-f0-9]{24}/plan\.json\z~', $plan)
+        || is_link($plan) || !in_array($phase, ['before', 'after'], true)) throw new RuntimeException('invalid_plan');
+    $record = json_decode((string) file_get_contents($plan), true, 32, JSON_THROW_ON_ERROR);
+    $manifest = dirname($plan).'/manifest.json';
+    if (is_link($manifest) || hash_file('sha256', $manifest) !== 'e3d9c2f0fdff91b966990c4143bdc5a0896d390a1e8f867ba5dcbbe80ac8b13f') throw new RuntimeException('invalid_manifest');
+    $rows = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR)['files'];
+    if (($record['release'] ?? '') !== $release || ($record['files'] ?? null) != $rows) throw new RuntimeException('invalid_scope');
+    $home = '/home/servernetcloud/';
+    $root = $home.'servernet_app';
+    $targets = [
+        'servernet_app/app/Services/ArazOrg/Director.php' => ['replace', App\Services\ArazOrg\Director::class],
+    ];
+    if (array_column($rows,'destination') !== array_keys($targets)) throw new RuntimeException('invalid_scope');
+    $seen = [];
+    $views = [];
+    $classes = [];
+    foreach ($rows as $row) {
+        $dest = $row['destination'];
+        [$operation,$class] = $targets[$dest];
+        if (isset($seen[$dest]) || $row['operation'] !== $operation ||
+            (($row['before'] === null) !== ($operation === 'add'))) throw new RuntimeException('invalid_scope');
+        $seen[$dest] = true;
+        $path = $home.$dest;
+        $expected = $row[$phase];
+        if (is_link($path) || ($expected === null ? file_exists($path)
+            : !is_file($path) || realpath($path) !== $path || hash_file('sha256', $path) !== $expected)) {
+            throw new RuntimeException('source_drift');
+        }
+        // Also invalidate a compiled view whose added source is absent on rollback.
+        if ($class === null) $views[] = $path;
+        elseif ($expected !== null) {
+            token_get_all(file_get_contents($path), TOKEN_PARSE);
+            $classes[$path] = $class;
+        }
+        if (function_exists('opcache_is_script_cached') && opcache_is_script_cached($path)
+            && !opcache_invalidate($path, true)) throw new RuntimeException('invalidation_failed');
+    }
+    require $root.'/vendor/autoload.php';
+    $app = require $root.'/bootstrap/app.php';
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    foreach ($classes as $path => $class) {
+        if (!class_exists($class) || (new ReflectionClass($class))->getFileName() !== $path) {
+            throw new RuntimeException('araz_contract_missing');
+        }
+    }
+    $compiledViews = 0;
+    $chatFile=$root.'/resources/views/admin/araz-chat.blade.php';
+    $chatMarker=!is_link($chatFile) && is_file($chatFile)
+        && hash_file('sha256',$chatFile)==='db95eb2c7165dc3b00943ee6833c9ffebe9392b1f6a26a1e0abcc8407d5ac70a'
+        && str_contains(file_get_contents($chatFile), 'id="araz-chat"');
+    if ($phase === 'after') {
+        $routes = $app['router']->getRoutes();
+        $controller = App\Http\Controllers\Admin\ArazOrganizationController::class;
+        $expectedRoutes = [
+            'admin.araz-org' => ['admin/araz-organization',['GET','HEAD'],'index',['web','auth:web','admin']],
+            'admin.araz-org.action' => ['admin/araz-organization',['POST'],'action',['web','auth:web','admin','throttle:30,1,araz-org:']],
+            'araz-org.bridge' => ['api/araz-org/bridge',['POST'],'bridge',['throttle:30,1,araz-org-bridge:']],
+        ];
+        foreach ($expectedRoutes as $routeName => [$uri, $methods, $action, $middlewares]) {
+            $route = $routes->getByName($routeName);
+            if (!$route || $route->uri() !== $uri || $route->methods() !== $methods
+                || $route->getActionName() !== $controller.'@'.$action || !method_exists($controller, $action)
+                || $route->middleware() !== $middlewares || $route->excludedMiddleware() !== []) {
+                throw new RuntimeException('organization_route_mismatch');
+            }
+        }
+        // Check the actual owner guard using an anonymous in-memory request. No board calls.
+        $guest = Illuminate\Http\Request::create('/admin/araz-organization','GET');
+        $guest->setUserResolver(static fn ($guard = null) => null);
+        $guard = new ReflectionMethod($controller,'owner');
+        if (!$guard->isPrivate()) throw new RuntimeException('organization_guard_mismatch');
+        try {
+            $guard->invoke(new $controller(), $guest);
+            throw new RuntimeException('organization_guard_mismatch');
+        } catch (Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $denied) {
+            if ($denied->getStatusCode() !== 403) throw new RuntimeException('organization_guard_mismatch');
+        }
+        if (!method_exists(App\Services\ArazOrg\Director::class,'draftCounts') || !method_exists(App\Services\ArazOrg\Director::class,'asAssistant') || !method_exists(App\Services\ArazOrg\Desk::class,'gateway') || !$chatMarker) throw new RuntimeException('chat_view_missing');
+        // Use the actual GET entry point, an anonymous in-memory request, and
+        // a dummy board under a regular file. Never load a real owner or session.
+        $preview = Illuminate\Http\Request::create('https://console.servernet.cloud/admin/araz-organization?chat=1','GET');
+        $preview->setUserResolver(static fn ($guard = null) => null);
+        $route = $routes->match($preview);
+        if ($route->getName() !== 'admin.araz-org' || $preview->query('chat') !== '1') {
+            throw new RuntimeException('organization_route_mismatch');
+        }
+        try {
+            (new $controller())->index($preview,
+                new App\Services\ArazOrg\Board(__FILE__.'/no-state'),
+                new App\Services\ArazOrg\Trends());
+            throw new RuntimeException('chat_guard_mismatch');
+        } catch (Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $denied) {
+            if ($denied->getStatusCode() !== 403) throw new RuntimeException('chat_guard_mismatch');
+        }
+        $team = App\Services\ArazOrg\Roster::roles();
+        $identities = array_map(static fn ($person) => $person['name'], $team);
+        if ($identities !== ['renewals'=>'آیلین','seo'=>'آرتین','support'=>'رها','finance'=>'سامان',
+                'infra'=>'کاوه','social'=>'نیلا','media'=>'درسا','product'=>'آرمان']
+            || !class_exists(App\Console\Commands\ArazOrganization::class)
+            || !function_exists('sodium_crypto_sign_verify_detached')) {
+            throw new RuntimeException('araz_contract_missing');
+        }
+    }
+    echo json_encode(['release'=>$release,'status'=>'ok','phase'=>$phase,'files'=>count($rows),
+        'views'=>$compiledViews,'classes'=>count($classes),
+        'chat_view'=>$chatMarker,'chat_guest_denied'=>$phase==='after','verified_managers'=>$phase==='after'?count($team):0,'routes_checked'=>$phase==='after'?count($expectedRoutes):0,'general_cache_flush'=>false,'infrastructure_changed'=>false], JSON_THROW_ON_ERROR);
+} catch (Throwable $error) {
+    $allowed = ['invalid_plan','invalid_manifest','invalid_scope','source_drift','invalidation_failed','unexpected_cache',
+        'chat_guard_mismatch','chat_view_missing','compile_failed','view_cache_failed','araz_contract_missing','organization_route_mismatch','organization_guard_mismatch'];
+    echo json_encode(['release'=>$release,'status'=>'stopped',
+        'reason'=>in_array($error->getMessage(), $allowed, true) ? $error->getMessage() : 'activation_failed']);
+}
