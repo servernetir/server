@@ -225,7 +225,10 @@ class ConsoleHost
             && ($request->routeIs('en.account.ai', 'tr.account.ai', 'en.account.security', 'tr.account.security',
                 'en.account.robot.order', 'tr.account.robot.order')
                 || ($request->routeIs('en.account.order', 'tr.account.order')
-                    && \App\Support\HostingCheckout::family((string) $request->segment(4)) !== null))
+                    && (\App\Support\HostingCheckout::family((string) $request->segment(4)) !== null
+                        || \Illuminate\Support\Str::startsWith((string) $request->segment(4), [
+                            'storage-box-', 'block-storage-', 'object-storage-',
+                        ]))))
             && in_array($response->getTargetUrl(), [route('login'), route('en.login'), route('tr.login')], true)) {
             $language = $request->query('panel_lang');
             $params = in_array($language, ['en', ...\App\Support\InternationalMarket::PILOT_LOCALES], true)
