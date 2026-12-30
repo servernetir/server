@@ -246,11 +246,38 @@
                 </details>
             @endforeach
         </div>
+        @if(isset($desk['gateway']))
+            @php
+                $gateway=$desk['gateway'];
+                $lastCall=$gateway['latest'];
+            @endphp
+            <div class="box" data-araz-gateway>
+                <div class="between"><h3>درگاه هوش مصنوعی سرورنت</h3><small dir="ltr">AI Gateway</small></div>
+                @if($lastCall)
+                    <p class="ac-meta">آخرین پاسخ مدل
+                        <bdi>{{ $lastCall['provider']??'مسیر ثبت‌نشده' }}</bdi>
+                        <bdi>{{ $clock($lastCall['at'],'H:i:s') }}</bdi>
+                        @if($lastCall['ms']!==null)
+                            <span>{{ fa_num(number_format($lastCall['ms']/1000,1)) }} ثانیه</span>
+                        @endif
+                    </p>
+                @endif
+                @if($gateway['incident'])
+                    <p class="ac-hint">آراز از ساعت <bdi>{{ $clock($gateway['incident'],'m/d H:i') }}</bdi> به‌دلیل خطای اعتبار، OpenRouter را تا تأیید رفع مشکل کنار گذاشته است. فقط مسیرهای مجاز دیگر بررسی می‌شوند.</p>
+                @elseif(!empty($desk['backupRoute']))
+                    <p class="ac-hint">چند پاسخ نامعلوم ثبت شده است. آراز فعلاً مسیرهای دیگر را بررسی می‌کند.</p>
+                @endif
+                @if($gateway['unresolved'])
+                    <p class="ac-hint">{{ fa_num($gateway['unresolved']) }} مأموریت منتظر بررسی رسید است. درخواست نامعلوم خودکار تکرار نمی‌شود.</p>
+                @endif
+                <details data-key="gateway-usage">
+                    <summary>{{ fa_num($gateway['completed']) }} پاسخ مدل در ۲۴ ساعت گذشته</summary>
+                    <small>برای {{ fa_num($gateway['receipts']) }} پاسخ، شناسهٔ پیگیری ثبت شده است. زمان هر فراخوانی از ارسال تا دریافت پاسخ محاسبه می‌شود. یک گفت‌وگو می‌تواند چند فراخوانی داشته باشد.</small>
+                </details>
+            </div>
+        @endif
     </aside>
     <div class="ac-queue">
-        @if(!empty($desk['backupRoute']))
-            <p class="notice">مسیر جایگزین برای پردازش‌های تازه فعال است. پاسخ‌های نامعلوم قبلی خودکار تکرار نمی‌شوند.</p>
-        @endif
         @include('admin.araz-queue', ['flow'=>$desk['flow']])</div>
 </div>
 @if(!$fragment)

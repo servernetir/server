@@ -245,6 +245,30 @@ final class Desk
         $s['due'][$role]=$now+3600*($s['settings'][$role]['interval']??Roster::roles()[$role]['interval']);
     }
 
+    /** Retrospective only. No probes, customer usage, provider IDs or prompt text. */
+    public static function gateway(array $s): array
+    {
+        $now=now()->timestamp;
+        $providers=['deepinfra'=>'DeepInfra','openrouter'=>'OpenRouter','openai'=>'OpenAI'];
+        $completed=$unresolved=$receipts=0;
+        $latest=null;
+        foreach ($s['jobs'] as $j) {
+            if ($j['state']==='unknown' && !isset($j['reconciled'])) ++$unresolved;
+            foreach ($j['calls']??[] as $c) {
+                $at=$c['completed_at']??$c['at']??0;
+                if ($at<=$now-86400 || $at>$now) continue;
+                ++$completed;
+                if (!empty($c['upstream_request_id'])) ++$receipts;
+                if ($at>($latest['at']??0)) {
+                    $latest=['provider'=>$providers[$c['provider']??'']??null,'at'=>$at,
+                        'ms'=>is_int($c['elapsed_ms']??null)?$c['elapsed_ms']:null];
+                }
+            }
+        }
+        return ['completed'=>$completed,'receipts'=>$receipts,'latest'=>$latest,
+            'unresolved'=>$unresolved,'incident'=>Director::creditIncident($s)];
+    }
+
     /** Project only safe owner display fields. This is never sent as a prompt. */
     public static function panel(array $s): array
     {
@@ -288,7 +312,7 @@ final class Desk
             $activity[$r]['due']=$s['due'][$r]??null;
         }
         $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
-        return ['backupRoute'=>Director::degraded($s),'flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
+        return ['gateway'=>self::gateway($s),'backupRoute'=>Director::degraded($s),'flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
             'parts'=>$reports,'people'=>$roles,'monitor'=>$activity,'cases'=>$cases,'pulse'=>$s['last_tick']??0,
             'chatOpen'=>$s['active'] && !self::held($s,'auto') && (bool)array_filter(array_keys($roles),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))];
     }

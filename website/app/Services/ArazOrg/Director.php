@@ -53,10 +53,19 @@ final class Director
         return $result;
     }
 
+    // The old board wrote now + 3600 after a confirmed credit refusal. Time
+    // alone does not establish restored credit. Retain the original incident
+    // across upgrades and keep receipt reconciliation independent of routing.
+    public static function creditIncident(array $s): ?int
+    {
+        $at=$s['router_credit_at']??(($s['router_credit_until']??0)-3600);
+        return $at>0 && $at>($s['router_credit_verified']??0) ? (int)$at : null;
+    }
+
     public static function degraded(array $s): bool
     {
         $now=now()->timestamp;
-        if (($s['router_credit_until']??0)>$now) return true;
+        if (self::creditIncident($s)!==null) return true;
         // A pair of missing receipts across different actors is a reason to route
         // new work elsewhere. It cannot retroactively establish a billing failure.
         $actors=[];
@@ -87,6 +96,14 @@ final class Director
         return $this->step(true);
     }
 
+    private ?string $summaryParent=null;
+
+    /** One targeted continuation, even if a long child ran past the scheduler window. */
+    public function finishChat(): string
+    {
+        return $this->summaryParent===null ? 'idle' : $this->step(true,$this->summaryParent);
+    }
+
     public static function hasChat(array $s): bool
     {
         if (empty($s['active'])) return false;
@@ -96,16 +113,17 @@ final class Director
         return false;
     }
 
-    private function step(bool $chatOnly): string
+    private function step(bool $chatOnly,?string $summary=null): string
     {
+        $this->summaryParent=null;
         $s = $this->board->read();
         if (!$s['active']) return 'paused';
         $guard = fopen($this->board->dir.'/worker.lock','c');
         if (!$guard || !flock($guard,LOCK_EX|LOCK_NB)) return 'busy';
         try {
             if ($chatOnly && !self::hasChat($this->board->read())) return 'idle';
-            $refresh = $this->board->transact(function (&$s) use ($chatOnly) {
-                if (!$s['active']) return false;
+            $refresh = $this->board->transact(function (&$s) use ($chatOnly,$summary) {
+                if (!$s['active'] || $summary!==null) return false;
                 if (!$chatOnly) $s['last_tick'] = now()->timestamp;
                 $refresh = (now()->timestamp-($s['refresh_attempt']??0)>86400 || !empty($s['refresh_pending']))
                     && now()->timestamp-($s['refresh_attempt']??0)>300;
@@ -134,8 +152,8 @@ final class Director
                 });
             }
             $samples=$chatOnly?[]:Desk::scan($this->board->read(),$this->evidence);
-            $job = $this->board->transact(function (&$s) use ($samples,$chatOnly) {
-                if ($chatOnly) return $this->claim($s,true);
+            $job = $this->board->transact(function (&$s) use ($samples,$chatOnly,$summary) {
+                if ($chatOnly) return $this->claim($s,true,$summary);
                 Desk::observe($s,$samples);
                 return $this->claim($s);
             });
@@ -152,7 +170,9 @@ final class Director
             } catch (Throwable $e) {
                 $credit=$e->getMessage()==='araz_router_credit';
                 if ($credit) $this->board->transact(function (&$s) {
-                    $s['router_credit_until']=now()->timestamp+3600;
+                    $s['router_credit_at']=now()->timestamp;
+                    $s['router_credit_until']=$s['router_credit_at']+3600;
+                    unset($s['router_credit_verified']);
                 });
                 $preflight = in_array($e->getMessage(),['araz_route_unavailable','araz_context_full','araz_gateway_not_sent'],true)
                     || $e instanceof \App\Services\Ai\AiRequestException;
@@ -170,10 +190,10 @@ final class Director
                         'format'=>'خروجی قابل اعتبارسنجی نبود.'.($reason ? ' ['.$reason.']' : ''),
                         default=>'بررسی منبع یا تحلیل کامل نشد. وضعیت اتصال و مدل را بررسی کنید.',
                     }];
-                if ($credit) $result['review']='درگاه به دلیل اعتبار ناکافی درخواست را رد کرد. هزینه قطعی نیست و درخواست تکرار نمی‌شود. کارهای تازه تا یک ساعت از مسیرهای مجاز دیگر استفاده می‌کنند.';
+                if ($credit) $result['review']='درخواست به دلیل محدودیت اعتبار رد شد. هزینه قطعی نیست و درخواست تکرار نمی‌شود. تا تأیید رفع مشکل، آراز برای کارهای تازه فقط مسیرهای مجاز دیگر را بررسی می‌کند.';
                 if ($reason) $result['validation_reason']=$reason;
             }
-            return $this->board->transact(function (&$s) use ($id,$result) {
+            $state=$this->board->transact(function (&$s) use ($id,$result) {
                 $j = &$s['jobs'][$id];
                 if ($result['state']!=='unknown' && !$this->allowed($s,$j['role'])) $result=['state'=>'cancelled','review'=>'در حین اجرا متوقف شد.'];
                 if ($result['state']!=='unknown' && Flow::obsolete($s,$j)) $result=['state'=>'cancelled','review'=>'نسخهٔ جدیدتری وجود دارد.'];
@@ -191,6 +211,10 @@ final class Director
                 if ($j['state']==='accepted') $j['brain']='pending';
                 return $j['state'];
             });
+            if ($job['parent'] && in_array($state,['accepted','rejected'],true)) {
+                $this->summaryParent=$job['parent'];
+            }
+            return $state;
         } finally { fclose($guard); }
     }
 
@@ -199,7 +223,7 @@ final class Director
         return $s['active'] && ($role==='auto' || Board::enabled($s,$role));
     }
 
-    private function claim(array &$s,bool $chatOnly=false): ?array
+    private function claim(array &$s,bool $chatOnly=false,?string $summary=null): ?array
     {
         if (!$s['active']) return null;
         $now = now()->timestamp;
@@ -220,6 +244,8 @@ final class Director
         // position after 30 minutes, even if new delegations keep arriving.
         $urgent = $priority = $routine = [];
         foreach ($s['jobs'] as $id=>$queued) {
+            if ($summary!==null && ($id!==$summary || $queued['role']!=='auto' || $queued['parent']
+                || $queued['state']!=='delegated' || $queued['attempts']!==1)) continue;
             if (!in_array($queued['state'],['queued','revision','delegated'],true)) continue;
             if ($chatOnly) {
                 $root=$queued['parent']?($s['jobs'][$queued['parent']]??[]):$queued;
@@ -289,10 +315,13 @@ final class Director
                 $j['inflight']['upstream_request_id']=$requestId;
             });
         };
+        $started=hrtime(true);
         $out = $this->models->askWithReceipt($route['model'],self::POLICY.$system,$payload,$record);
-        $this->board->transact(function (&$s) use ($id,$out) {
+        $elapsed=intdiv(hrtime(true)-$started,1_000_000);
+        $this->board->transact(function (&$s) use ($id,$out,$elapsed) {
             $j = &$s['jobs'][$id];
-            $j['calls'][]=$j['inflight']+['tokens'=>$out['tokens'],'cost_irt'=>$out['cost_irt']];
+            $j['calls'][]=$j['inflight']+['tokens'=>$out['tokens'],'cost_irt'=>$out['cost_irt'],
+                'elapsed_ms'=>$elapsed,'completed_at'=>now()->timestamp];
             unset($j['inflight']);
             foreach (['tokens','cost_irt'] as $field) {
                 $numbers=array_column($j['calls'],$field);
