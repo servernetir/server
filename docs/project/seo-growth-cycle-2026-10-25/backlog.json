@@ -4579,6 +4579,38 @@
         "production_installed": false,
         "production_verified": false,
         "completed_at_utc": "2026-12-30T12:52:44Z"
+      },
+      {
+        "run_id": "growth-20261230-1244-owner-round-13",
+        "task_id": null,
+        "base_sha": "4e5d1de82045904befab7a954d7030ee6576f506",
+        "release_pr": 1438,
+        "release_merge": "909750b7fb00a3541b3b8e690b2cb6bf1de27552",
+        "release": "search-growth-20261230-r4",
+        "completed_at_utc": "2026-12-30T13:00:00Z",
+        "result": "merged_not_installed",
+        "production_installed": false,
+        "production_verified": false,
+        "scope": "Search titles and buying answers for /dedicated/hetzner, /dedicated/budget and /dedicated/auction in seven languages.",
+        "follow_up": "Install after the owner decides about the active route cache, then verify titles and FAQ.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261230-1644-owner-round-14",
+        "task_id": null,
+        "base_sha": "ef9e2649c7117724381587ed386fdafe88d2b7d4",
+        "release_pr": null,
+        "release_merge": null,
+        "release": null,
+        "completed_at_utc": "2026-12-30T17:05:00Z",
+        "result": "tooling_only",
+        "production_installed": false,
+        "production_verified": false,
+        "scope": "Health and competitor check. Tested wrapper that installs a growth release while a route cache is active and returns the same file. No application change.",
+        "follow_up": "Round 13 install waits for the owner decision.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Not applicable."
       }
     ]
   }
