@@ -65,7 +65,9 @@ def put(path, data, expected):
 
 def validate_scope(before, after):
     require(isinstance(before, dict) and isinstance(after, dict)
-            and 0 < len(before) < 512 and len(after) == len(before) + len(NEW)
+            and len(before) == 517
+            and sha(json.dumps(before, sort_keys=True, separators=(',', ':')).encode()) == 'cab8ee06e2208f2fbbfb5979d6300d63186bfac30f6b7a723afab5c2fffc0188'
+            and len(after) == len(before) + len(NEW)
             and set(after) - set(before) == NEW and set(before) <= set(after),
             'unexpected_enrollment_scope')
     require({name for name in before if before[name] != after[name]} == CHANGED,
