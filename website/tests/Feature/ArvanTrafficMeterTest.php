@@ -440,7 +440,22 @@ class ArvanTrafficMeterTest extends TestCase
         $this->checkClosedRetry(false, true);
     }
 
-    private function checkClosedRetry(bool $change, bool $repeat): void
+    public function test_live_cycle_restarts_with_an_independent_page_boundary(): void
+    {
+        $this->checkClosedRetry(false, false, true);
+    }
+
+    public function test_live_cycle_cannot_change_identity_on_retry(): void
+    {
+        $this->checkClosedRetry(true, false, true);
+    }
+
+    public function test_live_duplicate_after_one_retry_is_still_quarantined(): void
+    {
+        $this->checkClosedRetry(false, true, true);
+    }
+
+    private function checkClosedRetry(bool $change, bool $repeat, bool $live = false): void
     {
         Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
         $snapshot = $this->splitCycleSnapshot();
@@ -454,31 +469,36 @@ class ArvanTrafficMeterTest extends TestCase
         }
         $oldId = $old['cycle']['id'];
         $reads = 0;
-        Http::fake(function ($request) use (&$reads, $change, $repeat, $old, $oldId, $new) {
+        Http::fake(function ($request) use (&$reads, $change, $repeat, $old, $oldId, $new, $live) {
             $this->assertSame('GET', $request->method());
             $isOld = str_contains($request->url(), $oldId);
-            $cycle = $isOld ? $old['cycle'] : $new['cycle'];
+            $cycle = ($isOld || $live) ? $old['cycle'] : $new['cycle'];
             if (! str_contains($request->url(), '/usage-items')) {
                 if ($isOld && ++$reads > 2 && $change) { $cycle['invoiceId'] = 'another-invoice'; }
                 return Http::response(['data' => $cycle]);
             }
             $page = (int) $request['page'];
+            $size = (int) $request['perPage'];
+            $this->assertSame($live && $reads > 2 ? 15 : 20, $size);
             $rows = $isOld ? $old['rows'] : $new['rows'];
             if ($isOld && ($reads === 1 || $repeat)) { $rows[20] = $rows[0]; }
-            return Http::response(['data' => array_slice($rows, ($page - 1) * 20, 20),
+            return Http::response(['data' => array_slice($rows, ($page - 1) * $size, $size),
                 'meta' => ['pagination' => ['current' => $page, 'totalPages' => $isOld ? 2 : 1, 'totalItems' => count($rows)]]]);
         });
         $source = app(ArvanTrafficSource::class);
-        $result = $source->fetch([$oldId => ['pending' => true]]);
+        $result = $source->fetch($live ? [] : [$oldId => ['pending' => true]]);
         $this->assertSame(4, $reads);
-        $this->assertSame($new['rows'], $result['reports'][0]['rows']);
+        if (! $live) {
+            $this->assertSame($new['rows'], $result['reports'][0]['rows']);
+        }
+        $checked = $result['reports'][$live ? 0 : 1];
         if ($change || $repeat) {
-            $this->assertArrayNotHasKey('rejected_pagination', $result['reports'][1]);
+            $this->assertArrayNotHasKey('rejected_pagination', $checked);
             $this->expectException(\RuntimeException::class);
             $this->expectExceptionMessage('Duplicate or missing supplier component');
         } else {
-            $this->assertSame($old['rows'], $result['reports'][1]['rows']);
-            $this->assertSame($old['rows'][0], $result['reports'][1]['rejected_pagination'][20]);
+            $this->assertSame($old['rows'], $checked['rows']);
+            $this->assertSame($old['rows'][0], $checked['rejected_pagination'][20]);
         }
         $source->validate($result);
     }
