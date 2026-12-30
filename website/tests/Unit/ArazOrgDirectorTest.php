@@ -208,7 +208,7 @@ final class ArazOrgDirectorTest extends TestCase
     public function test_ticket_queue_questions_and_case_work_are_distinct(): void
     {
         $m=new \ReflectionMethod(Director::class,'ticketDraft');
-        foreach (['چند تیکت بی‌پاسخ داریم؟','آمار تیکت‌های منتظر پاسخ را بده','گزارش صف تیکت‌های منتظر پاسخ','تعداد تیکت فوری را بگو. پاسخی برای مشتری ننویس.','گزارش پیش‌نویس‌های منتظر تأیید تیکت'] as $q) self::assertFalse($m->invoke(null,$q),$q);
+        foreach (['چند پیش‌نویس تیکت داریم؟','آمار پیش‌نویس‌های تیکت را بگو','چند تیکت بی‌پاسخ داریم؟','آمار تیکت‌های منتظر پاسخ را بده','گزارش صف تیکت‌های منتظر پاسخ','تعداد تیکت فوری را بگو. پاسخی برای مشتری ننویس.','گزارش پیش‌نویس‌های منتظر تأیید تیکت'] as $q) self::assertFalse($m->invoke(null,$q),$q);
         foreach (['برای این تیکت پیش‌نویس کوتاه پاسخ مشتری بنویس. اتصال به سایت بدون پاسخ مانده است.','لطفاً تیکت فوری را جواب بده','پیش‌نویس کوتاه برای مشتری بنویس','پاسخ تیکت مشتری را آماده کن.','تیکت‌ها را پاسخ بده','برای تیکت پیش‌نویس پاسخ بنویس.'] as $q) self::assertTrue($m->invoke(null,$q),$q);
     }
 
@@ -260,6 +260,40 @@ final class ArazOrgDirectorTest extends TestCase
                 ['case_brief'=>'سایت باز نمی‌شود.'],['faithful'=>true]);
             self::assertFalse($r['faithful']);
         }
+    }
+
+    public function test_uncertain_delivery_warning_survives_two_queue_restatements(): void
+    {
+        $this->start();
+        $new=fn($q,$ref=null)=>$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>$q,'reply_to'=>$ref,'request_id'=>(string)Str::uuid(),
+        ]));
+        $id=$new('چند پیش‌نویس تیکت داریم؟');
+        $metrics=\App\Services\ArazOrg\Desk::tickets()['metrics'];
+        $report=(new \ReflectionMethod(Director::class,'queueReport'))->invoke(null,[
+            'open'=>5,'awaiting_team'=>4,'urgent_waiting'=>2,'investigation_required'=>1,
+            'delivery_uncertain'=>3,'draft_pending_approval'=>0,
+        ]+$metrics,true);
+        $this->board->transact(function (&$s) use ($id,$report) {
+            $s['jobs'][$id]=['verified_queue'=>true,'state'=>'accepted','answer'=>$report]+$s['jobs'][$id];
+        });
+        foreach (['خلاصه کن','کوتاه‌تر بگو'] as $request) {
+            $id=$new($request,$id);
+            self::assertSame('accepted',$this->director->chatStep());
+            $text=$this->board->read()['jobs'][$id]['answer'];
+            foreach (['۲ تیکت فوری','تحویل پیام برای ۳ مورد','رسید را بررسی کنید','هیچ پیش‌نویسی منتظر تأیید نبود'] as $needle) {
+                self::assertStringContainsString($needle,$text);
+            }
+        }
+        self::assertSame(0,$this->models->calls);
+    }
+
+    public function test_payment_availability_does_not_confirm_a_transfer(): void
+    {
+        $m=new \ReflectionMethod(Director::class,'caseChecks');
+        $r=$m->invoke(null,'متن مشتری سلام، پرداخت با تتر تأیید شده است. بررسی داخلی سفارش را تطبیق دهید.',
+            ['case_brief'=>'امکان پرداخت با تتر وجود دارد.'],['faithful'=>true]);
+        self::assertFalse($r['faithful']);
     }
 
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
