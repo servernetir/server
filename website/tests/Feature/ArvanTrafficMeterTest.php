@@ -503,6 +503,61 @@ class ArvanTrafficMeterTest extends TestCase
         $source->validate($result);
     }
 
+    public function test_zero_byte_timeout_discards_partial_pages_before_one_complete_reread(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out after 30011 milliseconds with 0 bytes received', 2, true);
+    }
+
+    public function test_second_timeout_is_not_replayed(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out after 30011 milliseconds with 0 bytes received', 2, false);
+    }
+
+    public function test_partial_transport_failure_and_tls_do_not_trigger_a_reread(): void
+    {
+        $this->checkTimeoutRestart('cURL error 28: Operation timed out with 100 bytes received', 1, false);
+        $this->checkTimeoutRestart('cURL error 60: certificate failure', 1, false);
+    }
+
+    private function checkTimeoutRestart(string $reason, int $attempts, bool $recover): void
+    {
+        Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
+        $report = $this->snapshot()['reports'][0];
+        $starts = 0;
+        $pages = [];
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(function ($request) use (&$starts, &$pages, $reason, $recover, $report) {
+            $this->assertSame('GET', $request->method());
+            if (! str_contains($request->url(), '/usage-items')) {
+                return Http::response(['data' => $report['cycle']]);
+            }
+            $page = (int) $request['page'];
+            $pages[] = [$page, (int) $request['perPage']];
+            if ($page === 1) {
+                ++$starts;
+            }
+            if ($page === 2) {
+                throw new \Illuminate\Http\Client\ConnectionException($reason);
+            }
+            $good = $recover && $starts === 2;
+            return Http::response(['data' => $good ? $report['rows'] : [['invalid' => true]],
+                'meta' => ['pagination' => ['current' => 1, 'totalPages' => $good ? 1 : 2, 'totalItems' => $good ? 1 : 2]]]);
+        });
+        $source = app(ArvanTrafficSource::class);
+        try {
+            $result = $source->fetch();
+            $this->assertTrue($recover);
+            $this->assertSame([[1, 20], [2, 20], [1, 15]], $pages);
+            $this->assertTrue($result['reports'][0]['recovered_timeout']);
+            $this->assertEquals($report['rows'], $result['reports'][0]['rows']);
+            $source->validate($result);
+        } catch (\Illuminate\Http\Client\ConnectionException $error) {
+            $this->assertFalse($recover);
+            $this->assertSame($reason, $error->getMessage());
+        }
+        $this->assertSame($attempts, $starts);
+    }
+
     private function fakeSupplier(array $snapshot): void
     {
         Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
