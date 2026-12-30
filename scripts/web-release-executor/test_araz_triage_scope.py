@@ -61,7 +61,7 @@ class ArazTriageScopeTest(unittest.TestCase):
         installer = runpy.run_path(str(self.root / 'enroll_installed.py'))
         count = installer['CATALOG_COUNT']
         self.assertGreater(count, len(installer['BEFORE']))
-        self.assertEqual(count, 543)
+        self.assertEqual(count, 545)
         self.assertRegex(installer['CATALOG_SHA256'], r'^[0-9a-f]{64}$')
         before = dict(installer['BEFORE'])
         before.update({'example%d.py' % n: 'a'*64 for n in range(count-len(before))})
