@@ -112,6 +112,19 @@ export async function handle(request, env = {}, fetcher = fetch) {
       return reply(r.body, 200, {'Content-Type': 'font/woff2'});
     }
     if (request.method === 'GET' && url.pathname === '/console.js') return reply(env.CLIENT_LEGACY === '1' ? LEGACY_JS : JS, 200, {'Content-Type': 'text/javascript; charset=utf-8'});
+    if (request.method === 'GET' && url.pathname === '/legacy/client.js') {
+      // A single public, ordered script avoids nine browser round trips on high-latency links.
+      // No request headers or credentials pass through. Never cache a partial/error response.
+      const signal = AbortSignal.timeout(12000);
+      const parts = await Promise.all(LEGACY_ASSETS.map(async name => {
+        const part = await fetcher('https://console.arvaniaas.ir/ir-tbz-sh1/include/'+name+'.js', {redirect:'manual',signal});
+        if (part.status !== 200 || !/^(?:text|application)\/(?:javascript|x-javascript|ecmascript)\b/i.test(part.headers.get('Content-Type') || '')) throw Error('Asset unavailable');
+        const text = await part.text();
+        if (!text.trim() || text.length > 512000) throw Error('Invalid asset');
+        return text;
+      }));
+      return reply(parts.join('\n;\n'),200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'private, max-age=300'});
+    }
     if (request.method === 'GET' && /^\/legacy\/(util|webutil|base64|websock|des|input|display|jsunzip|rfb)\.js$/.test(url.pathname)) {
       const r = await fetcher('https://console.arvaniaas.ir/ir-tbz-sh1/include/' + url.pathname.split('/').pop(), {redirect: 'manual', signal: AbortSignal.timeout(10000)});
       if (r.status !== 200) return reply('Asset unavailable', 502);
@@ -172,8 +185,8 @@ export default {fetch(request, env) { return handle(request, env); }};
 // Provider-compatible client for an isolated A/B acceptance test. The relay remains identical.
 const LEGACY_ASSETS = ['util','webutil','base64','websock','des','input','display','jsunzip','rfb'];
 const PRELOAD = ['</console.js>; rel=preload; as=script; fetchpriority=high',
-  ...LEGACY_ASSETS.map(name => '</legacy/'+name+'.js>; rel=preload; as=script')].join(', ');
-const LEGACY_HTML = HTML.replace('<main id="screen"></main>', '<main id="screen"><canvas id="legacy-canvas" tabindex="0"></canvas></main>');
+  '</legacy/client.js>; rel=preload; as=script; fetchpriority=high'].join(', ');
+const LEGACY_HTML = HTML.replace('<main id="screen"></main>', '<main data-bundle="1" id="screen"><canvas id="legacy-canvas" tabindex="0"></canvas></main>');
 const LEGACY_JS = `(async()=>{
 const status=document.getElementById('status'),screen=document.getElementById('screen'),message=document.getElementById('message'),cad=document.getElementById('cad');
 const ticket=location.hash.slice(1);let rfb,connectTimer,failed=false,stage='نشست معتبر نیست';const pendingScripts=new Set();
@@ -181,7 +194,7 @@ function fail(){if(failed)return;failed=true;clearTimeout(connectTimer);for(cons
 ${LOAD_DEADLINE}
 // async=false before insertion starts downloads together but preserves classic
 // script execution order. No eval, blob URL or third-party script origin.
-function loadClient(){return Promise.all(${JSON.stringify(LEGACY_ASSETS)}.map(name=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.async=false;script.src='/legacy/'+name+'.js';pendingScripts.add(script);script.onload=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);resolve();};script.onerror=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);script.remove();reject(Error('client unavailable'));};document.head.appendChild(script);})));}
+function loadClient(){const scripts=screen.dataset?.bundle==='1'?['client']:${JSON.stringify(LEGACY_ASSETS)};return Promise.all(scripts.map(name=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.async=false;script.src='/legacy/'+name+'.js';pendingScripts.add(script);script.onload=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);resolve();};script.onerror=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);script.remove();reject(Error('client unavailable'));};document.head.appendChild(script);})));}
 document.getElementById('full').onclick=()=>screen.requestFullscreen().catch(()=>{});
 cad.onclick=()=>rfb?.sendCtrlAltDel();
 try{
