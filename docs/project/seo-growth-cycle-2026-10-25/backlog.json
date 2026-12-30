@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261230-1154-sales-acceptance",
+      "task_id": "G25",
+      "base_sha": "6f2775503a39cdd38c198bbde618046f062790b8",
+      "started_at_utc": "2026-12-30T12:08:29Z",
+      "lease_expires_at_utc": "2026-12-30T12:33:29Z",
+      "phase": "reconcile_production_acceptance",
+      "note": "Verify the installed guide and superseding GPU release. Reconcile read-only evidence after recovery. No new application deployment, ordering or payments."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
