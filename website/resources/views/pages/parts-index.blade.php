@@ -28,6 +28,7 @@
   <div class="sp-main">
 
     @include('partials.part-finder')
+    @include('partials.parts-rental', ['rentalCategory' => null])
     @unless($finderFiltered)
 
     <h2 class="sp-h2">{{ __('ui.parts_browse') }}</h2>
