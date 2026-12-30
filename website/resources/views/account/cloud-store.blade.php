@@ -1272,7 +1272,7 @@
 
   var residence = document.getElementById('cvb-gpu-residency');
   if (residence) residence.addEventListener('change', function(){
-    form.querySelectorAll('[name="robot_gpu_direct"],[name="robot_gpu_accept"]').forEach(function(check) { check.checked = false; });
+    form.querySelectorAll('#cvb-dedicated-terms input[type="checkbox"]').forEach(function(check) { check.checked = false; });
   });
   var capacitySlug = null;
   var capacityChecked = 0;
