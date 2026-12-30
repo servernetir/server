@@ -56,6 +56,24 @@ class OrderSummaryController extends Controller
 
         $product = Product::where('slug', $slug)->where('is_active', true)->first();
         if ($product === null) {
+            // Only historical public landing links. Never rewrite a payment or order.
+            $guide = match ($slug) {
+                'license-cloudlinux' => 'cloudlinux',
+                'license-cpanel' => 'cpanel',
+                'license-cpanel-ded' => 'cpanel-dedicated',
+                'license-directadmin', 'license-directadmin-ded' => 'directadmin',
+                'license-litespeed' => 'litespeed',
+                'license-plesk' => 'plesk-linux-vps',
+                'license-plesk-ded' => 'plesk-linux-dedicated',
+                default => null,
+            };
+            if ($guide !== null && isset(\App\Support\LicenseDirectory::ITEMS[$guide])) {
+                $destination = \App\Support\LicenseDirectory::urls($guide)[app()->getLocale()] ?? null;
+                if ($destination !== null) {
+                    return redirect()->to($destination, 301);
+                }
+            }
+
             // Recover only known retired public links. Never substitute a checkout SKU.
             $category = match ($slug) {
                 'backup-2' => 'backup',

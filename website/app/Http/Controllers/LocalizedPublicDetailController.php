@@ -9,6 +9,22 @@ use Illuminate\View\View;
 
 final class LocalizedPublicDetailController extends Controller
 {
+    public function modelpage(string $slug): View|\Illuminate\Http\RedirectResponse
+    {
+        $locale = app()->getLocale();
+        if (InternationalMarket::isSharedHomeLocale($locale) && LocalizedPublicDetails::link($locale, 'ai.model', compact('slug')) === null) {
+            $archived = \App\Models\AiModel::where('slug', $slug)->first(['slug', 'status', 'category', 'capabilities']);
+            if ($archived && ! \App\Services\Ai\AiModelPage::indexable($archived)
+                && InternationalMarket::isSharedPageLocale($locale, 'aimodels')) {
+                $category = rawurlencode((string) $archived->category);
+                return redirect()->to('/'.$locale.'/ai/models?type='.$category, 302);
+            }
+        }
+        $market = $this->market('ai.model', compact('slug'));
+
+        return app(AiStorefrontController::class)->model($slug)->with($market);
+    }
+
     public function part(string $category, string $slug): View
     {
         $params = compact('category', 'slug');
