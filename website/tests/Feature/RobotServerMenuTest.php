@@ -51,6 +51,16 @@ final class RobotServerMenuTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_customer_drawer_keeps_the_shared_header_without_a_second_auction_card(): void
+    {
+        $panel = file_get_contents(resource_path('views/panel/layout.blade.php'));
+        $this->assertStringContainsString("@extends('layouts.site')", $panel);
+        $this->assertSame(1, preg_match('~<aside\\b[^>]*id="pnl-side"[^>]*>(.*?)</aside>~s', $panel, $sidebar));
+        $this->assertStringContainsString('@foreach($pnlNav as $group)', $sidebar[1]);
+        $this->assertStringNotContainsString('partials.server-auction-link', $sidebar[1]);
+        $this->assertStringNotContainsString('/dedicated/auction', $sidebar[1]);
+    }
+
     public function test_stale_count_is_hidden_and_hidden_dedicated_group_is_not_recreated(): void
     {
         app()->setLocale('en');

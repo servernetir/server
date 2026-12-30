@@ -19,6 +19,7 @@ final class RobotGpuSales
     public const EXPIRY_MODE = 'robot_gpu_expiry_mode';
     public const DIRECT = 'robot_gpu_direct_check';
     public const CHECK_REVISION = 'direct-user-20261229-v1';
+    public const ACCOUNT_REVISION = 'individual-account-20261230-v1';
     // Require individual review for these destinations. This is a conservative
     // self-service boundary, not a finding that every product is restricted.
     // https://www.hetzner.com/legal/export-controlled-and-sanctioned-countries/
@@ -87,7 +88,8 @@ final class RobotGpuSales
     public function needsDeclaration(?Customer $customer): bool
     {
         $profile = $customer?->defaultProfile();
-        return $profile && ! $this->manuallyReviewed($profile) && $this->verifiedProfile($customer);
+        return $this->accountCheckout($customer)
+            || ($profile && ! $this->manuallyReviewed($profile) && $this->verifiedProfile($customer));
     }
 
     public function formProof(\App\Models\CustomerProfile $profile): string
@@ -185,7 +187,116 @@ final class RobotGpuSales
     /** An allowed country is not inferred from IP, language or phone prefix. */
     public function eligible(?Customer $customer): bool
     {
-        return $this->enabled() && $this->verifiedProfile($customer);
+        return $this->enabled() && $this->activeBuyer($customer)
+            && ($this->verifiedProfile($customer) || $this->accountCheckout($customer));
+    }
+
+    private function activeBuyer(?Customer $buyer): bool
+    {
+        return $buyer && $buyer->exists && $buyer->isActive()
+            && filter_var($buyer->email, FILTER_VALIDATE_EMAIL)
+            && blank(Setting::query()->whereKey('purchase_review_ticket_'.$buyer->id)->value('value'));
+    }
+
+    private function directCountry(string $code): bool
+    {
+        return isset(\App\Support\Countries::ALL[$code]) && ! in_array($code, self::REVIEW_COUNTRIES, true);
+    }
+
+    // A personal account may declare residence at checkout. Never turn missing
+    // documents into a verified profile or override adverse/existing evidence.
+    public function accountCheckout(?Customer $buyer, ?string $country = null, bool $existing = false): bool
+    {
+        if (! $this->activeBuyer($buyer) || ! $this->directEnabled()
+            || ($country !== null && ! $this->directCountry($country))) {
+            return false;
+        }
+        $known = null;
+        $reviews = $this->reviewedProfiles();
+        foreach ($buyer->profiles()->get() as $profile) {
+            $code = strtoupper(trim((string) $profile->country));
+            if ($profile->type !== 'individual' || array_key_exists($profile->id, $reviews)
+                || (! in_array($profile->status, ['draft', 'pending'], true)
+                    && ! ($existing && $profile->status === 'verified' && $profile->verified_at?->lte(now())))
+                || ($profile->status !== 'verified' && $profile->verified_at !== null)
+                || ($profile->expires_at && ! $profile->expires_at->isFuture())
+                || ($code !== '' && (! $this->directCountry($code)
+                    || ($known !== null && $code !== $known) || ($country !== null && $country !== $code)))) {
+                return false;
+            }
+            if ($code !== '') { $known = $code; }
+        }
+        return true;
+    }
+
+    public function accountCountries(Customer $buyer): array
+    {
+        $country = strtoupper(trim((string) $buyer->profiles()->whereNotNull('country')->where('country','!=','')->value('country')));
+        $options = [];
+        foreach (\App\Support\Countries::options() as $code => $name) {
+            if (! $this->directCountry($code) || ($country !== '' && $code !== $country)) { continue; }
+            $translated = class_exists(\Locale::class) ? \Locale::getDisplayRegion('und_'.$code, app()->getLocale()) : null;
+            $options[$code] = $translated ?: $name;
+        }
+        if (class_exists(\Collator::class)) { (new \Collator(app()->getLocale()))->asort($options); }
+        return $options;
+    }
+
+    private function accountProof(Customer $buyer, string $kind, array $fields): string
+    {
+        return hash_hmac('sha256', json_encode([self::ACCOUNT_REVISION, $kind, $this->directBinding(),
+            (int) $buyer->id, $buyer->email, $fields], JSON_THROW_ON_ERROR), (string) config('app.key'));
+    }
+
+    public function accountFormProof(Customer $buyer): string
+    {
+        return $this->accountProof($buyer, 'form', []);
+    }
+
+    // Rebuild these terms under the customer lock. Changing the country, buyer,
+    // manual approval or provider between review and acceptance cannot silently pass.
+    public function buyerTerms(Customer $buyer, array $data): ?array
+    {
+        if (! $this->eligible($buyer)) { return null; }
+        $request = (string) ($data['robot_gpu_request_key'] ?? '');
+        $country = (string) ($data['robot_gpu_country'] ?? '');
+        $direct = ! empty($data['robot_gpu_direct']);
+        $proof = (string) ($data['robot_gpu_form'] ?? '');
+        if ($this->accountCheckout($buyer)) {
+            if (! $direct || ! $this->accountCheckout($buyer, $country)
+                || ! hash_equals($this->accountFormProof($buyer), $proof)) { return null; }
+            return ['profile_id'=>null, 'country'=>$country, 'direct_review'=>self::ACCOUNT_REVISION,
+                'eligibility_fingerprint'=>$this->accountProof($buyer, 'residence', [$country, $request])];
+        }
+        $profile = $buyer->defaultProfile();
+        if (! $profile || ! $this->verifiedProfile($buyer)) { return null; }
+        $declaration = ! $this->manuallyReviewed($profile);
+        if ($declaration && (! $direct || ! hash_equals($this->formProof($profile), $proof))) { return null; }
+        return ['profile_id'=>(int) $profile->id, 'country'=>strtoupper((string) $profile->country),
+            'eligibility_fingerprint'=>$this->eligibilityFingerprint($profile),
+            ...($declaration ? ['direct_review'=>self::CHECK_REVISION,
+                'direct_proof'=>$this->declarationProof($profile, $request)] : [])];
+    }
+
+    public function acceptedAccountProof(Customer $buyer, Service $service, array $meta): string
+    {
+        return $this->accountProof($buyer, 'accepted', [
+            (int) $service->id, (int) $service->cloud_plan_id, (int) ($meta['invoice_id'] ?? 0),
+            $meta['country'] ?? null, $meta['request_key'] ?? null, $meta['eligibility_fingerprint'] ?? null,
+            $meta['accepted_at'] ?? null, $meta['product_signature'] ?? null, $meta['terms'] ?? null,
+            $meta['monthly_irt'] ?? null, $meta['setup_irt'] ?? null,
+        ]);
+    }
+
+    private function acceptedAccount(Service $service, array $meta): bool
+    {
+        $buyer = $service->customer;
+        $country = $meta['country'] ?? null;
+        return self::handles($service) && $buyer && (int) $buyer->id === (int) $service->customer_id
+            && is_string($country) && $this->accountCheckout($buyer, $country, true)
+            && array_key_exists('profile_id', $meta) && $meta['profile_id'] === null
+            && filled($meta['accepted_at'] ?? null) && filled($meta['request_key'] ?? null)
+            && hash_equals($this->acceptedAccountProof($buyer, $service, $meta), (string) ($meta['direct_proof'] ?? ''));
     }
 
     private function verifiedProfile(?Customer $customer): bool
@@ -215,6 +326,10 @@ final class RobotGpuSales
         if (! self::paidContractInstalled()) {
             return false;
         }
+        $meta = (array) data_get($service->provision_meta, 'dedicated_gpu', []);
+        if (($meta['direct_review'] ?? null) === self::ACCOUNT_REVISION) {
+            return $this->acceptedAccount($service, $meta);
+        }
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();
         return self::handles($service) && $this->verifiedProfile($customer)
@@ -229,6 +344,10 @@ final class RobotGpuSales
     {
         if (! self::paidContractInstalled()) {
             return false;
+        }
+        $meta = (array) data_get($service->provision_meta, 'dedicated_gpu', []);
+        if (($meta['direct_review'] ?? null) === self::ACCOUNT_REVISION) {
+            return $this->acceptedAccount($service, $meta);
         }
         $customer = $service->customer;
         $profile = $customer?->defaultProfile();

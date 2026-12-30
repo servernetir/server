@@ -1021,16 +1021,30 @@
               @php
                 $gpuSales = app(\App\Services\Cloud\RobotGpuSales::class);
                 $gpuBuyer = auth('customer')->user();
+                $gpuCanOrder = $gpuSales->eligible($gpuBuyer);
+                $gpuAccount = $gpuCanOrder && $gpuSales->accountCheckout($gpuBuyer);
               @endphp
-              @if(! $gpuSales->eligible($gpuBuyer))
-                <p class="dm-note danger">{{ __('dedicated_gpu.gate_error') }}
+              @if(! $gpuCanOrder)
+                <p class="dm-note danger" id="cvb-gpu-review">{{ __('dedicated_gpu.gate_error') }}
                   <a href="{{ lroute('contact') }}">{{ __('dedicated_gpu.review_link') }}</a>
                 </p>
               @elseif($gpuSales->needsDeclaration($gpuBuyer))
-                <input type="hidden" name="robot_gpu_form" value="{{ $gpuSales->formProof($gpuBuyer->defaultProfile()) }}">
+                <input type="hidden" name="robot_gpu_form" value="{{ $gpuAccount ? $gpuSales->accountFormProof($gpuBuyer) : $gpuSales->formProof($gpuBuyer->defaultProfile()) }}">
+                @if($gpuAccount)
+                  <label class="cvb-field" for="cvb-gpu-residency">{{ __('dedicated_gpu.country_prompt') }}</label>
+                  <select name="robot_gpu_country" id="cvb-gpu-residency" data-native-select
+                          style="width:100%;max-width:100%;min-height:44px;font:inherit;color:inherit;background:var(--surface,#121927);border:1px solid var(--line,#41546e);border-radius:10px;padding:8px;margin-block:6px"
+                          @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
+                    <option value="">{{ __('dedicated_gpu.choose_country') }}</option>
+                    @foreach($gpuSales->accountCountries($gpuBuyer) as $code => $countryName)
+                      <option value="{{ $code }}" @selected(old('robot_gpu_country') === $code)>{{ $countryName }}</option>
+                    @endforeach
+                  </select>
+                  <a href="{{ lroute('contact') }}" class="cvb-note">{{ __('dedicated_gpu.review_link') }}</a>
+                @endif
                 <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">
-                  <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_direct" value="1">
-                  <span>{{ __('dedicated_gpu.direct', ['country' => strtoupper((string) $gpuBuyer->defaultProfile()->country)]) }}</span>
+                  <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_direct" value="1" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
+                  <span>{{ $gpuAccount ? __('dedicated_gpu.account_direct') : __('dedicated_gpu.direct', ['country' => strtoupper((string) $gpuBuyer->defaultProfile()->country)]) }}</span>
                 </label>
               @endif
               <input type="hidden" name="robot_gpu_token" id="cvb-dedicated-token" value="{{ $dedicatedGpuQuotes[$curSlug] ?? '' }}" @disabled(! $dedicatedGpuSelected)>
@@ -1042,9 +1056,9 @@
             @endunless
           </div>
         @endif
-        <button type="submit" class="pnl-btn primary cvb-go" id="cvb-submit" @disabled(count($planCards) === 0 || ! $hasPrice)>
+        <button type="submit" class="pnl-btn primary cvb-go" id="cvb-submit" @disabled(count($planCards) === 0 || ! $hasPrice || ($dedicatedGpuSelected && ! $isGuestStore && ! ($gpuCanOrder ?? false)))>
           <svg class="icon"><use href="#i-rocket"/></svg>
-          {{ __($isGuestStore ? 'cloud_store_guest.continue' : ($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay')) }}
+          <span data-cvb-action>{{ __($isGuestStore ? 'cloud_store_guest.continue' : ($dedicatedGpuSelected ? 'dedicated_gpu.online_order' : ($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay'))) }}</span>
         </button>
         <p class="cvb-eta">
           <svg class="icon"><use href="#i-clock"/></svg>
@@ -1061,8 +1075,8 @@
       <small>{{ __($isGpuStore ? 'ui.gpu_approved_price' : 'ui.cvb_pay_now') }}</small>
       <b class="pnl-num" id="cvb-d-first">{{ $hOn ? cloud_hourly_price($hRate).__('ui.cvb_hourly_per') : ($hasPrice ? cloud_price($initFirst) : '—') }}</b>
     </span>
-    <button type="submit" class="pnl-btn primary" id="cvb-submit-2" @disabled(count($planCards) === 0 || ! $hasPrice)>
-      {{ __($isGuestStore ? 'cloud_store_guest.continue' : ($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay')) }}
+    <button type="submit" class="pnl-btn primary" id="cvb-submit-2" @disabled(count($planCards) === 0 || ! $hasPrice || ($dedicatedGpuSelected && ! $isGuestStore && ! ($gpuCanOrder ?? false)))>
+      <span data-cvb-action>{{ __($isGuestStore ? 'cloud_store_guest.continue' : ($dedicatedGpuSelected ? 'dedicated_gpu.online_order' : ($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay'))) }}</span>
     </button>
   </div>
 </form>
@@ -1074,6 +1088,8 @@
     'gpuCapacityUnknown' => __('ui.gpu_capacity_unknown'),
     'prices' => $priceMap,
     'dedicatedGpuQuotes' => $dedicatedGpuQuotes,
+    'dedicatedAction' => __('dedicated_gpu.online_order'),
+    'ordinaryAction' => __($isGpuStore ? 'ui.gpu_request_submit' : 'ui.cvb_pay'),
     'dedicatedGpuEta' => __('dedicated_gpu.delivery_wait'),
     'ordinaryEta' => __(($gpuMode ?? false) ? 'ui.cvb_eta_gpu' : 'ui.cvb_eta'),
     'images' => $imageMap,
@@ -1254,6 +1270,10 @@
     return Math.ceil(raw / 10000) * 10000;
   };
 
+  var residence = document.getElementById('cvb-gpu-residency');
+  if (residence) residence.addEventListener('change', function(){
+    form.querySelectorAll('[name="robot_gpu_direct"],[name="robot_gpu_accept"]').forEach(function(check) { check.checked = false; });
+  });
   var capacitySlug = null;
   var capacityChecked = 0;
   var capacitySequence = 0;
@@ -1281,7 +1301,19 @@
     var dedicatedTerms = document.getElementById('cvb-dedicated-terms');
     var dedicatedToken = document.getElementById('cvb-dedicated-token');
     var dedicatedAccept = document.getElementById('cvb-dedicated-accept');
-    if (dedicatedTerms) dedicatedTerms.hidden = !dedicatedQuote;
+    if (dedicatedTerms) {
+      dedicatedTerms.hidden = !dedicatedQuote;
+      if (!D.guest) {
+        form.querySelectorAll('[data-cvb-action]').forEach(function(label) {
+          label.textContent = dedicatedQuote ? D.dedicatedAction : D.ordinaryAction;
+        });
+      }
+      dedicatedTerms.querySelectorAll('[name="robot_gpu_country"],[name="robot_gpu_direct"]').forEach(function(field) {
+        field.disabled = !dedicatedQuote;
+        field.required = !!dedicatedQuote;
+        if (field.type === 'checkbox' && dedicatedToken && dedicatedToken.value !== dedicatedQuote) field.checked = false;
+      });
+    }
     if (dedicatedToken) {
       if (dedicatedToken.value !== dedicatedQuote && dedicatedAccept) dedicatedAccept.checked = false;
       dedicatedToken.value = dedicatedQuote;
@@ -1476,7 +1508,7 @@
     if (setupRow) { setupRow.hidden = setup < 1; }
     set('cvb-s-setup-n', money(setup));
     bar(row.cycle + setup, addon, vat);
-    lockSubmit(false);
+    lockSubmit(!!dedicatedQuote && !!document.getElementById('cvb-gpu-review'));
   };
 
   // ── مرحله‌ها: یکی باز، بقیه بسته. بدونِ این اسکریپت همه باز می‌مانند. ──
