@@ -101,6 +101,14 @@
         </div>
         @endif
 
+        @if($docProduct = doc_related_product($doc['category'] ?? null, $doc['slug']))
+        <aside class="blog-note" data-related-service style="margin-top:24px">
+          <strong>{{ __('ui.bl_product_badge') }}: {{ $docProduct['title'] }}</strong>
+          @if($docProduct['desc'] !== '')<p>{{ $docProduct['desc'] }}</p>@endif
+          <a class="btn btn-glass" style="margin-top:12px" href="{{ $docProduct['href'] }}">{{ $docProduct['title'] }} — {{ __(! empty($docProduct['quote_only']) ? 'ui.hp_contact_price' : 'ui.bl_product_cta') }}</a>
+        </aside>
+        @endif
+
         {{-- بازخورد مفید بودن --}}
         <div class="docs-feedback">
           <b>{{ __('ui.dc_helpful') }}</b>

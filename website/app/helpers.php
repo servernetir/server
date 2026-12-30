@@ -611,8 +611,53 @@ if (! function_exists('blog_related_product')) {
             return null;
         }
 
+        return guide_product($map);
+    }
+}
+
+if (! function_exists('doc_related_product')) {
+    /**
+     * The product a knowledge-base article leads to. Account, billing and tool
+     * articles are not mapped and get null, so no unrelated offer is shown.
+     *
+     * @return array{href:string,title:string,desc:string,quote_only?:bool}|null
+     */
+    function doc_related_product(?string $category, ?string $slug): ?array
+    {
+        $map = (array) config('blog.doc_products.'.$slug) ?: (array) config('blog.doc_category_products.'.$category);
+
+        return $map === [] ? null : guide_product($map);
+    }
+}
+
+if (! function_exists('guide_product')) {
+    /**
+     * Resolves one product mapping from config/blog.php in the current language.
+     *
+     * @return array{href:string,title:string,desc:string,quote_only?:bool}|null
+     */
+    function guide_product(array $map): ?array
+    {
         $kind = (string) ($map['kind'] ?? '');
         $slug = (string) ($map['slug'] ?? '');
+
+        if ($kind === 'page') {
+            $route = ['cloud' => 'cloud.index', 'hourly' => 'vps.hourly', 'domains' => 'domain.search'][$slug] ?? null;
+
+            return $route === null ? null : [
+                'href'  => lroute($route),
+                'title' => __('guide-product.'.$slug.'.title'),
+                'desc'  => __('guide-product.'.$slug.'.desc'),
+            ];
+        }
+
+        if ($kind === 'gpu_app') {
+            return isset(\App\Http\Controllers\GpuAppController::APPS[$slug]) ? [
+                'href'  => lroute('gpu.app', ['app' => $slug]),
+                'title' => __('gpu-app.'.$slug.'.h1'),
+                'desc'  => __('gpu-app.'.$slug.'.desc_nop'),
+            ] : null;
+        }
 
         if ($kind === 'gpu') {
             return [
