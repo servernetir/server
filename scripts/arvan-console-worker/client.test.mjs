@@ -25,7 +25,9 @@ async function runClient({historyFailure=false, pending=false, legacy=true, bind
    head:{appendChild(script){
     assert.equal(script.async,false,'dynamic classic scripts must execute in insertion order');
     assetRequested(script.src);const entry={script,ready:false};orderedScripts.push(entry);
-    const finish=()=>{entry.ready=true;queueMicrotask(()=>{while(orderedScripts[0]?.ready){const current=orderedScripts.shift().script;if(assetsFailure)current.onerror?.();else if(current.onload){assetExecutions.push(current.src);current.onload();}}});};
+    const finish=()=>{entry.ready=true;queueMicrotask(()=>{while(orderedScripts[0]?.ready){const current=orderedScripts.shift().script;if(assetsFailure)current.onerror?.();else if(current.onload){assetExecutions.push(current.src);
+      if(current.src==='/legacy/client.js')runInNewContext('"use strict"; Websock_native=true; unicodeTable={};',context);
+      current.onload();}}});};
     assetFinishers.push(finish);const delay=assetDelays[assetRequests.length-1]||0;
     if(!assetsPending){if(delay)timers.set(++timerId,{callback:finish,ms:delay});else finish();}
    }}},
@@ -33,7 +35,7 @@ async function runClient({historyFailure=false, pending=false, legacy=true, bind
   history:{replaceState(){if(historyFailure)throw Error('history unavailable');historyCleared=true;}},
   setTimeout(callback,ms){timers.set(++timerId,{callback,ms});return timerId;},
   clearTimeout(id){timers.delete(id);},
-  AbortSignal:{timeout(ms){assert.equal(ms,15000);const controller=new AbortController();abort=()=>controller.abort();return controller.signal;}},
+  AbortSignal:{timeout(ms){assert.equal(ms,legacy?25000:15000);const controller=new AbortController();abort=()=>controller.abort();return controller.signal;}},
   fetch:async(path,options)=>{
    calls++; assert.equal(path,'/launch');assert.equal(options.credentials,'same-origin');
    assert.equal(JSON.parse(options.body).ticket,ticket);
