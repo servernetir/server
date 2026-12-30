@@ -124,6 +124,20 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertNull($this->board->read()['jobs'][$id]['answer']);
     }
 
+    public function test_draft_addressed_to_the_manager_is_revised_even_if_reviewer_passes_it(): void
+    {
+        $this->start();
+        $this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'پیش‌نویس پاسخ مشتری برای پیش از خرید',
+            'mention'=>'support','request_id'=>(string)Str::uuid(),
+        ]));
+        $grade=json_decode($this->report()[1],true);
+        $this->models->out=['آراز عزیز، به مشتری پیشنهاد بده منتظر بماند.',json_encode($grade+[
+            'checks'=>['answers_request'=>true,'faithful'=>true,'feasible'=>true],
+        ])];
+        self::assertSame('revision',$this->director->chatStep());
+    }
+
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
     {
         $this->start();
