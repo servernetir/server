@@ -1043,15 +1043,15 @@
                   <a href="{{ lroute('contact') }}" class="cvb-note">{{ __('dedicated_gpu.review_link') }}</a>
                 @endif
                 <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">
-                  <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_direct" value="1" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
-                  <span>{{ $gpuAccount ? __('dedicated_gpu.account_direct') : __('dedicated_gpu.direct', ['country' => strtoupper((string) $gpuBuyer->defaultProfile()->country)]) }}</span>
+                  <input style="flex:0 0 18px;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;margin:3px 0 0;cursor:pointer;accent-color:var(--info,#1dd3d8)" type="checkbox" name="robot_gpu_direct" value="1" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
+                  <span style="min-width:0;overflow-wrap:anywhere;line-height:1.75;font-size:13px">{{ $gpuAccount ? __('dedicated_gpu.account_direct') : __('dedicated_gpu.direct', ['country' => strtoupper((string) $gpuBuyer->defaultProfile()->country)]) }}</span>
                 </label>
               @endif
               <input type="hidden" name="robot_gpu_token" id="cvb-dedicated-token" value="{{ $dedicatedGpuQuotes[$curSlug] ?? '' }}" @disabled(! $dedicatedGpuSelected)>
               <input type="hidden" name="robot_gpu_request_key" value="{{ old('robot_gpu_request_key', bin2hex(random_bytes(20))) }}">
               <label class="cvb-field" style="display:flex;flex-direction:row;align-items:flex-start;gap:9px">
-                <input style="flex:0 0 auto" type="checkbox" name="robot_gpu_accept" value="1" id="cvb-dedicated-accept" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
-                <span>{{ __('dedicated_gpu.accept') }}</span>
+                <input style="flex:0 0 18px;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;margin:3px 0 0;cursor:pointer;accent-color:var(--info,#1dd3d8)" type="checkbox" name="robot_gpu_accept" value="1" id="cvb-dedicated-accept" @disabled(! $dedicatedGpuSelected) @if($dedicatedGpuSelected) required @endif>
+                <span style="min-width:0;overflow-wrap:anywhere;line-height:1.75;font-size:13px">{{ __('dedicated_gpu.accept') }}</span>
               </label>
             @endunless
           </div>
