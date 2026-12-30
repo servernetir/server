@@ -1,0 +1,7 @@
+# Localized storage order login
+
+One replacement in ConsoleHost selects an existing login URL after a GET was redirected by the authentication middleware. It covers the storage-box, block-storage and object-storage product prefixes on the existing English and Turkish order routes. The Persian route stays unchanged. Supported display languages use the existing panel preference. No route registration, authentication decision, payment, stock or provider changes.
+
+Only use the reviewed commit through the owner-authorized channel. Confirm the original application file, complete operator catalogue, fresh policy and live health. Validate the capsule with the installed operator before installation. The dedicated cache plan pins the response-only middleware diff and the existing cache helper. Run check first. Install only within the approved release scope. Require an unchanged route table, restored cache and a private copy of the exact prior file. Activate the one file in both PHP pools. Follow advertised links as an anonymous visitor in seven locales for each family and check the intended order in isolated tests. Never submit live orders as probes.
+
+If recovery is required, first check for later edits and reconcile the private attempt. Use route_cache_install.py rollback --attempt with the verified attempt, then activate.py with that attempt and --phase before. Confirm routes, both pools, the original digest and HTTP behavior. On interruption inspect the printed work directory before restore. Do not remove independent operator entries.
