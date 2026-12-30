@@ -72,7 +72,7 @@ const FONT_CSS = `@font-face{font-family:IRANSans;src:url('/fonts/IRANSans-web.w
 // Render the usable shell without a stylesheet or VNC dependency blocking boot.
 // The fixed same-origin bootstrap is the only script requested by this document.
 const HTML = `<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>کنسول سرور | سرورنت</title><style>${CSS + FONT_CSS}</style><header><a class="brand" href="https://console.servernet.cloud/account/servers"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>سرورنت</a><span>کنسول امن سرور</span><span id="status" role="status">در انتظار اتصال</span><button id="cad" disabled>Ctrl+Alt+Del</button><button id="full">تمام‌صفحه</button><a href="https://console.servernet.cloud/account/servers">بازگشت به سرویس‌ها</a></header><section id="message" role="alert">برای اتصال، کنسول را از صفحهٔ سرویس باز کنید. اگر صفحه پیش نمی‌رود، به سرویس‌ها برگردید و دوباره تلاش کنید.</section><main id="screen"></main><noscript>برای استفاده از کنسول، جاوااسکریپت مرورگر باید فعال باشد.</noscript><script defer src="/console.js"></script></html>`;
-const LOAD_DEADLINE = `async function withinLoadDeadline(work){let timer;try{return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('client unavailable')),15000);})]);}finally{clearTimeout(timer);}}`;
+const LOAD_DEADLINE = `async function withinLoadDeadline(work,ms=15000){let timer;try{return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('client unavailable')),ms);})]);}finally{clearTimeout(timer);}}`;
 const JS = `(async()=>{
 const status=document.getElementById('status'),screen=document.getElementById('screen'),message=document.getElementById('message');
 const ticket=location.hash.slice(1);
@@ -103,7 +103,7 @@ export async function handle(request, env = {}, fetcher = fetch) {
     const url = new URL(request.url);
     if (url.origin !== ORIGIN || (url.search && (url.pathname !== '/socket'
       || [...url.searchParams.keys()].length !== 1 || !ID.test(url.searchParams.get('binding') || '')))) return reply('Not found', 404);
-    if (request.method === 'GET' && url.pathname === '/') return reply(env.CLIENT_LEGACY === '1' ? LEGACY_HTML : HTML, 200, {'Content-Type': 'text/html; charset=utf-8'});
+    if (request.method === 'GET' && url.pathname === '/') return reply(env.CLIENT_LEGACY === '1' ? LEGACY_HTML : HTML, 200, {'Content-Type': 'text/html; charset=utf-8', ...(env.CLIENT_LEGACY === '1' ? {Link: PRELOAD} : {})});
     if (request.method === 'GET' && url.pathname === '/favicon.ico') return reply(null, 204);
     if (request.method === 'GET' && url.pathname === '/console.css') return reply(CSS + FONT_CSS, 200, {'Content-Type': 'text/css; charset=utf-8'});
     if (request.method === 'GET' && ['/fonts/IRANSans-web.woff2', '/fonts/IRANSans-Bold-web.woff2'].includes(url.pathname)) {
@@ -115,7 +115,7 @@ export async function handle(request, env = {}, fetcher = fetch) {
     if (request.method === 'GET' && /^\/legacy\/(util|webutil|base64|websock|des|input|display|jsunzip|rfb)\.js$/.test(url.pathname)) {
       const r = await fetcher('https://console.arvaniaas.ir/ir-tbz-sh1/include/' + url.pathname.split('/').pop(), {redirect: 'manual', signal: AbortSignal.timeout(10000)});
       if (r.status !== 200) return reply('Asset unavailable', 502);
-      return reply(r.body, 200, {'Content-Type': 'text/javascript; charset=utf-8'});
+      return reply(r.body, 200, {'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'private, max-age=300'});
     }
     if (request.method === 'GET' && /^\/novnc\/(core|vendor)\/[a-zA-Z0-9_./-]+\.js$/.test(url.pathname) && !url.pathname.includes('..') && !url.pathname.includes('//')) {
       const r = await fetcher(PORTAL + '/assets/js' + url.pathname, {redirect: 'manual', signal: AbortSignal.timeout(10000)});
@@ -170,15 +170,18 @@ export async function handle(request, env = {}, fetcher = fetch) {
 export default {fetch(request, env) { return handle(request, env); }};
 
 // Provider-compatible client for an isolated A/B acceptance test. The relay remains identical.
+const LEGACY_ASSETS = ['util','webutil','base64','websock','des','input','display','jsunzip','rfb'];
+const PRELOAD = ['</console.js>; rel=preload; as=script; fetchpriority=high',
+  ...LEGACY_ASSETS.map(name => '</legacy/'+name+'.js>; rel=preload; as=script')].join(', ');
 const LEGACY_HTML = HTML.replace('<main id="screen"></main>', '<main id="screen"><canvas id="legacy-canvas" tabindex="0"></canvas></main>');
 const LEGACY_JS = `(async()=>{
 const status=document.getElementById('status'),screen=document.getElementById('screen'),message=document.getElementById('message'),cad=document.getElementById('cad');
-const ticket=location.hash.slice(1);let rfb,connectTimer,failed=false;const pendingScripts=new Set();
-function fail(){if(failed)return;failed=true;clearTimeout(connectTimer);for(const script of pendingScripts){script.onload=script.onerror=null;script.remove();}pendingScripts.clear();status.textContent='اتصال برقرار نشد';message.textContent='از صفحهٔ سرویس، کنسول تازه باز کنید.';document.body.classList.add('failed');cad.disabled=true;try{rfb?.disconnect();}catch{}}
+const ticket=location.hash.slice(1);let rfb,connectTimer,failed=false,stage='نشست معتبر نیست';const pendingScripts=new Set();
+function fail(){if(failed)return;failed=true;clearTimeout(connectTimer);for(const script of pendingScripts){script.onload=script.onerror=null;script.remove();}pendingScripts.clear();status.textContent='اتصال برقرار نشد';message.textContent=stage+'، از صفحهٔ سرویس کنسول تازه باز کنید.';document.body.classList.add('failed');cad.disabled=true;try{rfb?.disconnect();}catch{}}
 ${LOAD_DEADLINE}
 // async=false before insertion starts downloads together but preserves classic
 // script execution order. No eval, blob URL or third-party script origin.
-function loadClient(){return Promise.all(['util','webutil','base64','websock','des','input','display','jsunzip','rfb'].map(name=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.async=false;script.src='/legacy/'+name+'.js';pendingScripts.add(script);script.onload=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);resolve();};script.onerror=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);script.remove();reject(Error('client unavailable'));};document.head.appendChild(script);})));}
+function loadClient(){return Promise.all(${JSON.stringify(LEGACY_ASSETS)}.map(name=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.async=false;script.src='/legacy/'+name+'.js';pendingScripts.add(script);script.onload=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);resolve();};script.onerror=()=>{script.onload=script.onerror=null;pendingScripts.delete(script);script.remove();reject(Error('client unavailable'));};document.head.appendChild(script);})));}
 document.getElementById('full').onclick=()=>screen.requestFullscreen().catch(()=>{});
 cad.onclick=()=>rfb?.sendCtrlAltDel();
 try{
@@ -195,16 +198,20 @@ try{
    });
    globalThis.I18n={t:key=>Object.prototype.hasOwnProperty.call(labels,key)?labels[key]:'وضعیت کنسول'};
  }
- await withinLoadDeadline(loadClient());
+ stage='فایل‌های کنسول کامل بارگیری نشدند';
+ await withinLoadDeadline(loadClient(),40000);
  if(typeof RFB!=='function'||typeof WebUtil==='undefined'||typeof WebUtil.init_logging!=='function')throw Error('client unavailable');
+ stage='نشست کنسول ایجاد نشد';status.textContent='در حال ایجاد نشست…';
  const r=await fetch('/launch',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw Error('expired');
  const grant=await r.json();if(!/^[a-f0-9]{64}$/.test(grant.binding||''))throw Error('expired');
+ stage='راه‌اندازی نمایشگر انجام نشد';
  WebUtil.init_logging('error');
  rfb=new RFB({target:document.getElementById('legacy-canvas'),encrypt:true,repeaterID:'',true_color:true,local_cursor:true,shared:true,view_only:false,connectTimeout:20,
 updateState:(r,state)=>{if(failed)return;if(['failed','fatal','disconnect','disconnected','عدم اتصال'].includes(state)){fail();return;}if(state==='normal'){clearTimeout(connectTimer);status.textContent='متصل';cad.disabled=false;message.textContent='';}else if(!message.textContent){status.textContent='در حال اتصال…';cad.disabled=true;}},
  onPasswordRequired:fail});
  if(failed){rfb.disconnect();return;}
+ stage='ارتباط با نمایشگر سرور قطع شد';
  connectTimer=setTimeout(fail,20000);
  rfb.connect(location.hostname,443,'','socket?binding='+grant.binding);
 }catch{fail();}
