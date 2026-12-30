@@ -364,7 +364,11 @@ class PartsShopController extends Controller
         $parts = collect();
 
         if ($slugs->isNotEmpty() && $this->catalog->available()) {
-            $rows = ServerPart::query()->active()->whereIn('slug', $slugs->all())->get();
+            // The comparison has no gallery, descriptions or FAQ. Keep specs for translated memory types.
+            $rows = ServerPart::query()->active()->whereIn('slug', $slugs->all())->get([
+                'id', 'slug', 'category', 'name', 'condition', 'compat_gens', 'in_stock',
+                'price_contact', 'price_eur', 'price_irt', 'attrs', 'specs',
+            ]);
 
             // ترتیبِ URL حفظ می‌شود — کاربر ستون‌ها را همان‌طور می‌خواهد که چید
             $parts = $slugs->map(fn ($s) => $rows->firstWhere('slug', $s))->filter()->values();
@@ -377,8 +381,10 @@ class PartsShopController extends Controller
         | دو خالی بود («ظرفیت»، «تعداد پورت»، …) و جدول بی‌مصرف می‌شد.
         */
         $rows = [];
+        // Array casts decode JSON on every model access. Decode once per column.
+        $attributes = $parts->map(static fn (ServerPart $p): array => (array) $p->attrs);
         foreach (ServerPart::ATTR_LABELS as $key => $label) {
-            $values = $parts->map(fn (ServerPart $p) => $p->attrs[$key] ?? null);
+            $values = $attributes->map(static fn (array $attrs) => $attrs[$key] ?? null);
 
             if ($values->filter(fn ($v) => $v !== null && $v !== '')->isEmpty()) {
                 continue;

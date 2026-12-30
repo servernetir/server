@@ -135,7 +135,8 @@
     ];
 
     $quoteUrl   = lroute('contact', ['part' => $part->slug]).'#hardware-quote';
-    $compareUrl = lroute('parts.compare').'?parts='.urlencode(collect([$part->slug])->merge($related->pluck('slug')->take(3))->implode(','));
+    $compareAction = lroute('parts.compare');
+    $compareSelection = collect([$part->slug])->merge($related->pluck('slug')->take(3))->implode(',');
 
     $sections = array_filter([
         'pv-specs'    => $specs ? __('ui.parts_specs') : null,
@@ -285,6 +286,8 @@
       </div>
     </div>
 
+    @include('partials.parts-rental', ['rentalCategory' => $part->category])
+
     {{-- کاشی‌های مشخصاتِ کلیدی --}}
     @if($keySpecs->isNotEmpty())
       <ul class="pv-stats" data-pv-glow-scope>
@@ -406,7 +409,10 @@
             </tbody>
           </table>
         </div>
-        <a class="pv-vs-open" href="{{ $compareUrl }}">{{ __('part_page.vs_open') }} <svg class="icon dir"><use href="#i-arrow"/></svg></a>
+        <form class="sn-compare-form" method="get" action="{{ $compareAction }}">
+          <input type="hidden" name="parts" value="{{ $compareSelection }}">
+          <button type="submit" class="pv-vs-open">{{ __('part_page.vs_open') }} <svg class="icon dir" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
       </section>
     @endif
 
@@ -484,7 +490,10 @@
         </div>
         <nav class="hw-related-links" aria-label="{{ __('ui.parts_compare') }}">
           @foreach($related as $r)
-            <a href="{{ lroute('parts.compare').'?parts='.urlencode($part->slug.','.$r->slug) }}">{{ __('shop_seo.part_compare', ['name' => $part->label(), 'other' => $r->label()]) }}</a>
+            <form class="sn-compare-form" method="get" action="{{ $compareAction }}">
+              <input type="hidden" name="parts" value="{{ $part->slug.','.$r->slug }}">
+              <button type="submit">{{ __('shop_seo.part_compare', ['name' => $part->label(), 'other' => $r->label()]) }}</button>
+            </form>
           @endforeach
         </nav>
       </section>

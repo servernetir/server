@@ -131,6 +131,7 @@
       </div>
 
       <p class="sp-note">{{ __('ui.parts_eur_note') }}</p>
+      @include('partials.parts-rental', ['rentalCategory' => $parts->pluck('category')->unique()->count() === 1 ? $parts->first()->category : null])
     @endif
 
   </div>

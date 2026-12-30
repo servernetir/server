@@ -111,6 +111,7 @@
   @include('partials.parts-sidebar', ['activeCat' => $category])
 
   <div class="sp-main">
+    @include('partials.parts-rental', ['rentalCategory' => $category])
 
     @if(in_array($category, ['other', 'raid', 'nic', 'disk'], true))
     <nav class="hw-related-links" aria-label="{{ \App\Services\Shop\HardwarePresentation::text('search') }}">

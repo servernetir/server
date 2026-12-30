@@ -2,6 +2,18 @@
 <link rel="stylesheet" href="{{ asset('assets/css/hardware-shop.css') }}?v=20261014-2">
 <link rel="stylesheet" href="{{ asset('assets/css/datacenter-equipment.css') }}?v=20261124-1">
 <style>
+.sn-rental{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-block:16px;padding:14px 18px;border:1px solid var(--line,#71a1ce55);border-inline-start:3px solid #228dd4;border-radius:14px;background:linear-gradient(115deg,#238de511,#17b39a09);font-size:.92rem;line-height:1.55}
+.sn-rental strong{flex:1 1 11rem;min-width:0;overflow-wrap:anywhere}
+.sn-rental>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:2 1 26rem;min-width:0}
+.sn-rental a,.sn-compare-form button{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;border:1px solid #3c96da66;border-radius:10px;padding:9px 13px;min-height:44px;background:transparent;color:inherit;font:inherit;line-height:1.45;text-align:start;overflow-wrap:anywhere;white-space:normal;cursor:pointer;text-decoration:none}
+.sn-rental a{font-size:.86rem;font-weight:650;justify-content:space-between}
+.sn-rental .icon{flex:none;width:16px;height:16px}
+.sn-rental a:first-child{background:#075ca9;color:white;border-color:#075ca9}
+.sn-rental a:hover,.sn-compare-form button:hover{border-color:#308cdd;box-shadow:0 2px 8px #1975c224}
+.sn-rental a:focus-visible,.sn-compare-form button:focus-visible{outline:3px solid #268ed9;outline-offset:3px}
+.sn-compare-form{min-width:0;max-width:100%;margin:0}
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){.sn-rental a{transition:transform .16s ease,box-shadow .16s ease}.sn-rental a:hover{transform:translateY(-2px)}}
+@media(max-width:540px){.sn-rental{padding:10px 12px}.sn-rental>div{grid-template-columns:minmax(0,1fr)}.sn-rental a{padding:8px 11px}}
 .sp-main,.sp-grid>.sp-card,.sp-card-main{min-width:0}
 .sp-card h3,.sp-card .sp-tag,.sp-detail-name,.pv-specs td{overflow-wrap:anywhere}
 .sp-card .sp-card-foot{flex-wrap:wrap;gap:6px}
