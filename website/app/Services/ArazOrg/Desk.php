@@ -83,8 +83,15 @@ final class Desk
             $p=$s['jobs'][$id]??null;
             if (!$p || $p['state']!=='accepted' || $p['parent'] ||
                 $p['at']<now()->timestamp-90*86400 || !Roster::safe($p['answer']??'')) break;
+            // Retain the owner's request, never feed rejected wording or earlier history back to a model.
+            if (($p['ack']??null)==='reject') {
+                if (!empty($p['chat']) && Roster::safe($p['brief'])) {
+                    $out[]=['question'=>$p['brief'],'response'=>'','response_rejected'=>true];
+                }
+                break;
+            }
             $out[]=['question'=>!empty($p['chat']) || !empty($p['correction'])?$p['brief']:'گزارش مدیر',
-                'response'=>mb_substr($p['answer'],0,1800)];
+                'response'=>mb_substr($p['answer'],0,1800)]+(!empty($p['verified_queue'])?['verified_queue'=>true]:[]);
             $id=$p['reply_to']??null;
         }
         return ['conversation'=>array_reverse($out)];
@@ -226,12 +233,19 @@ final class Desk
             if ($j['role']===$role && (in_array($j['state'],['queued','revision','running'],true) ||
                 ($j['state']==='unknown' && !isset($j['reconciled'])))) return;
         }
-        if (!$due && ($seen['triggered']??0)+self::COOLDOWN[$role]>$now) return;
+        // A newly escalated queue should not wait behind the ordinary cooldown.
+        // Escalate once per window, never while a role is held or already working.
+        $urgent=$role==='support' && $event && ($seen['at']??0)>=$now-self::PERIODS['support']-8
+            && $seen['at']<=$now && max($seen['metrics']['urgent_waiting']??0,
+                $seen['metrics']['investigation_required']??0,$seen['metrics']['delivery_uncertain']??0)>0;
+        $last=$s['jobs'][$seen['last_job']??'']??[];
+        if (!$due && (!$urgent || !empty($last['urgent_support'])) && ($seen['triggered']??0)+self::COOLDOWN[$role]>$now) return;
         $brief=$event ? self::REASONS[$role].' را از روی دادهٔ فعلی تحلیل کن. اولویت، اقدام پیشنهادی و معیار پذیرش یا پیگیری را بگو. هیچ عملیات خارجی انجام نده.' : Director::DAILY;
         $id=Board::enqueue($s,$role,$brief,($event?'signal-':'periodic-').$role.'-'.$now);
         $job=&$s['jobs'][$id];
         $job['periodic']=!$event;
         if ($event) $job['signal']=$role;
+        if ($urgent) $job['urgent_support']=true;
         if (in_array($role,['social','media'],true) && ($item=Marketing::target($s,now('Asia/Tehran')->toDateString()))) {
             $job['marketing_item']=$item;
             $job['brief']=Marketing::brief($role);
@@ -269,6 +283,24 @@ final class Desk
             'unresolved'=>$unresolved,'incident'=>Director::creditIncident($s)];
     }
 
+    /** A stage is a fixed label, never a partial model response or an actor-provided value. */
+    private static function phase(array $job): ?string
+    {
+        return match ($job['state']) {
+            'queued'=>'در صف',
+            'revision'=>'در انتظار اصلاح',
+            'running'=>match (true) {
+                $job['role']==='auto' && ($job['attempts']??0)>1=>'در حال جمع‌بندی گزارش‌ها',
+                $job['role']==='auto'=>'در حال بررسی پیام',
+                ($job['inflight']['actor']??null)==='araz'=>'در حال بازبینی توسط آراز',
+                ($job['inflight']['actor']??null)!==$job['role']=>'در حال بررسی',
+                ($job['attempts']??0)>1=>'در حال اصلاح پیش‌نویس',
+                default=>'در حال تهیهٔ پیش‌نویس',
+            },
+            default=>null,
+        };
+    }
+
     /** Project only safe owner display fields. This is never sent as a prompt. */
     public static function panel(array $s): array
     {
@@ -283,6 +315,11 @@ final class Desk
             $copy=$pick($j);
             $copy['picture']=isset($j['picture']['hash']);
             if ($j['state']!=='accepted') unset($copy['answer']);
+            if (($phase=self::phase($j))!==null) {
+                // A revision retains the previous round's timestamps and review in storage.
+                unset($copy['review'],$copy['finished']);
+                $copy['phase']=$phase;
+            }
             if ($j['parent']) $reports[$j['parent']][]=$copy;
             elseif (!empty($j['chat']) || !empty($j['correction'])) $threads[$id]=$copy;
             elseif (!empty($j['signal']) || $r==='auto' || !empty($j['periodic'])) $news[$id]=$copy;
@@ -311,8 +348,26 @@ final class Desk
             $activity[$r]['fresh']=$isOn && !$stale && empty($samp['error']);
             $activity[$r]['due']=$s['due'][$r]??null;
         }
+        $threads=array_reverse(array_slice($threads,0,45,true),true);
+        foreach ($threads as $id=>$item) {
+            if ($item['state']!=='delegated' || empty($reports[$id])) continue;
+            $done=count(array_filter($reports[$id],fn($p)=>$p['state']==='accepted'));
+            if ($done===count($reports[$id])) $threads[$id]['phase']='گزارش‌ها آمادهٔ جمع‌بندی‌اند';
+        }
+        // Match a lost POST acknowledgement on the next owner-only GET. Never
+        // expose request UUIDs, upstream IDs, message hashes or attachment data.
+        foreach ($s['requests']??[] as $key=>$id) {
+            if (!empty($threads[$id]['chat']) && is_string($key)
+                && preg_match('/^chat-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iD',$key)) {
+                $threads[$id]['receipt']=hash('sha256',$key);
+            }
+        }
         $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
-        return ['gateway'=>self::gateway($s),'backupRoute'=>Director::degraded($s),'flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
+        $flow=Flow::overview($s,$cases,$activity);
+        foreach ($flow['resources'] as $id=>$render) {
+            $flow['resources'][$id]=array_intersect_key($render,array_flip(['id','role','created','answer','resource','estimate_result']));
+        }
+        return ['gateway'=>self::gateway($s),'backupRoute'=>Director::degraded($s),'flow'=>$flow,'chats'=>$threads,'updates'=>array_slice($news,0,12,true),
             'parts'=>$reports,'people'=>$roles,'monitor'=>$activity,'cases'=>$cases,'pulse'=>$s['last_tick']??0,
             'chatOpen'=>$s['active'] && !self::held($s,'auto') && (bool)array_filter(array_keys($roles),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))];
     }
