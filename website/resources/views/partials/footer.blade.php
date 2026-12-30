@@ -114,6 +114,19 @@
       از DOM حذف می‌کند.
     --}}
 
+    @if($footerLanguages = request()->attributes->get(\App\Support\PageLanguages::FOOTER))
+      <style>
+        footer [data-sn-footer-languages]{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding-block:16px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
+        footer [data-sn-footer-languages] a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;color:var(--text);border:1px solid transparent;text-decoration:none}
+        footer [data-sn-footer-languages] a:is([aria-current],:hover){color:var(--cyan);background:var(--surface);border-color:var(--line-2)}
+        footer [data-sn-footer-languages] a:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+      </style>
+      <nav data-sn-footer-languages translate="no" aria-label="{{ __('atlas.nav_language') }}">
+        @foreach(\App\Support\InternationalMarket::LANGUAGES as $code => $meta)
+          <a lang="{{ $code }}" dir="{{ $meta['dir'] }}" href="{{ $footerLanguages['links'][$code] }}" @if($code === $footerLanguages['locale']) aria-current="page" @endif>{{ $meta['label'] }}</a>
+        @endforeach
+      </nav>
+    @endif
     <div class="f-bottom">
       <span>{{ __('ui.f_copy') }}</span>
       <span>servernet.cloud · servernet.ir</span>

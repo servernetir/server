@@ -27,6 +27,11 @@
         // Explicit selection must win over the language stored by a previous visit.
         $languageLinks['en'] = url()->query(route('en.account.cloud.store'), ['panel_lang' => 'en']);
     }
+    $resolvedLanguages = \App\Support\PageLanguages::navigation(request(), $languageLinks, $hrefLangUrls ?? [], $activeLanguage);
+    if ($resolvedLanguages !== $languageLinks || request()->routeIs('dedicated.auction', '*.dedicated.auction')) {
+        $languageLinks = $resolvedLanguages;
+        $languageSwitcherWrap = $highlightMarketLocale = true;
+    }
     $identifyCurrentMarket = $isMarketSwitcher || ($highlightMarketLocale ?? false);
 @endphp
 <nav translate="no" @class(['lang-links', 'market-site-language-switcher' => $isMarketSwitcher]) @isset($languageSwitcherLabel) aria-label="{{ $languageSwitcherLabel }}" @endisset @if($languageSwitcherWrap ?? false) style="flex-wrap:wrap" @endif>
