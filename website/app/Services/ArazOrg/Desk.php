@@ -83,6 +83,13 @@ final class Desk
             $p=$s['jobs'][$id]??null;
             if (!$p || $p['state']!=='accepted' || $p['parent'] ||
                 $p['at']<now()->timestamp-90*86400 || !Roster::safe($p['answer']??'')) break;
+            // Retain the owner's request, never feed rejected wording or earlier history back to a model.
+            if (($p['ack']??null)==='reject') {
+                if (!empty($p['chat']) && Roster::safe($p['brief'])) {
+                    $out[]=['question'=>$p['brief'],'response'=>'','response_rejected'=>true];
+                }
+                break;
+            }
             $out[]=['question'=>!empty($p['chat']) || !empty($p['correction'])?$p['brief']:'گزارش مدیر',
                 'response'=>mb_substr($p['answer'],0,1800)];
             $id=$p['reply_to']??null;
