@@ -160,6 +160,7 @@ import remote_pagespeed_scope as remote_pagespeed
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
+import gpu_access_scope as gpu_access
 import robot_auction_scope as robot_auction
 import checkout_direct_scope as checkout_direct
 import region_direct_scope as region_direct
@@ -481,6 +482,7 @@ PROFILE_NAMES = {
     tool_accuracy.RELEASE: tool_accuracy.RELEASE + '-profile.json',
     tool_insights.RELEASE: tool_insights.RELEASE + '-profile.json',
     trading_vps.RELEASE: trading_vps.RELEASE + '-profile.json',
+    gpu_access.RELEASE: gpu_access.RELEASE + '-profile.json',
     robot_auction.RELEASE: robot_auction.RELEASE + '-profile.json',
     checkout_direct.RELEASE: checkout_direct.RELEASE + '-profile.json',
     region_direct.RELEASE: region_direct.RELEASE + '-profile.json',
@@ -696,6 +698,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      tool_accuracy.RELEASE,
                                      tool_insights.RELEASE,
                                      trading_vps.RELEASE,
+                                     gpu_access.RELEASE,
                                      robot_auction.RELEASE,
                                      checkout_direct.RELEASE,
                                      region_direct.RELEASE,
@@ -1025,6 +1028,8 @@ def profile(release=RELEASE):
         require(tool_insights.matches(enrolled, tool_insights.PROFILE_DIGEST), 'invalid_tool_insights_profile')
     if release == trading_vps.RELEASE:
         require(trading_vps.matches(enrolled, trading_vps.PROFILE_DIGEST), 'invalid_trading_vps_profile')
+    if release == gpu_access.RELEASE:
+        require(gpu_access.matches(enrolled, gpu_access.PROFILE_DIGEST), 'invalid_gpu_access_profile')
     if release == robot_auction.RELEASE:
         require(robot_auction.matches(enrolled, robot_auction.PROFILE_DIGEST), 'invalid_robot_auction_profile')
     if release == checkout_direct.RELEASE:
@@ -1829,6 +1834,10 @@ def validate_scope(rows, enrolled):
         require(trading_vps.matches(enrolled, trading_vps.PROFILE_DIGEST) and trading_vps.matches(rows, trading_vps.ROWS_DIGEST),
                 'invalid_trading_vps_scope')
         return
+    if release == gpu_access.RELEASE:
+        require(gpu_access.matches(enrolled, gpu_access.PROFILE_DIGEST) and gpu_access.matches(rows, gpu_access.ROWS_DIGEST),
+                'invalid_gpu_access_scope')
+        return
     if release == robot_auction.RELEASE:
         require(robot_auction.matches(enrolled, robot_auction.PROFILE_DIGEST) and robot_auction.matches(rows, robot_auction.ROWS_DIGEST),
                 'invalid_robot_auction_scope')
@@ -2530,6 +2539,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == trading_vps.RELEASE:
         require(trading_vps.matches(overlays, trading_vps.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_trading_vps_overlays')
+    if enrolled['release'] == gpu_access.RELEASE:
+        require(gpu_access.matches(overlays, gpu_access.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_gpu_access_overlays')
     if enrolled['release'] == robot_auction.RELEASE:
         require(robot_auction.matches(overlays, robot_auction.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_robot_auction_overlays')

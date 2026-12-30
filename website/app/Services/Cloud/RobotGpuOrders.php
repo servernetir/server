@@ -165,7 +165,6 @@ final class RobotGpuOrders
     private function purchaseEligible(Service $service, CloudPlan $plan): bool
     {
         $meta = (array) data_get($service->provision_meta, 'dedicated_gpu', []);
-        $profile = $service->customer?->defaultProfile();
         return RobotGpuSales::handles($service) && ! $service->isDead()
             && $service->status === 'awaiting_provision' && $service->provision_status === 'running'
             && ! $service->isHourly() && $service->cycle === 'monthly'
@@ -173,9 +172,7 @@ final class RobotGpuOrders
             && $plan->blockedReason() === null && (int) data_get($service->cloud_addons, 'extra_ipv4', 0) === 0
             && ($meta['terms'] ?? null) === RobotGpuCatalog::CONTRACT.'-terminate'
             && ($meta['expiry_mode'] ?? null) === 'terminate' && filled($meta['accepted_at'] ?? null)
-            && $this->sales->eligible($service->customer) && $this->sales->eligibleForDelivery($service) && $profile
-            && (int) ($meta['profile_id'] ?? 0) === (int) $profile->id
-            && ($meta['country'] ?? null) === strtoupper((string) $profile->country)
+            && $this->sales->eligible($service->customer) && $this->sales->eligibleForDelivery($service)
             && $this->settledInvoice($service) !== null;
     }
 

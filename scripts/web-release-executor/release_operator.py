@@ -110,6 +110,7 @@ import remote_pagespeed_scope as remote_pagespeed
 import tool_accuracy_scope as tool_accuracy
 import tool_insights_scope as tool_insights
 import trading_vps_scope as trading_vps
+import gpu_access_scope as gpu_access
 import robot_auction_scope as robot_auction
 import checkout_direct_scope as checkout_direct
 import region_direct_scope as region_direct
@@ -310,6 +311,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        tool_accuracy.RELEASE,
                                        tool_insights.RELEASE,
                                        trading_vps.RELEASE,
+                                       gpu_access.RELEASE,
                                        robot_auction.RELEASE,
                                        checkout_direct.RELEASE,
                                        region_direct.RELEASE,

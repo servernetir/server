@@ -42,6 +42,8 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
     use SeedsCatalogPricing;
     private const FUNDS = 90000000;
     private array $writes = [];
+    private array $rialAmounts = [];
+    private ?array $deposit = null;
 
     private array $products;
     private string $currency = 'EUR';
@@ -141,6 +143,18 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
     private function respond(Request $request)
     {
         $url = parse_url($request->url());
+        if (($url['host'] ?? '') === 'api.zarinpal.com' && $request->method() === 'POST') {
+            $this->rialAmounts[] = (int) $request['amount'];
+            return match (basename($url['path'])) {
+                'request.json' => Http::response(['data'=>['code'=>100, 'authority'=>'gex-fixture-authority']]),
+                'verify.json' => Http::response(['data'=>['code'=>100, 'ref_id'=>510087]]),
+                default => Http::response([], 500),
+            };
+        }
+        if (($url['host'] ?? '') === 'api.trongrid.io' && $request->method() === 'GET'
+            && $this->deposit && $url['path'] === '/v1/accounts/'.$this->deposit['to'].'/transactions/trc20') {
+            return Http::response(['data'=>[$this->deposit]]);
+        }
         if ($request->method() !== 'GET') {
             $this->writes[] = [$request->method(),$url['path'] ?? ''];
         }
@@ -285,7 +299,78 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
     public function test_ar_direct_wallet_and_handover():void { $this->verifyLocale('ar', true); }
     public function test_fr_direct_wallet_and_handover():void { $this->verifyLocale('fr', true); }
 
-    private function verifyLocale(string $lang, bool $direct = false): void
+    public function test_fa_account_online_and_handover(): void { $this->verifyLocale('fa', true, true); }
+    public function test_en_account_online_and_handover(): void { $this->verifyLocale('en', true, true); }
+    public function test_tr_account_online_and_handover(): void { $this->verifyLocale('tr', true, true); }
+    public function test_az_account_online_and_handover(): void { $this->verifyLocale('az', true, true); }
+    public function test_ru_account_online_and_handover(): void { $this->verifyLocale('ru', true, true); }
+    public function test_ar_account_online_and_handover(): void { $this->verifyLocale('ar', true, true); }
+    public function test_fr_account_online_and_handover(): void { $this->verifyLocale('fr', true, true); }
+
+    /** Exercise the live invoice routes, but provide only synthetic gateway and chain responses. */
+    private function prepareOnlinePayment(string $lang): void
+    {
+        if ($lang === 'fa') {
+            $registry = new \App\Services\Payment\GatewayRegistry();
+            $registry->register(new \App\Services\Payment\ZarinPalGateway('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'));
+            $this->app->instance(\App\Services\Payment\GatewayRegistry::class, $registry);
+            $this->app->instance(PaymentService::class, new PaymentService($registry));
+            return;
+        }
+
+        $rate = [];
+        foreach (['USD','EUR','USDT'] as $currency) {
+            $rate[$currency] = ['currency'=>$currency, 'rate_toman'=>100000, 'source'=>'navasan.net',
+                'source_item'=>\App\Services\ExchangeRate::SOURCE_ITEMS[$currency],
+                'at'=>now()->toIso8601String(), 'source_at'=>now()->toIso8601String()];
+        }
+        \Illuminate\Support\Facades\Cache::put('fx.navasan.rates', $rate, now()->addHour());
+        \App\Models\CryptoWallet::create(['chain'=>'tron','address'=>'TEST-ONLY-GEX-'.$lang,'is_active'=>true]);
+    }
+
+    private function payOnline(string $lang, Invoice $bill): void
+    {
+        $path = match ($lang) {'fa'=>'', 'tr'=>'/tr', default=>'/en'}.'/account/invoices/'.$bill->id;
+        $method = $lang === 'fa' ? 'zarinpal' : 'crypto';
+        $this->get($path.'?panel_lang='.$lang)->assertOk()->assertSee('data-m="'.$method.'"', false);
+        self::assertSame($lang, app()->getLocale());
+        if ($lang === 'fa') {
+            $this->post($path.'/pay', ['gateway'=>'zarinpal'])->assertRedirect()->assertSessionHasNoErrors();
+            $payment = Payment::where('invoice_id', $bill->id)->sole();
+            self::assertSame('redirected', $payment->status);
+            self::assertSame('gex-fixture-authority', $payment->external_ref);
+            self::assertSame('unpaid', $bill->fresh()->status);
+            self::assertSame(0, $this->purchases);
+            $callback = ['Status'=>'OK', 'Authority'=>$payment->external_ref];
+            $provider = app(PaymentService::class);
+            self::assertTrue($provider->settle($payment, $callback)->ok);
+            self::assertTrue($provider->settle($payment->fresh(), $callback)->alreadySettled);
+            self::assertSame([$bill->total*10, $bill->total*10], $this->rialAmounts);
+        } else {
+            $this->post($path.'/crypto?panel_lang='.$lang, ['asset'=>'USDT'])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $address = \App\Models\CryptoPayment::where('invoice_id',$bill->id)->sole();
+            self::assertSame('pending', $address->status);
+            self::assertSame('TEST-ONLY-GEX-'.$lang, $address->address);
+            self::assertSame((int)$bill->total, (int)$address->invoice_amount);
+            self::assertSame('unpaid', $bill->fresh()->status);
+            self::assertSame(0, $this->purchases);
+            $this->deposit = ['transaction_id'=>'gex-simulated-'.$lang, 'to'=>$address->address,
+                'value'=>(string)$address->amount_atomic, 'block_timestamp'=>now()->getTimestampMs(),
+                'token_info'=>['decimals'=>6, 'symbol'=>'USDT']];
+            $reconciler = app(\App\Services\Payment\CryptoReconciler::class);
+            self::assertSame(1, $reconciler->sweep()['confirmed']);
+            self::assertSame(0, $reconciler->sweep()['confirmed']);
+            self::assertSame('confirmed', $address->fresh()->status);
+        }
+        $payment = Payment::where('invoice_id', $bill->id)->sole();
+        self::assertSame($method, $payment->gateway);
+        self::assertSame('paid', $payment->status);
+        self::assertSame((int)$bill->total, (int)$payment->amount);
+        self::assertSame($bill->customer_id, $payment->customer_id);
+    }
+
+    private function verifyLocale(string $lang, bool $direct = false, bool $online = false): void
     {
         $plan = $this->sync();
         $buyer = $this->customer(! $direct);
@@ -296,7 +381,15 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
             self::assertSame([], $sales->reviewedProfiles());
         }
         $wallet = app(\App\Services\Finance\Wallet::class);
-        $wallet->credit($buyer->id,'IRT',self::FUNDS,'fixture',null);
+        if ($online) {
+            $buyer->profiles()->delete();
+            $buyer = $buyer->fresh();
+            self::assertNull($buyer->defaultProfile());
+            self::assertTrue($sales->needsDeclaration($buyer));
+            $this->prepareOnlinePayment($lang);
+        } else {
+            $wallet->credit($buyer->id,'IRT',self::FUNDS,'fixture',null);
+        }
         $this->actingAs($buyer,'customer');
         self::assertTrue($sales->eligible($buyer));
         self::assertTrue($sales->freshPlan($plan));
@@ -318,14 +411,35 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         $this->post($order,$data)->assertSessionHasErrors();
         $data['robot_gpu_accept']='1';
         if ($direct) {
-            $view->assertSee('name="robot_gpu_direct"', false)
-                ->assertSee(trans('dedicated_gpu.direct', ['country'=>'DE'], $lang));
+            $view->assertSee('name="robot_gpu_direct"', false);
+            if ($online) {
+                $view->assertSee('name="robot_gpu_country"', false);
+            } else {
+                $view->assertSee(trans('dedicated_gpu.direct', ['country'=>'DE'], $lang));
+            }
             $this->post($order,$data)->assertSessionHasErrors();
             $data['robot_gpu_direct']='1';
+            if ($online) { $data['robot_gpu_country']='DE'; }
             $data['robot_gpu_form']=str_repeat('0',64);
             $this->post($order,$data)->assertSessionHasErrors();
             self::assertSame(1,preg_match('/name="robot_gpu_form" value="([a-f0-9]{64})"/',$view->getContent(),$proof));
             $data['robot_gpu_form']=$proof[1];
+            if ($online) {
+                // The live order route allows six attempts per minute. Respect that
+                // limit between the consent, country and final payment checks.
+                Carbon::setTestNow(now()->addSeconds(61));
+                $invalid=$data;
+                unset($invalid['robot_gpu_country']);
+                $this->post($order,$invalid)->assertSessionHasErrors();
+                foreach (['IR', 'RU', 'XX', 'CN'] as $unsupported) {
+                    $invalid['robot_gpu_country']=$unsupported;
+                    $this->post($order,$invalid)->assertSessionHasErrors();
+                }
+                Carbon::setTestNow(now()->addSeconds(61));
+                self::assertSame(0, Invoice::count());
+                self::assertSame(0, Service::count());
+                self::assertSame(0, $this->purchases);
+            }
             $sales->setDirectCheck(false);
         } else {
             Setting::put(RobotGpuSales::PROFILES,'{}');
@@ -333,7 +447,7 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         self::assertFalse($sales->eligible($buyer));
         $this->post($order,$data)->assertSessionHasErrors();
         self::assertSame(0,Service::whereCustomerId($buyer->id)->count());
-        self::assertSame(self::FUNDS,$wallet->availableOf($buyer->id));
+        self::assertSame($online ? 0 : self::FUNDS,$wallet->availableOf($buyer->id));
         if ($direct) {
             $sales->setDirectCheck(true);
         } else {
@@ -349,7 +463,15 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         self::assertTrue($sales->eligibleForDelivery($service));
         $meta = $service->provision_meta['dedicated_gpu'];
         if ($direct) {
-            self::assertSame($sales::CHECK_REVISION, $meta['direct_review']);
+            self::assertSame($online ? RobotGpuSales::ACCOUNT_REVISION : RobotGpuSales::CHECK_REVISION, $meta['direct_review']);
+            if ($online) {
+                self::assertNull($meta['profile_id']);
+                self::assertFalse($buyer->profiles()->exists());
+                $moved = clone $service;
+                $moved->provision_meta = ['dedicated_gpu'=>array_replace($meta,['country'=>'FR'])];
+                self::assertFalse($sales->eligibleForDelivery($moved));
+                self::assertFalse($sales->eligibleForRenewal($moved));
+            }
             self::assertTrue($sales->eligibleForRenewal($service));
             $tampered = clone $service;
             $tampered->provision_meta = ['dedicated_gpu'=>array_replace($meta,['direct_proof'=>'invalid'])];
@@ -374,12 +496,16 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         self::assertSame([$monthly,$setup],$bill->items()->orderBy('id')->pluck('line_total')->map(fn($n)=>(int)$n)->all());
         self::assertSame($monthly+$setup+(int)$bill->tax,(int)$bill->total);
         self::assertSame([],$this->writes);
-        $payment = route($prefix.'account.invoice.paycredit',['invoice'=>$bill],false);
-        $this->post($payment)->assertRedirect()->assertSessionHasNoErrors();
-        $this->post($payment)->assertRedirect()->assertSessionHasErrors();
+        if ($online) {
+            $this->payOnline($lang, $bill);
+        } else {
+            $payment = route($prefix.'account.invoice.paycredit',['invoice'=>$bill],false);
+            $this->post($payment)->assertRedirect()->assertSessionHasNoErrors();
+            $this->post($payment)->assertRedirect()->assertSessionHasErrors();
+        }
         self::assertSame('paid',$bill->refresh()->status);
         self::assertSame((int)$bill->total,(int)$bill->paid);
-        self::assertSame(self::FUNDS-$bill->total,$wallet->availableOf($buyer->id));
+        self::assertSame($online ? 0 : self::FUNDS-$bill->total,$wallet->availableOf($buyer->id));
         self::assertSame('awaiting_provision',$service->refresh()->status);
         self::assertNull($service->activated_at);
         self::assertNull($service->next_due_at);
@@ -420,7 +546,12 @@ final class RobotGpuLanguagesCheckoutTest extends TestCase
         self::assertSame(1,$this->purchases);
         self::assertSame(1,Service::whereCustomerId($buyer->id)->count());
         self::assertSame('paid',$service->invoices()->sole()->status);
-        self::assertSame(self::FUNDS-$bill->total,$wallet->availableOf($buyer->id));
+        if ($online) {
+            self::assertFalse($buyer->profiles()->exists());
+            $this->get(route($prefix.'account.servers',['panel_lang'=>$lang],false))
+                ->assertOk()->assertSee(self::IP);
+        }
+        self::assertSame($online ? 0 : self::FUNDS-$bill->total,$wallet->availableOf($buyer->id));
     }
 }
 
