@@ -16,13 +16,13 @@ final class Director
     public const DAILY = 'مهم‌ترین مسئله یا فرصت این نوبت را از شواهد استخراج کن، یک پیشنهاد اجرایی تازه و راه ارزیابی آن بده.';
     private const CAPABILITIES = [
         'renewals'=>'Recurring service due dates and supplier renewal coverage gaps.',
-        'seo'=>'Search clicks, impressions, CTR, changes in percentage points, published posts and languages.',
+        'seo'=>'Search clicks, impressions, CTR, changes in percentage points, published posts, languages, equivalent-page links and hreflang.',
         'support'=>'Open and held ticket counts. open_inactive_24h means open with last update strictly older than one day. No ticket contents or delivery records.',
         'finance'=>'Voucher coverage, missing documents and posted IRT profit sign. No amounts.',
         'infra'=>'Infrastructure health checks, issue counts and stuck recoveries only. No provisioning or tickets.',
         'social'=>'Editorial review, publication and scheduling counts.',
-        'media'=>'Asset availability, failed image jobs and scheduled posts missing assets.',
-        'product'=>'Provisioning queue, pending delivery and failed provisioning counts. No ticket records.',
+        'media'=>'Asset availability, failed image jobs and scheduled posts missing assets, locale navigation and writing direction.',
+        'product'=>'Provisioning queue, pending delivery and failed provisioning counts and seven-language navigation. No ticket records.',
     ];
     // Corrections are a closed vocabulary. No free-form model text reaches a later draft.
     private const LESSONS = [
@@ -100,7 +100,13 @@ final class Director
                 Desk::observe($s,$samples);
                 return $this->claim($s);
             });
-            if (!$job) return 'idle';
+            if (!$job) {
+                if (app()->environment('production')) {
+                    try { LanguageParityMonitor::tick($this->board->read()); }
+                    catch (Throwable) { /* Observations must never stop the manager queue. */ }
+                }
+                return 'idle';
+            }
             $id = $job['id'];
             try {
                 $result = $job['role']==='auto' ? $this->coordinate($job) : $this->specialize($job);
@@ -304,6 +310,15 @@ final class Director
         $r=Roster::roles()[$role];
         $s=$this->board->read();
         $context=['goal'=>$job['brief'],'evidence'=>$this->evidence->collect($role)]+Desk::conversation($s,$job);
+        if (in_array($role,LanguageParityMonitor::MANAGERS,true)) {
+            try {
+                $audit=LanguageParityMonitor::summary();
+                $context['evidence']['metrics']=array_replace($context['evidence']['metrics']??[], $audit['metrics']);
+                $context['evidence']['language_samples']=$audit['cases'];
+            } catch (Throwable) {
+                $context['evidence']['language_samples']=null;
+            }
+        }
         if ($role==='support') {
             try {
                 $counts=Desk::tickets()['metrics'];
@@ -335,6 +350,8 @@ final class Director
         if ($role==='seo') $limits.='For any CTR comparison use only the precomputed percentages and percentage-point delta, never reconstruct, extrapolate or assume constant CTR. ';
         $draft=$this->invoke($job,$role,
             "You are {$r['name']}, {$r['title']}, reporting to Araz. {$r['mission']} KPI: {$r['kpi']}. "
+            .(in_array($role,LanguageParityMonitor::MANAGERS,true) ?
+                'Standing owner rule for every development and edit on site and console: synchronize fa, en, tr, ru, az, fr and ar at release. Preserve legitimate regional differences. Review language parity on each periodic assessment. Language counts are latest anonymous page-language checks within seven days. Samples are fixed page names, locales and review reasons. Prioritize a confirmed gap and propose a retest of the same page. Treat unavailable and unchecked as unknown. Do not infer translation quality, authenticated UI or successful payment from link checks. ' : '')
             .$limits.'Your scope: '.self::CAPABILITIES[$role].' Write at most four short plain Persian sentences. No dates, addresses or identifiers. Give a source label in words, observation, uncertainty and one next step with a test. Any operational number must come directly from current evidence.metrics. Only report rates or changes explicitly measured in metrics. Do not infer causes or historical facts. For alerts specify both trigger and clearance as proposals. Feeds are unverified leads. If data is missing, explain how to verify it. No external actions. '
             .'Address only your own scope. Resolve revision_request first. Prior lessons guide technique only. Never reuse prior facts or assume continuity. Prefer applicable owner-endorsed techniques. Test one assumption against current evidence.',
             $context+$coaching);

@@ -1,0 +1,80 @@
+name: Seven-language navigation and Araz checks
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/seven-language-navigation.yml'
+      - 'tools/security/run-offline.py'
+      - 'website/app/Console/Commands/ArazOrganization.php'
+      - 'website/app/Http/Controllers/RobotAuctionController.php'
+      - 'website/app/Http/Middleware/**'
+      - 'website/app/Providers/AppServiceProvider.php'
+      - 'website/app/Services/ArazOrg/**'
+      - 'website/app/Services/Cloud/RobotAuction.php'
+      - 'website/app/Services/**/Language*.php'
+      - 'website/app/Services/MenuManager.php'
+      - 'website/app/Services/ServerMenu.php'
+      - 'website/app/Support/**'
+      - 'website/app/helpers.php'
+      - 'website/config/**'
+      - 'website/lang/**'
+      - 'website/resources/content/**'
+      - 'website/resources/views/**'
+      - 'website/routes/**'
+      - 'website/tests/Feature/AuctionLanguageParityTest.php'
+      - 'website/tests/Feature/LanguageParityMonitorTest.php'
+      - 'website/tests/bootstrap.php'
+      - 'website/phpunit.xml'
+      - 'website/composer.json'
+      - 'website/composer.lock'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seven-language-navigation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, pdo_sqlite, sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          test -f composer.lock
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs
+      - name: Test auction language links and Araz monitoring offline
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          MAIL_MAILER: array
+          QUEUE_CONNECTION: sync
+          PAGE_CACHE: 'false'
+          EXCHANGE_ENABLED: 'false'
+        run: |
+          set -euo pipefail
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit --fail-on-empty-test-suite --fail-on-skipped \
+            tests/Feature/AuctionLanguageParityTest.php \
+            tests/Feature/LanguageParityMonitorTest.php
