@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261230-0230-vendor-reconciliation",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "d1c284964b3d339f0cafcdb52f0863fe2fe32c8c",
-      "started_at_utc": "2026-12-30T02:31:09.696Z",
-      "lease_expires_at_utc": "2026-12-30T02:56:09.696Z",
-      "phase": "readonly_six_package_preimage_and_ci_reconciliation",
-      "note": "No production write; preserve translation and existing PR changes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1207,22 +1199,22 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "fresh_carbon_security_gate_blocks_isolated_application_rehearsal",
+      "status": "six_package_preimages_and_offline_delta_rollback_verified_live_installation_pending",
       "latest_receipt": {
-        "run_id": "growth-20261228-0431-vendor-acceptance",
+        "run_id": "growth-20261230-0230-vendor-reconciliation",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "8b07bc2560cc233246b1edeb885d7b9695088add",
-        "started_at_utc": "2026-12-28T04:31:00Z",
-        "lease_expires_at_utc": "2026-12-28T05:01:00Z",
-        "phase": "readonly_activation_and_application_compatibility_reconciliation",
-        "note": "Independent security acceptance only; no production writes, financial changes or translation edits.",
-        "completed_date_utc": "2026-12-28",
-        "outcome": "fresh_carbon_security_gate_blocks_isolated_application_rehearsal",
-        "lease_commit": "2f0e99ce6500fab2ad59bd398e438e64f7a55477",
+        "base_sha": "d1c284964b3d339f0cafcdb52f0863fe2fe32c8c",
+        "started_at_utc": "2026-12-30T02:31:09.696Z",
+        "lease_expires_at_utc": "2026-12-30T02:56:09.696Z",
+        "phase": "readonly_six_package_preimage_and_ci_reconciliation",
+        "note": "No production write; preserve translation and existing PR changes.",
+        "completed_date_utc": "2026-12-30",
+        "outcome": "six_package_preimages_and_offline_delta_rollback_verified_live_installation_pending",
+        "lease_commit": "aa189053b126eae21425b1b51448190bc17432c7",
         "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
-        "report_commit": "c573ad10d84cc80c6d5051ed6bc511165dc2c1f8",
+        "report_commit": "f3ff6c543d17ca6d4c48674f97805a3d37353a9c",
         "pull_request": 971,
-        "head_sha": "5f2f774befc3dbeb69fd8e8e5827370c63c20865",
+        "head_sha": "1f92b304ab317e5ad4abeaff870f7cad80dd0db0",
         "git": "draft_pr_updated_not_merged",
         "live": {
           "framework": "v13.48.0",
@@ -1231,30 +1223,26 @@
           "carbon": "3.16.0",
           "runtime_count": 93,
           "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
-          "lock_installed_versions_and_source_references_match": true,
-          "commonmark_tree_files": 310,
-          "closure_tree_files": 16,
-          "prior_ci_tree_digests_matched": true,
-          "scope": "approved read-only observation; no installation"
+          "installed_lock_versions_match": true,
+          "seven_package_tree_digests_match_previous_observations": true,
+          "scope": "approved read-only, no live write"
         },
         "tests": {
           "fresh_ci": {
-            "run": 52225188510,
-            "job": 161500068965,
-            "conclusion": "failure",
-            "blockers": [
-              "PKSA-b3p7-s4gx-q5h5",
-              "PKSA-nd2j-dhbc-377c"
-            ],
-            "package": "nesbot/carbon",
-            "locked_audit": "not reached",
-            "install": "not reached",
-            "application_regression": "skipped"
-          },
-          "previous_develop_ci": {
-            "run": 52107456482,
-            "successful_jobs": 4,
-            "scope": "different lock; predates fresh audit"
+            "run": 52663659259,
+            "job": 162977882626,
+            "conclusion": "success",
+            "audit": "clean",
+            "runtime_install": 93,
+            "lock_identities": 126,
+            "historical_application_tests": 78,
+            "assertions": 954,
+            "preimage_packages": 6,
+            "preimage_files": 1393,
+            "delta_paths": 144,
+            "forward_rollback_fixture": true,
+            "artifact": 18204157429,
+            "artifact_digest_ci_reported": "ea1c770d7cd677caa1aaa11c65138e3bae9a9db9081aabd7650254cb077531b7"
           },
           "full_application_compatibility": false
         },
@@ -1262,15 +1250,14 @@
         "production_observed_already_installed": true,
         "production_verified": false,
         "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
-        "rollback": "No production changes to reverse. Revert only isolated workflow commit if necessary; no failure artifact is deployable.",
+        "rollback": "No production changes; isolated six-package rollback fixture passed. Revert scoped workflow commit if necessary.",
         "blockers": [
-          "Mandatory fresh resolver rejects observed Carbon pin; compatible patched version not independently confirmed.",
-          "Current source requires Web Push absent from observed production lock; exact full application compatibility and activation not established.",
-          "Reviewed vendor-specific release profile, locked backup and full rollback provenance remain unverified."
+          "Observed lock lacks current develop Web Push requirement; full current compatibility not demonstrated.",
+          "Exact Composer metadata, trusted vendor profile, private release-locked backup and runtime/HTTP acceptance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
       },
-      "next_action": "Independently confirm an audited compatible Carbon fix, reconstruct exact observed production scope and validate isolated application compatibility, then reconcile reviewed release/rollback/activation provenance before necessary authorized installation."
+      "next_action": "Reconcile exact generated Composer metadata, full current application compatibility including Web Push, and reviewed vendor-specific release profile/backup/activation. Do not reinstall already verified old patches; require fresh audit before deployment."
     },
     "run_receipts": [
       {
@@ -4394,6 +4381,63 @@
         "follow_up": "Uncached render time, search impressions of the GPU app pages, title lengths, app server disk.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261230-0230-vendor-reconciliation",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "d1c284964b3d339f0cafcdb52f0863fe2fe32c8c",
+        "started_at_utc": "2026-12-30T02:31:09.696Z",
+        "lease_expires_at_utc": "2026-12-30T02:56:09.696Z",
+        "phase": "readonly_six_package_preimage_and_ci_reconciliation",
+        "note": "No production write; preserve translation and existing PR changes.",
+        "completed_date_utc": "2026-12-30",
+        "outcome": "six_package_preimages_and_offline_delta_rollback_verified_live_installation_pending",
+        "lease_commit": "aa189053b126eae21425b1b51448190bc17432c7",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "report_commit": "f3ff6c543d17ca6d4c48674f97805a3d37353a9c",
+        "pull_request": 971,
+        "head_sha": "1f92b304ab317e5ad4abeaff870f7cad80dd0db0",
+        "git": "draft_pr_updated_not_merged",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.11.1",
+          "serializable_closure": "v2.2.0",
+          "carbon": "3.16.0",
+          "runtime_count": 93,
+          "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
+          "installed_lock_versions_match": true,
+          "seven_package_tree_digests_match_previous_observations": true,
+          "scope": "approved read-only, no live write"
+        },
+        "tests": {
+          "fresh_ci": {
+            "run": 52663659259,
+            "job": 162977882626,
+            "conclusion": "success",
+            "audit": "clean",
+            "runtime_install": 93,
+            "lock_identities": 126,
+            "historical_application_tests": 78,
+            "assertions": 954,
+            "preimage_packages": 6,
+            "preimage_files": 1393,
+            "delta_paths": 144,
+            "forward_rollback_fixture": true,
+            "artifact": 18204157429,
+            "artifact_digest_ci_reported": "ea1c770d7cd677caa1aaa11c65138e3bae9a9db9081aabd7650254cb077531b7"
+          },
+          "full_application_compatibility": false
+        },
+        "production_installed": false,
+        "production_observed_already_installed": true,
+        "production_verified": false,
+        "private_brain": "not_written_no_specific_brain_target_in_fresh_inventory",
+        "rollback": "No production changes; isolated six-package rollback fixture passed. Revert scoped workflow commit if necessary.",
+        "blockers": [
+          "Observed lock lacks current develop Web Push requirement; full current compatibility not demonstrated.",
+          "Exact Composer metadata, trusted vendor profile, private release-locked backup and runtime/HTTP acceptance remain unverified."
+        ],
+        "cost": "No purchase or paid activity initiated"
       }
     ]
   }
