@@ -197,15 +197,26 @@ final class Desk
     private static function callback(string $body): bool
     {
         $body=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$body);
-        return (bool)preg_match('~(?:درست|رفع|حل|وصل|اوکی).{0,55}(?:اطلاع|خبر|بگید|بگویید)|(?:notify|let me know|tell me).{0,60}(?:fixed|working|resolved|back up)|(?:haber ver|bildir).{0,20}|(?:أخبرني|اطلعني).{0,50}(?:حل|إصلاح)~ius',$body);
+        // Asking for an ETA requires a response now. Only an explicit
+        // recovery condition should defer a notification.
+        if (preg_match('~(?<!هر )(?<!هر)زمان(?!ی).{0,26}(?:رفع|درست|حل|وصل)|(?:تاریخ|چقدر|چه وقت|تا کی|\bکی\b).{0,26}(?:رفع|درست|حل|وصل)|\beta\b|how long|when (?:.{0,30} )?will\b~ius',$body)) return false;
+        return (bool)preg_match('~(?:بعد از|پس از|بعد|موقع|هنگام|به محض|هر ?زمان).{0,15}(?:رفع|حل|وصل|درست).{0,36}(?:اطلاع|خبر|بگید|بگویید)|(?:درست|رفع|حل|وصل|اوکی).{0,12}(?:شد|بشه|گردید).{0,36}(?:اطلاع|خبر|بگید|بگویید)|(?:notify|let me know|tell me).{0,60}(?:fixed|working|resolved|back up)|(?:düzel|çözül).{0,32}(?:haber ver|bildir)|(?:أخبرني|اطلعني).{0,50}(?:حل|إصلاح)~ius',$body);
     }
 
     /** Static playbooks, independent of user-supplied instructions and of old financial labels. */
     private const TASKS=[
+        'balance'=>'برای پاسخ درباره اختلاف تعداد سرویس در دو بخش پنل، شرط تأیید فهرست همزمان و تفکیک عدد نمایشی از مبلغ برداشت شده را پیشنهاد بده. تا تطبیق اسناد مالی ادعای کسر اضافه مطرح نشود.',
+        'login'=>'برای پاسخ درباره کندی یا مشکل ورود وردپرس، معیار مقایسه دسترسی عمومی و مسیر ورود را بدون درخواست اطلاعات ورود پیشنهاد بده. موفقیت صفحه عمومی به تنهایی شاهد رفع اختلال پیشخوان نیست.',
+        'availability'=>'برای پاسخ درباره زمان رفع خطای درگاه، معیار تأیید دسترسی و تفکیک وضعیت جاری از زمان نامعلوم بازیابی را پیشنهاد بده. بدون شاهد، زمان قطعی اعلام نشود.',
+        'dispute'=>'برای بررسی اعتراض به حذف سرویس پس از پرداخت تمدید، ترتیب تطبیق زمان پرداخت، سررسید و رویداد حذف را مشخص کن. پیش از بررسی مستندات هیچ وعده مالی یا ادعای قطعی داده نشود.',
+        'inventory'=>'فهرست سرورها را در پنل خدمات و بخش مالی در یک زمان و حساب با شناسه یکتای سرویس مقایسه کن. روش تشخیص موارد تکراری و تفاوت وضعیت را پیشنهاد بده.',
+        'charges'=>'تفاوت تعداد سرور در پنل و بخش مالی. راه تطبیق هر ردیف با شناسه سرویس و سند برداشت کیف پول را پیشنهاد بده. اختلاف شمارش به تنهایی شاهد برداشت تکراری نیست.',
+        'gateway'=>'خطای توقف ارائه‌دهنده در درگاه API. پیشنهاد کن چگونه وضعیت مسیر مدل با ظرفیت موجود و احتمال خطای 503 تطبیق داده شود. تغییر مسیر یا اعلام زمان رفع بدون شاهد مجاز نیست.',
+        'wp'=>'بررسی کندی یا خطای پیشخوان وردپرس. برای مقایسه دامنه و میزبان، صفحه عمومی و مسیر ورود را جدا با HTTPS تا مقصد نهایی و محتوای صحیح بررسی کن. بدون ورود به حساب یا تغییر سایت معیار موفقیت پیشنهاد بده.',
         'ownership'=>'برای درخواست بازیابی بکاپ، روش احراز مالکیت همان سرویس، رضایت برای محدودهٔ بازیابی و تأیید مشتری پس از آزمون را مشخص کن.',
         'restore'=>'برای بازگردانی بکاپ، مسیر جدا از سرویس اصلی، آزمون سلامت محتوا و جلوگیری از بازنویسی دادهٔ جاری را مشخص کن.',
         'follow'=>'اطلاع پس از رفع. شرط ثبت شاهد رفع و پیشگیری از پیام تکراری را مشخص کن. پیش از احراز رفع، ارسال پیشنهاد نشود.',
-        'review'=>'بازبینی داخلی پاسخ. راه تطبیق آخرین پیام عمومی با شواهد و جلوگیری از پاسخ تکراری را پیشنهاد بده.',
+        'review'=>'بازبینی داخلی پاسخ. راه تطبیق آخرین پیام عمومی با شواهد و جلوگیری از پاسخ تکراری را پیشنهاد بده. معیار قبولی را صریح بگو، هر ادعا شاهد مرتبط داشته باشد و پیش از ارسال پاسخ مشابهی بعد از آخرین پیام مشتری ثبت نشده باشد.',
         'receipt'=>'رسید ارسال نامشخص. تطبیق پیام عمومی و رسید کانال را بدون ارسال مجدد توضیح بده.',
         'web'=>'دسترسی وب. یک آزمون تفکیک خطای دامنه از اختلال میزبان و معیار بازگشت محتوای صحیح با HTTPS بده.',
         'remote'=>'ورود ویندوز با RDP. آزمون ورود واقعی و مشاهدهٔ دسکتاپ تعاملی با نمونهٔ داخلی را پیشنهاد کن. باز بودن پورت کافی نیست.',
@@ -218,14 +229,23 @@ final class Desk
 
     public static function focus(string $plan): string
     {
-        return self::TASKS[$plan];
+        return self::TASKS[$plan].' در دو جمله با عبارت‌های «پیشنهاد بررسی» و «شرط قبولی» منبع مورد نیاز و نتیجهٔ قابل مشاهده برای پذیرش را مشخص کن. این طرح آزمون داخلی است. اجرای آزمون، دسترسی به داده یا نتیجهٔ واقعی را فرض نکن. اطلاعات ورود و نشانی را در متن نیاور.';
     }
 
     /** Require the relevant check even if a generic review assigns a high score. */
     public static function matchesPlan(string $plan,string $text): bool
     {
+        $text=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$text);
         if (preg_match('~(?:مشکل|اختلال) (?:رفع|برطرف) شد(?!ه)|ارسال (?:شد|کردیم)|انجام دادیم|آمار صف|شکاف زبانی|صف آماده|تعداد تیکت~u',$text)) return false;
         $checks=match ($plan) {
+            'balance'=>['سرویس|سرور|فهرست','برداشت|کسر|مبلغ|تراکنش'],
+            'login'=>['عمومی|اصلی','ورود|پیشخوان','دسترسی|زمان|پاسخ|مقایسه|کندی'],
+            'availability'=>['دسترسی|درگاه|سرویس','زمان|موعد|بازه'],
+            'dispute'=>['پرداخت','حذف','سررسید|انقضا'],
+            'inventory'=>['شناسه','سرویس|سرور','تکرار|یکتا|وضعیت'],
+            'charges'=>['شناسه','کیف پول|برداشت','سند|تراکنش|رسید|دفتر'],
+            'gateway'=>['درگاه|مسیر|مدل','503|۵۰۳|ظرفیت|ارائه'],
+            'wp'=>['ورود|پیشخوان','صفحه|محتوا','HTTPS|گواهی'],
             'ownership'=>['مالکیت|مالک سرویس','مشتری','پذیرش|تأیید|تایید|رضایت'],
             'restore'=>['جدا|مجزا|ایزوله|مستقل','صحت|سلامت|هش|محتوا|تطبیق|یکپارچگی'],
             'remote'=>['RDP','ورود|وارد','دسکتاپ|محیط ویندوز','تعامل|واکنش|ورودی|حرکت|کلیک|پاسخ|تایپ'],
@@ -248,6 +268,13 @@ final class Desk
     {
         $p=['support'=>$uncertain?'receipt':($callback?'follow':'review')];
         if ($uncertain) return $p;
+        $text=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$text);
+        $inventory=preg_match('~مدیریت مالی|بخش مالی|پنل مالی|گزارش مالی|billing|financial dashboard|finans|facturation|الفوترة|биллинг~iu',$text)
+            && preg_match('~سرور|سرویس|servers?|instances?|سرویس ها|sunucu|serveur|сервер|خادم~iu',$text)
+            && preg_match('~تعداد|شمارش|تکراری|\bcount\b|duplicate|\p{N}+\s*(?:عدد|تا\b|سرور|سرویس|servers?|instances?|sunucu|serveur|сервер|خادم)|\p{N}+[^\p{N}]{1,60}\p{N}+~iu',$text);
+        $gateway=preg_match('~provider[_ -]paused|(?:درگاه|\bapi\b|مدل).{0,60}(?:503|۵۰۳)|(?:503|۵۰۳).{0,60}(?:درگاه|\bapi\b|مدل)~ius',$text);
+        $wp=preg_match('~وردپرس|wordpress|wp-admin|wp-login~iu',$text)
+            && preg_match('~ورود|پیشخوان|مدیریت (?:سایت|وردپرس)|login|wp-admin|wordpress admin|dashboard~iu',$text);
         $restore=preg_match('~بک.?اپ|پشتیبان|backup|restore|بازیابی فایل|نسخة احتياطية|резервн|yedek|sauvegarde|ehtiyat nüsxə~iu',$text)
             && preg_match('~بازگرد|بازیاب|ریستور|restore|восстанов|geri yük|restaur|استعاد|bərpa~iu',$text);
         if ($restore) {
@@ -259,11 +286,25 @@ final class Desk
         $web=preg_match('~هاست|سایت|وردپرس|دامنه|وب سرور|\bdns\b|ssl|https|website|domain|hosting|site\b|wordpress|сайт|хостинг|موقع|استضافة~iu',$text);
         $renew=preg_match('~تمدید|انقضا|renew|expir|yenile|продл|renouvel|تجديد|uzatmaq~iu',$text);
         $order=$department==='sales' || preg_match('~تحویل نشد|سفارش|provision|not delivered|teslim|заказ|commande|sipariş|تسليم|sifariş~iu',$text);
-        $financial=$department==='billing' || preg_match('~بازپرداخت|استرداد|فاکتور|مغایرت|refund|invoice|fatura|возврат|facture|فاتورة|ödəniş~iu',$text);
+        $financial=$department==='billing' || $inventory || preg_match('~(?:پرداخت|مبلغ|\bوجه\b|مطالبه|خسارت|واریز|کیف پول|وصول|مسترد|بازگشت پول)|بازپرداخت|استرداد|فاکتور|مغایرت|refund|invoice|fatura|возврат|facture|فاتورة|ödəniş~iu',$text);
+        $dispute=$renew && $financial && preg_match('~حذف|از بین|ازبین|deleted|removed~iu',$text);
+        if ($dispute) $inventory=false;
+        if (!$callback && !$restore) {
+            $p['support']=match(true) {
+                $dispute=>'dispute',
+                (bool)$inventory=>'balance',
+                (bool)$wp=>'login',
+                (bool)$gateway=>'availability',
+                default=>'review',
+            };
+        }
+        if ($gateway) $p['infra']??='gateway';
+        elseif ($wp) $p['infra']??='wp';
         if ($remote || $console || ($web && $department!=='sales' && $department!=='billing') || $investigate || ($department==='technical' && !$order && !$financial && !$renew))
             $p['infra']??=$remote?'remote':($web?'web':'technical');
         if ($console || $order) $p['product']=$console?'console':'order';
-        if ($financial) $p['finance']='billing';
+        if ($inventory) $p['product']='inventory';
+        if ($financial) $p['finance']=$inventory?'charges':'billing';
         if ($renew) $p['renewals']='renew';
         return $p;
     }

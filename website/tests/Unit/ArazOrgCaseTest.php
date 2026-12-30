@@ -321,4 +321,67 @@ final class ArazOrgCaseTest extends TestCase
             \Illuminate\Support\Facades\File::deleteDirectory($board->dir);
         }
     }
+    public function test_financial_dashboard_and_paid_renewal_route_across_departments(): void
+    {
+        $this->openTicket(1,'technical','تعداد سرورهای فعال با شمار سرورها در مدیریت مالی یکسان نیست.');
+        $this->openTicket(2,'technical','پرداخت تمدید انجام شده اما سرور حذف شد. لطفاً وجه را برگردانید.');
+        $work=$this->poll()['work'];
+        self::assertSame('charges',$work[1]['plans']['finance']??null);
+        self::assertSame('inventory',$work[1]['plans']['product']??null);
+        self::assertSame('renew',$work[2]['plans']['renewals']??null);
+        self::assertSame('dispute',$work[2]['plans']['support']);
+        self::assertSame('billing',$work[2]['plans']['finance']??null);
+    }
+
+    public function test_request_for_a_recovery_estimate_is_not_a_callback_or_a_billing_request(): void
+    {
+        $mid=$this->openTicket(1,'technical','در API با خطای provider_paused مواجه هستم. لطفاً بررسی کنید و زمان رفع اختلال را اطلاع دهید.');
+        $this->drafts->items["ticket:1:message:$mid"]=['status'=>'awaiting_approval','classification'=>'financial'];
+        $this->openTicket(2,'technical','فقط وقتی مشکل درست شد خبر بدهید.');
+        $work=$this->poll()['work'];
+        self::assertSame('availability',$work[1]['plans']['support']);
+        self::assertSame('gateway',$work[1]['plans']['infra']??null);
+        self::assertArrayNotHasKey('finance',$work[1]['plans']);
+        self::assertSame('follow',$work[2]['plans']['support']);
+    }
+
+    public function test_dashboard_login_uses_a_specific_check_and_counts_are_never_sent(): void
+    {
+        $this->openTicket(1,'technical','ورود به پیشخوان وردپرس با خطا همراه است.');
+        $this->openTicket(2,'technical','من ۷ سرور دارم ولی مدیریت مالی ۹ سرور نشان می دهد.');
+        $work=$this->poll()['work'];
+        self::assertSame('wp',$work[1]['plans']['infra']);
+        self::assertSame('login',$work[1]['plans']['support']);
+        self::assertSame(['support'=>'balance','product'=>'inventory','finance'=>'charges'],$work[2]['plans']);
+        self::assertTrue(Desk::matchesPlan('inventory','شناسه یکتای هر سرویس را مقایسه کنید.'));
+        self::assertFalse(Desk::matchesPlan('charges','تعداد سرورها با هم تفاوت دارد.'));
+        self::assertStringNotContainsString('۷ سرور',json_encode($this->state,JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_billing_mentions_and_service_ids_do_not_imply_count_or_login_errors(): void
+    {
+        $this->openTicket(1,'technical','تمدید را پرداخت کردم اما سرور ۱۲۳ در مدیریت مالی حذف شده است.');
+        $this->openTicket(2,'billing','مبلغ هاست وردپرس در مدیریت مالی اشتباه است.');
+        $this->openTicket(3,'technical','مبلغ سرور ۱۲۳ در مدیریت مالی اشتباه است.');
+        $work=$this->poll()['work'];
+        self::assertSame('dispute',$work[1]['plans']['support']);
+        self::assertSame('billing',$work[1]['plans']['finance']);
+        self::assertArrayNotHasKey('product',$work[1]['plans']);
+        self::assertSame('review',$work[2]['plans']['support']);
+        self::assertArrayNotHasKey('infra',$work[2]['plans']);
+        self::assertSame('billing',$work[3]['plans']['finance']);
+    }
+
+    public function test_conditional_recovery_and_immediate_estimate_across_languages(): void
+    {
+        $this->openTicket(1,'technical','هر زمان مشکل رفع شد خبر بدهید.');
+        $this->openTicket(2,'technical',"503 error\nAPI. Tell me when this will be fixed.");
+        $this->openTicket(3,'technical','Beta dashboard. Notify me once it is fixed.');
+        $work=$this->poll()['work'];
+        self::assertSame('follow',$work[1]['plans']['support']);
+        self::assertSame('availability',$work[2]['plans']['support']);
+        self::assertSame('gateway',$work[2]['plans']['infra']);
+        self::assertSame('follow',$work[3]['plans']['support']);
+        self::assertStringContainsString('شرط قبولی',Desk::focus('gateway'));
+    }
 }
