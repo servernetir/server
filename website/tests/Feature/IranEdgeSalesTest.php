@@ -33,6 +33,7 @@ class IranEdgeSalesTest extends TestCase
     private Customer $owner;
     private IranEdgeSales $sales;
     private int $creates = 0;
+    private int $preflights = 0;
     private int $expires = 0;
     private ?string $receipt = 'test-tenant';
     private bool $timeout = false;
@@ -69,6 +70,7 @@ class IranEdgeSalesTest extends TestCase
         $gateway = Mockery::mock(IranEdgeGateway::class);
         $gateway->shouldReceive('ready')->andReturnUsing(fn () => $this->ready);
         $gateway->shouldReceive('preflight')->andReturnUsing(function () {
+            ++$this->preflights;
             if (! $this->ownership) {
                 throw new RuntimeException('Ownership check failed.');
             }
@@ -104,9 +106,9 @@ class IranEdgeSalesTest extends TestCase
         }
     }
 
-    private function ordered(string $sku = 'objects'): IranEdgeOrder
+    private function ordered(): IranEdgeOrder
     {
-        $quote = $this->sales->quote($this->owner, $sku, $sku === 'objects' ? self::OBJECT : self::CDN);
+        $quote = $this->sales->quote($this->owner, 'objects', self::OBJECT);
         return $this->sales->checkout($this->owner, $quote, bin2hex(random_bytes(16)));
     }
 
@@ -156,7 +158,7 @@ class IranEdgeSalesTest extends TestCase
 
     public function test_no_repeat_on_unknown_response_and_single_credit_reversal(): void
     {
-        $order = $this->ordered('cdn');
+        $order = $this->ordered();
         $this->receipt = null;
         $this->timeout = true;
         $this->denied(fn () => $this->sales->reconcile($order));
@@ -169,21 +171,21 @@ class IranEdgeSalesTest extends TestCase
         self::assertSame(self::BALANCE, $this->balance());
         self::assertSame(1, CreditEntry::where('reason', 'refund')->count());
         self::assertSame(0, Invoice::count());
-        $this->denied(fn () => $this->ordered('cdn'));
+        $this->denied(fn () => $this->ordered());
     }
 
     public function test_stale_worker_deactivated_sku_stale_price_or_synthetic_quote_never_debit(): void
     {
-        $quote = $this->sales->quote($this->owner, 'cdn', self::CDN);
+        $quote = $this->sales->quote($this->owner, 'objects', self::OBJECT);
         $buy = fn (array $q) => $this->sales->checkout($this->owner, $q, bin2hex(random_bytes(16)));
         Cache::forget(IranEdgeSales::HEARTBEAT);
         $this->denied(fn () => $buy($quote));
         $this->artisan('cloud:iran-edge-reconcile')->assertSuccessful();
         foreach (['0', '-1', '099', 'free', '2.5', '399000'] as $price) {
-            config(['iran_edge.cdn_irt' => $price]);
+            config(['iran_edge.objects_irt' => $price]);
             $this->denied(fn () => $buy($quote));
         }
-        config(['iran_edge.cdn_irt' => 139000]);
+        config(['iran_edge.objects_irt' => 199000]);
         $this->denied(fn () => $buy(array_replace($quote, ['unit_irt' => 1, 'total' => 1])));
         $this->ready = false;
         $this->denied(fn () => $buy($quote));
@@ -251,7 +253,7 @@ class IranEdgeSalesTest extends TestCase
 
     public function test_expiry_without_confirmed_hold_goes_to_review_and_never_charges_again(): void
     {
-        $order = $this->ordered('cdn');
+        $order = $this->ordered();
         $this->sales->reconcile($order);
         $this->canHold = false;
         $this->travel(31)->days();
@@ -275,6 +277,29 @@ class IranEdgeSalesTest extends TestCase
         $this->artisan('cloud:iran-edge-reconcile')->assertSuccessful();
         self::assertSame(0, $this->creates);
         self::assertSame(self::BALANCE, $this->balance());
+    }
+
+    public function test_valid_legacy_cdn_input_and_saved_checkout_are_rejected_before_provider_or_wallet(): void
+    {
+        config(['iran_edge.cdn_enabled' => true, 'iran_edge.cdn_irt' => 3600000]);
+        self::assertTrue(IranEdgeSales::accepting('objects'));
+        self::assertFalse(IranEdgeSales::accepting('cdn'));
+        $this->denied(fn () => $this->sales->quote($this->owner, 'cdn', self::CDN));
+
+        $quote = [
+            'customer_id' => $this->owner->id, 'sku' => 'cdn', 'input' => self::CDN,
+            'target_key' => hash('sha256', 'cdn:'.self::CDN['domain']),
+            'unit_irt' => 3600000, 'tax_pct' => 10, 'total' => 3960000, 'egress_bytes' => 0,
+            'renew' => null, 'until' => null, 'resource_id' => null,
+        ];
+        $this->denied(fn () => $this->sales->checkout($this->owner, $quote, bin2hex(random_bytes(16))));
+        self::assertSame(0, $this->preflights);
+        self::assertSame(0, $this->creates);
+        self::assertSame(0, IranEdgeOrder::count());
+        self::assertSame(0, Invoice::count());
+        self::assertSame(0, CreditEntry::where('reason', 'cloud_edge')->count());
+        self::assertSame(self::BALANCE, $this->balance());
+        Http::assertNothingSent();
     }
 
     public function test_invalid_origins_and_targets_do_not_reach_provider(): void

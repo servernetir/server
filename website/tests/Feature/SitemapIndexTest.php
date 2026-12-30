@@ -71,10 +71,9 @@ class SitemapIndexTest extends TestCase
     {
         foreach (['/sitemap.xml', '/sitemaps/products.xml'] as $map) {
             $urls = $this->locs($this->get($map)->assertOk()->getContent());
-            foreach (['/iran/cloud-storage', '/iran/cdn'] as $path) {
-                $matches = array_values(array_filter($urls, static fn ($url) => str_ends_with($url, $path)));
-                $this->assertSame([url($path)], $matches);
-            }
+            $storage = array_values(array_filter($urls, static fn ($url) => str_ends_with($url, '/iran/cloud-storage')));
+            $this->assertSame([url('/iran/cloud-storage')], $storage);
+            $this->assertStringNotContainsString('/iran/cdn', implode("\n", $urls));
             $this->assertStringNotContainsString('/account/iran-cloud', implode("\n", $urls));
         }
     }

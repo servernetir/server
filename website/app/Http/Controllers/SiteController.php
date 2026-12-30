@@ -606,11 +606,9 @@ class SiteController extends Controller
         };
 
         $add('home');
-        // Public Persian pages only. Account routes and translated aliases are not canonical.
-        foreach (['iran-edge.objects', 'iran-edge.cdn'] as $name) {
-            if (\Illuminate\Support\Facades\Route::has($name)) {
-                $urls[] = ['loc' => route($name), 'lastmod' => null];
-            }
+        // The retired CDN alias redirects to the existing native catalogue URL.
+        if (\Illuminate\Support\Facades\Route::has('iran-edge.objects')) {
+            $urls[] = ['loc' => route('iran-edge.objects'), 'lastmod' => null];
         }
         foreach (['fa', 'en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $language) {
             $urls[] = ['loc'=>route(($language==='fa' ? '' : $language.'.').'dedicated.auction'), 'lastmod'=>null];
