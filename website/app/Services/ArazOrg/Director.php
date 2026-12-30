@@ -698,6 +698,7 @@ final class Director
         $final=$queue;
         if ($parts) {
             $scope=$queue!==''?'A verified support summary is supplied separately. Exclude ticket and support claims entirely. ':'';
+            if (self::deliveryOnly(!empty($job['chat']),'product',$job['brief'])) $scope.='For product use payment and delivery evidence only. Exclude unrelated page samples from prior turns. ';
             if ($deliverables) $scope.='Specialist drafts are already attached. Do not paraphrase or replace any draft. Provide only a short operational note. ';
             $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Follow explicit response length limits. These managers have already delivered their reports. Never issue new assignments in a summary. Mention only the contributing roles listed under reports. Give the decision before the reasons. For delivery checks first distinguish unpaid requests from paid orders. Propose read-only verification of the payment state before any provisioning. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
                 ['goal'=>$job['brief'],'reports'=>$parts]+$conversation);
@@ -738,6 +739,14 @@ final class Director
         return implode("\n",$lines);
     }
 
+    /** Keep periodic parity audits intact. A delivery diagnosis needs order evidence, not page samples. */
+    private static function deliveryOnly(bool $chat,string $role,string $goal): bool
+    {
+        return $chat && $role==='product'
+            && preg_match('~تحویل|تأمین|تامین|پرداخت|سفارش|provision|delivery|payment~iu',$goal)
+            && !preg_match('~زبان|ترجمه|صفحه|ناوبری|ویرایش|توسعه|انتشار|طراحی|language|locale|navigation|page|release|deploy|design~iu',$goal);
+    }
+
     private function specialize(array $job): array
     {
         $role=$job['role'];
@@ -767,7 +776,8 @@ final class Director
         if (!empty($job['periodic']) || !empty($job['signal']) || !empty($job['correction'])) {
             $context['practice_topic']=Flow::lesson($role,now()->timestamp);
         }
-        if (!$creative && in_array($role,LanguageParityMonitor::MANAGERS,true)) {
+        $delivery=self::deliveryOnly($chat,$role,$job['brief']);
+        if (!$creative && !$delivery && in_array($role,LanguageParityMonitor::MANAGERS,true)) {
             try {
                 $audit=LanguageParityMonitor::summary();
                 $context['evidence']['metrics']=array_replace($context['evidence']['metrics']??[], $audit['metrics']);
@@ -816,6 +826,7 @@ final class Director
         $limits = $job['parent']!==null
             ? 'This is a delegated subtask. Ignore parts addressed to Araz or another team. Never sign as Araz, rank other queues, summarize for others or discuss out-of-scope missing data. '
             : '';
+        if ($delivery) $limits.='Only address provisioning. Counts do not establish that an order was paid. Check the payment record and the matching provisioning receipt before proposing any action. Never suggest a blind retry. Ignore unrelated web page samples in earlier turns. ';
         if (isset($context['creative'])) {
             $limits.='Use only the supplied owner style labels. For a calendar assignment provide usable original proposed copy or a shot list in your specialty. Never publish. ';
         }
@@ -862,9 +873,9 @@ final class Director
             .'You are the support specialist. Answer the newest request. For technical work write what is NEEDED, never that the team is already working on it or will contact anyone. Never include a follow-up sentence. Never say در حال بررسی, به اطلاع or در حال انجام. For an outage state that علت هنوز مشخص نیست when uncertain. Use conditional, proposed internal tests only. Apply all revision_request items. Separate the two sections with the labels متن مشتری and بررسی داخلی. '
             : ($creative?$creativePrompt:(
             "You are {$r['name']}, {$r['title']}, reporting to Araz. {$r['mission']} KPI: {$r['kpi']}. "
-            .(in_array($role,LanguageParityMonitor::MANAGERS,true) ?
+            .(!$delivery && in_array($role,LanguageParityMonitor::MANAGERS,true) ?
                 'Standing owner rule for every development and edit on site and console: synchronize fa, en, tr, ru, az, fr and ar at release. Preserve legitimate regional differences. Review language parity on each periodic assessment. Language counts are latest anonymous page-language checks within seven days. Samples are fixed page names, locales and review reasons. Prioritize a confirmed gap and propose a retest of the same page. Treat unavailable and unchecked as unknown. Do not infer translation quality, authenticated UI or successful payment from link checks. ' : '')
-            .$limits.'Your scope: '.self::CAPABILITIES[$role].' Write at most four short plain Persian sentences. No dates, addresses or identifiers. Give a source label in words, observation, uncertainty and one next step with a test. Any operational number must come directly from current evidence.metrics. Only report rates or changes explicitly measured in metrics. Do not infer causes or historical facts. For alerts specify both trigger and clearance as proposals. Feeds are unverified leads. If data is missing, explain how to verify it. No external actions. '
+            .$limits.'Your scope: '.($delivery?'Provisioning queue, pending delivery and failure counts only.':self::CAPABILITIES[$role]).' Write at most four short plain Persian sentences. No dates, addresses or identifiers. Give a source label in words, observation, uncertainty and one next step with a test. Any operational number must come directly from current evidence.metrics. Only report rates or changes explicitly measured in metrics. Do not infer causes or historical facts. For alerts specify both trigger and clearance as proposals. Feeds are unverified leads. If data is missing, explain how to verify it. No external actions. '
             .'Address only your own scope. Resolve revision_request first. Prior lessons guide technique only. Never reuse prior facts or assume continuity. Prefer applicable owner-endorsed techniques. Test one assumption against current evidence.')),
             $context+$coaching);
         if (!Roster::safe($draft) || mb_strlen($draft)>12000) throw new RuntimeException('draft_text');

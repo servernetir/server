@@ -318,6 +318,16 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertSame(['support','media'], $m->invoke(null,'لطفاً از رها، درسا بپرس.'));
     }
 
+    public function test_delivery_only_chat_excludes_unrelated_page_checks_but_keeps_all_periodic_and_release_audits(): void
+    {
+        $m=new \ReflectionMethod(Director::class,'deliveryOnly');
+        self::assertTrue($m->invoke(null,true,'product','وضعیت تحویل و تأیید پرداخت را بررسی کن.'));
+        self::assertFalse($m->invoke(null,false,'product','وضعیت تحویل و تأیید پرداخت را بررسی کن.'));
+        self::assertFalse($m->invoke(null,true,'product','تحویل و ترجمهٔ صفحه را بررسی کن.'));
+        self::assertFalse($m->invoke(null,true,'product','پیش از انتشار صفحهٔ پرداخت را بررسی کن.'));
+        self::assertFalse($m->invoke(null,true,'seo','وضعیت تحویل را بررسی کن.'));
+    }
+
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
     {
         $this->start();
