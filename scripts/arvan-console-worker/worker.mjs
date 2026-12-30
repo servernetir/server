@@ -185,6 +185,16 @@ try{
  history.replaceState(null,'',location.pathname);
  if(!/^[a-f0-9]{64}$/.test(ticket))throw Error('expired');
  status.textContent='در حال آماده‌سازی کنسول…';message.textContent='';
+ // The provider RFB client calls I18n.t synchronously, including in its constructor.
+ // Keep messages local and discard upstream details, which may contain session data.
+ if(typeof globalThis.I18n?.t!=='function'){
+   const labels=Object.freeze({
+     readyToConnect:'آمادهٔ اتصال', authStarting:'در حال احراز هویت', connected:'متصل',
+     codePrefix:'کد', disconnectClean:'اتصال پایان یافت', connectError:'خطای اتصال',
+     connectionClosed:'اتصال بسته شد', timeout:'مهلت اتصال تمام شد'
+   });
+   globalThis.I18n={t:key=>Object.prototype.hasOwnProperty.call(labels,key)?labels[key]:'وضعیت کنسول'};
+ }
  await withinLoadDeadline(loadClient());
  if(typeof RFB!=='function'||typeof WebUtil==='undefined'||typeof WebUtil.init_logging!=='function')throw Error('client unavailable');
  const r=await fetch('/launch',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),signal:AbortSignal.timeout(15000)});
@@ -192,7 +202,7 @@ try{
  const grant=await r.json();if(!/^[a-f0-9]{64}$/.test(grant.binding||''))throw Error('expired');
  WebUtil.init_logging('error');
  rfb=new RFB({target:document.getElementById('legacy-canvas'),encrypt:true,repeaterID:'',true_color:true,local_cursor:true,shared:true,view_only:false,connectTimeout:20,
-updateState:(r,state)=>{if(failed)return;if(['failed','fatal','disconnect','disconnected'].includes(state)){fail();return;}if(state==='normal'){clearTimeout(connectTimer);status.textContent='متصل';cad.disabled=false;message.textContent='';}else if(!message.textContent){status.textContent='در حال اتصال…';cad.disabled=true;}},
+updateState:(r,state)=>{if(failed)return;if(['failed','fatal','disconnect','disconnected','عدم اتصال'].includes(state)){fail();return;}if(state==='normal'){clearTimeout(connectTimer);status.textContent='متصل';cad.disabled=false;message.textContent='';}else if(!message.textContent){status.textContent='در حال اتصال…';cad.disabled=true;}},
  onPasswordRequired:fail});
  if(failed){rfb.disconnect();return;}
  connectTimer=setTimeout(fail,20000);
