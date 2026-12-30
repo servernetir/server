@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261230-1226-parts",
+      "task_id": "G26",
+      "base_sha": "f3dd3a7b2b7ebb9931bd804bd6722c6f8d636b4e",
+      "started_at_utc": "2026-12-30T12:29:56Z",
+      "lease_expires_at_utc": "2026-12-30T13:29:56Z",
+      "phase": "parts_comparison_and_rental_choices",
+      "note": "Reduce generated comparison URLs and unnecessary work. Offer relevant rental alternatives on component pages without changing stock, pricing, quoting or payments."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1091,6 +1099,14 @@
         "status": "sales_guide_and_gpu_language_verified_live_monitor_server_pressure",
         "depends_on": [],
         "acceptance": "Use existing local links and public offers, demonstrate automatic fulfillment using offline settlement tests, preserve manual or unavailable product restrictions and verify public release."
+      },
+      {
+        "id": "G26",
+        "priority": "P1",
+        "title": "Reduce parts browsing overhead and connect visitors to rental plans",
+        "status": "in_progress",
+        "depends_on": [],
+        "acceptance": "Preserve the localized component enquiry and comparison paths, support seven languages and keyboard navigation, verify payload savings and rental destinations."
       }
     ],
     "reconciled_expired_runs": [
