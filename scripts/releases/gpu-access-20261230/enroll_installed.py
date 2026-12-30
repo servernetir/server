@@ -22,16 +22,16 @@ RELEASE = 'gpu-access-20261230'
 NEW = {RELEASE + '-profile.json', 'gpu_access_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "874714b2126648f48a0007114d7df2b7248293d24b070a9f8f8ecd6b88020de3",
-    "release_operator.py": "f7ecb404933a1271ef147f1641e458ae3cc05a578ef0270240229f6d2d99a8c1",
-    "transaction.py": "d8e8d209902698a6b5397733a518ddec9b775d39d46fd8f45d42abc49c06eabf"
+    "bundle.py": "e908af37615f94fabdd13986ff2f70b889e9095fa8056850d2a458c1a2c0d55a",
+    "release_operator.py": "bacb61048a36add819d04a2b3b87057a1a76ca5a0efe2f6d0e2b6dee4e54157d",
+    "transaction.py": "cb7b77d0a12029b711f8e6b2a372cd520eba2bbe07957dd84ac182a46c32e2fc"
 }
 AFTER = {
-    "bundle.py": "4bee85982a7744eac4fff6caabacf4056a85655eb2a2f12dd6497bee2baf7bc9",
+    "bundle.py": "6efc978329a4a0281b945a19998c21246de2ae5c1b4ff41b65328e5c81684f16",
     "gpu-access-20261230-profile.json": "0d9c44b8a37414a75f6949cb3b364189e8278dc2b5ef2ab8f72081ae44cc956d",
     "gpu_access_scope.py": "8e555df7efcf0f23551b74c5708887487036f424ab49ce35869e8aa522eac845",
-    "release_operator.py": "6a141471507a77a700b389b40e32f20fbc2cc6bc1a0cadf112f3c1357552fbfe",
-    "transaction.py": "f26a46805452cf395140b356b987200af5362037aca01c2f07bf350939f55502"
+    "release_operator.py": "ea86cad0138fe31a2e7e837e31d70caf31c975bf868bddab6b129b20b83e3eef",
+    "transaction.py": "fdec4191bb885adf578e8cf91725590ac0a5120720d04509e26c72dd20315721"
 }
 
 
