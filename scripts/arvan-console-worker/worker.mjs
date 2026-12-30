@@ -201,6 +201,10 @@ try{
  history.replaceState(null,'',location.pathname);
  if(!/^[a-f0-9]{64}$/.test(ticket))throw Error('expired');
  status.textContent='در حال آماده‌سازی کنسول…';message.textContent='';
+ // The strict bundle includes two classic scripts with implicit global assignments.
+ // Declare both before inserting the script, including when it comes from cache.
+ if(!('Websock_native' in globalThis))globalThis.Websock_native=false;
+ if(!('unicodeTable' in globalThis))globalThis.unicodeTable=undefined;
  // The provider RFB client calls I18n.t synchronously, including in its constructor.
  // Keep messages local and discard upstream details, which may contain session data.
  if(typeof globalThis.I18n?.t!=='function'){
@@ -213,9 +217,9 @@ try{
  }
  stage='فایل‌های کنسول کامل بارگیری نشدند';
  await withinLoadDeadline(loadClient(),40000);
- if(typeof RFB!=='function'||typeof WebUtil==='undefined'||typeof WebUtil.init_logging!=='function')throw Error('client unavailable');
+ if(typeof RFB!=='function'||(screen.dataset?.bundle==='1'&&(!globalThis.Websock_native||!globalThis.unicodeTable))||typeof WebUtil==='undefined'||typeof WebUtil.init_logging!=='function')throw Error('client unavailable');
  stage='نشست کنسول ایجاد نشد';status.textContent='در حال ایجاد نشست…';
- const r=await fetch('/launch',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),signal:AbortSignal.timeout(15000)});
+ const r=await fetch('/launch',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),signal:AbortSignal.timeout(25000)});
  if(!r.ok)throw Error('expired');
  const grant=await r.json();if(!/^[a-f0-9]{64}$/.test(grant.binding||''))throw Error('expired');
  stage='راه‌اندازی نمایشگر انجام نشد';
