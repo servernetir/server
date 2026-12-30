@@ -28,8 +28,8 @@ BEFORE = {
 }
 AFTER = {
     "bundle.py": "4bee85982a7744eac4fff6caabacf4056a85655eb2a2f12dd6497bee2baf7bc9",
-    "gpu-access-20261230-profile.json": "9f37068a3cac842ea9d2a067d5454f916360efa0842f39d31c773a2fea9b8489",
-    "gpu_access_scope.py": "8e91cc829a265ba3664f6360426d255db097b01cfbae4193c0d4cfdc5ec83221",
+    "gpu-access-20261230-profile.json": "0d9c44b8a37414a75f6949cb3b364189e8278dc2b5ef2ab8f72081ae44cc956d",
+    "gpu_access_scope.py": "8e555df7efcf0f23551b74c5708887487036f424ab49ce35869e8aa522eac845",
     "release_operator.py": "6a141471507a77a700b389b40e32f20fbc2cc6bc1a0cadf112f3c1357552fbfe",
     "transaction.py": "f26a46805452cf395140b356b987200af5362037aca01c2f07bf350939f55502"
 }
