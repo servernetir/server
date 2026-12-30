@@ -1,0 +1,281 @@
+<?php
+
+namespace App\Services\ArazOrg;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * Local observations, metered work and owner conversations are distinct.
+ * Only allowlisted counts (never case cards or support state) may reach a model.
+ */
+final class Desk
+{
+    public const PERIODS=['support'=>60,'infra'=>300,'product'=>300,'renewals'=>900,'social'=>300,'media'=>300,'finance'=>1800,'seo'=>3600];
+    private const COOLDOWN=['support'=>300,'infra'=>1800,'product'=>1800,'renewals'=>3600,'social'=>3600,'media'=>3600,'finance'=>3600,'seo'=>14400];
+    public const REASONS=[
+        'support'=>'بررسی موارد منتظر پاسخ، اولویت و پیگیری پس از پاسخ',
+        'infra'=>'تغییر در اختلال‌ها یا روند بازیابی',
+        'product'=>'تغییر صف تحویل یا خطای ساخت سرویس',
+        'renewals'=>'تغییر کسری پوشش تمدید یا وضعیت تأمین',
+        'seo'=>'تغییر داده‌های جست‌وجو و فرصت بهبود کلیک',
+        'finance'=>'تغییر اسناد ناقص یا نیازمند بررسی مالی',
+        'social'=>'تغییر در بازخورد مالک یا صف محتوا',
+        'media'=>'بازبینی طرح و فایل‌های محتوا پس از تغییر',
+    ];
+    private const SIGNALS=[
+        'infra'=>['issue_count','stuck_recoveries'],
+        'product'=>['awaiting_provision','failed_or_active_with_failed_provision'],
+        'renewals'=>['aeza_gap_expiring_within_72h_or_expired','aeza_unverified','due_next_7_calendar_days'],
+        'finance'=>['pending_tax_review','rejected_tax_status','no_attached_document'],
+        'seo'=>['recent_7d_clicks','recent_7d_impressions'],
+        'social'=>['awaiting_review'],
+        'media'=>['scheduled_without_asset','failed_images_7d'],
+    ];
+
+    public static function chat(array &$s,array $d): string
+    {
+        $message=trim($d['brief']);
+        $ref=$d['reply_to']??null;
+        $key='chat-'.$d['request_id'];
+        if ($old=$s['requests'][$key]??null) {
+            $j=$s['jobs'][$old]??[];
+            abort_unless(!empty($j['chat']) && $j['brief']===$message && ($j['reply_to']??null)===$ref,409);
+            return $old;
+        }
+        if (!$s['active'] || self::held($s,'auto') || !array_filter(array_keys(Roster::TEAM),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))) {
+            throw ValidationException::withMessages(['brief'=>'ابتدا سازمان و حداقل یک مدیر را فعال کنید.']);
+        }
+        if (!Roster::safe($message) || preg_match('~(?:https?://|[a-z0-9-]+\.(?:ir|com|net|cloud)\b|کوکی|کلید خصوصی|گذرواژه)~iu',$message)) {
+            throw ValidationException::withMessages(['brief'=>'متن را بدون مشخصات مشتری، اطلاعات محرمانه یا نشانی وارد کنید.']);
+        }
+        if ($ref!==null) {
+            $prior=$s['jobs'][$ref]??null;
+            abort_unless($prior && !$prior['parent'] && $prior['state']==='accepted' &&
+                $prior['at']>=now()->timestamp-90*86400 && Roster::safe($prior['answer']??''),409);
+        }
+        $id=Board::enqueue($s,'auto',$message,$key);
+        $s['jobs'][$id]+=['chat'=>true,'reply_to'=>$ref];
+        return $id;
+    }
+
+    /** Explicit reply chains only. No global memory search or free-form review text. */
+    public static function conversation(array $s,array $job): array
+    {
+        $root=$job['parent']?($s['jobs'][$job['parent']]??[]):$job;
+        if (empty($root['chat'])) return [];
+        $out=[];
+        $id=$root['reply_to']??null;
+        while ($id && count($out)<3) {
+            $p=$s['jobs'][$id]??null;
+            if (!$p || $p['state']!=='accepted' || $p['parent'] ||
+                $p['at']<now()->timestamp-90*86400 || !Roster::safe($p['answer']??'')) break;
+            $out[]=['question'=>!empty($p['chat'])?$p['brief']:'گزارش مدیر',
+                'response'=>mb_substr($p['answer'],0,1800)];
+            $id=$p['reply_to']??null;
+        }
+        return ['conversation'=>array_reverse($out)];
+    }
+
+    public static function held(array $s,string $role): bool
+    {
+        foreach ($s['jobs'] as $j) {
+            if ($j['role']===$role && $j['state']==='unknown' && !isset($j['reconciled'])) return true;
+        }
+        return false;
+    }
+
+    /** Uses message order, not a mutable ticket timestamp or an internal staff note. */
+    public static function tickets(): array
+    {
+        $latest=DB::table('ticket_messages as public_msg')->selectRaw('MAX(public_msg.id)')
+            ->whereColumn('public_msg.ticket_id','t.id')->where('public_msg.is_internal',false);
+        $queue=DB::table('tickets as t')->where('t.status','open')
+            ->select(['t.id','t.priority','t.department'])->selectSub($latest,'last_id');
+        $rows=DB::query()->fromSub($queue,'q')->leftJoin('ticket_messages as m','m.id','=','q.last_id')
+            ->orderBy('m.created_at')->orderBy('q.id')->get(['q.*','m.author_role','m.created_at']);
+        $state=[];
+        $known=!$rows->contains('author_role','customer');
+        $provider=\App\Services\Hermes\HermesSupportState::class;
+        if ($rows->contains('author_role','customer') && class_exists($provider)) {
+            try { $state=app($provider)->read()['items']??[]; $known=true; } catch (Throwable) { $state=[]; }
+        }
+        $now=now()->timestamp;
+        $cards=[]; $events=[];
+        $metrics=['open'=>count($rows),'awaiting_team'=>0,'staff_last'=>0,'unknown_last'=>0,'urgent_waiting'=>0,
+            'waiting_15m'=>0,'waiting_60m'=>0,'follow_up_6h'=>0,'draft_pending_approval'=>0,'investigation_required'=>0,'delivery_uncertain'=>0];
+        foreach ($rows as $t) {
+            $waiting=$t->author_role==='customer';
+            $staff=$t->author_role==='staff';
+            $bucket=$waiting?'awaiting_team':($staff?'staff_last':'unknown_last');
+            $metrics[$bucket]++;
+            $mins=$t->created_at?max(0,(int)floor(($now-Carbon::parse($t->created_at)->timestamp)/60)):null;
+            $priority=in_array($t->priority,['high','urgent','normal','low'],true)?$t->priority:'normal';
+            $high=$waiting && in_array($priority,['high','urgent'],true);
+            $draft=$waiting?($state['ticket:'.$t->id.':message:'.$t->last_id]??[]):[];
+            $approval=($draft['status']??'')==='awaiting_approval';
+            $investigate=!empty($draft['investigation_required']);
+            $uncertain=in_array($draft['status']??'', ['delivery_uncertain','sent_notification_error'],true);
+            $metrics['urgent_waiting']+=(int)$high;
+            $metrics['waiting_15m']+=(int)($waiting && $mins>=15);
+            $metrics['waiting_60m']+=(int)($waiting && $mins>=60);
+            $metrics['follow_up_6h']+=(int)($staff && $mins>=360);
+            $metrics['draft_pending_approval']+=(int)$approval;
+            $metrics['investigation_required']+=(int)$investigate;
+            $metrics['delivery_uncertain']+=(int)$uncertain;
+            // Each public message, not each tick. A reply invalidates the prior queue event.
+            $tier=$waiting?($mins>=60?3:($mins>=15?2:1)):($staff?($mins>=1440?5:($mins>=360?4:0)):6);
+            if ($tier) $events[$t->id]=hash('sha256',implode('|',[$t->last_id,$priority,$tier,$approval,$investigate,$uncertain]));
+            $step=match (true) {
+                $uncertain=>'اول نتیجهٔ ارسال قبلی را تطبیق دهید. پاسخ را تکرار نکنید.',
+                $approval=>'پیش‌نویس هرمس را با شواهد پرونده تطبیق دهید و برای پاسخ تصمیم بگیرید.',
+                $investigate=>'علت فنی را بررسی کنید و پیش از پاسخ، نتیجه را ثبت کنید.',
+                $waiting && $t->department==='billing'=>'رسید و وضعیت ثبت مالی را پیش از پاسخ تطبیق دهید.',
+                $waiting=>'آخرین پیام مشتری را بررسی و نتیجهٔ آزمون یا مانع رسیدگی را ثبت کنید.',
+                $staff && $mins>=360=>'وعدهٔ پیگیری و شاهد رفع را بررسی کنید. پاسخ قبلی نشانهٔ حل قطعی نیست.',
+                $staff=>'آخرین پاسخ از تیم است. منتظر تأیید مشتری یا نتیجهٔ پیگیری باشید.',
+                default=>'آخرین پیام عمومی مشخص نیست. پرونده را دستی بررسی کنید.',
+            };
+            $cards[]=['id'=>(int)$t->id,'side'=>$bucket,'minutes'=>$mins,'priority'=>$priority,'step'=>$step,
+                'rank'=>$high?0:($waiting?1:($staff && $mins<360?3:2))];
+        }
+        if (!$known) $metrics['draft_pending_approval']=$metrics['investigation_required']=$metrics['delivery_uncertain']=null;
+        usort($cards,fn($a,$b)=>$a['rank']<=>$b['rank']);
+        return ['metrics'=>$metrics,'cards'=>array_slice($cards,0,50),'signals'=>$events];
+    }
+
+    /** Run reads before taking the board's write lock. Disabled roles do no work. */
+    public static function scan(array $s,Evidence $evidence): array
+    {
+        if (!$s['active']) return [];
+        $now=now()->timestamp;
+        $samples=[];
+        foreach (self::PERIODS as $role=>$interval) {
+            if (!Board::enabled($s,$role) || ($s['desk'][$role]['at']??0)>$now-$interval+8) continue;
+            try {
+                if ($role==='support') {
+                    $sample=self::tickets();
+                } else {
+                    $values=$evidence->collect($role)['metrics']??[];
+                    $numbers=array_intersect_key($values,array_flip(self::SIGNALS[$role]));
+                    if (count($numbers)!==count(self::SIGNALS[$role]) || in_array(null,$numbers,true)) {
+                        $samples[$role]=['at'=>$now,'error'=>true];
+                        continue;
+                    }
+                    $sample=['metrics'=>$numbers,'signals'=>[]];
+                    foreach ($numbers as $name=>$value) if ($value>0) $sample['signals'][$name]=$value;
+                    if (in_array($role,['media','social'],true)) {
+                        foreach (array_reverse($s['marketing']['history']??[]) as $event) {
+                            if (!in_array($event['op'],['changes','rejected','approve','withdrawn'],true)) continue;
+                            $sample['signals']['feedback']=$event['current'];
+                            break;
+                        }
+                    }
+                }
+                $samples[$role]=['at'=>$now,'error'=>false]+$sample;
+            } catch (Throwable) { $samples[$role]=['at'=>$now,'error'=>true]; }
+        }
+        return $samples;
+    }
+
+    public static function observe(array &$s,array $samples): void
+    {
+        if (!$s['active']) return;
+        foreach ($samples as $role=>$sample) {
+            if (!Board::enabled($s,$role)) continue;
+            $old=$s['desk'][$role]??[];
+            if ($sample['error']) {
+                $s['desk'][$role]=array_replace($old,['at'=>$sample['at'],'error'=>true]);
+                continue;
+            }
+            $signals=$sample['signals'];
+            $prior=$old['handled']??[];
+            $new=array_diff_assoc($signals,$prior);
+            if (!isset($old['handled']) && $role!=='support') {
+                // Establish the baseline without rebilling previous periodic observations.
+                $new=array_intersect_key($new,array_flip(['feedback','failed_or_active_with_failed_provision',
+                    'issue_count','stuck_recoveries','aeza_gap_expiring_within_72h_or_expired']));
+                $prior=array_diff_key($signals,$new);
+            }
+            $s['desk'][$role]=$sample+['handled'=>array_intersect_key($prior,$signals),'pending'=>!empty($new),
+                'last_job'=>$old['last_job']??null,'triggered'=>$old['triggered']??0];
+        }
+    }
+
+    /** Coalesce bursts. Pauses, unresolved usage and an active job all take priority. */
+    public static function schedule(array &$s,string $role,int $now,bool $due): void
+    {
+        $seen=$s['desk'][$role]??[];
+        $event=!empty($seen['pending']) && empty($seen['error']);
+        if (!$s['active'] || !Board::enabled($s,$role) || (!$due && !$event)) return;
+        foreach ($s['jobs'] as $j) {
+            if ($j['role']===$role && (in_array($j['state'],['queued','revision','running'],true) ||
+                ($j['state']==='unknown' && !isset($j['reconciled'])))) return;
+        }
+        if (!$due && ($seen['triggered']??0)+self::COOLDOWN[$role]>$now) return;
+        $brief=$event ? self::REASONS[$role].' را از روی دادهٔ فعلی تحلیل کن. اولویت، اقدام پیشنهادی و معیار پذیرش یا پیگیری را بگو. هیچ عملیات خارجی انجام نده.' : Director::DAILY;
+        $id=Board::enqueue($s,$role,$brief,($event?'signal-':'periodic-').$role.'-'.$now);
+        $job=&$s['jobs'][$id];
+        $job['periodic']=!$event;
+        if ($event) $job['signal']=$role;
+        if (in_array($role,['social','media'],true) && ($item=Marketing::target($s,now('Asia/Tehran')->toDateString()))) {
+            $job['marketing_item']=$item;
+            $job['brief']=Marketing::brief($role);
+        }
+        if ($event) {
+            $s['desk'][$role]['handled']=$seen['signals'];
+            $s['desk'][$role]['pending']=false;
+            $s['desk'][$role]['triggered']=$now;
+        }
+        $s['desk'][$role]['last_job']=$id;
+        $s['due'][$role]=$now+3600*($s['settings'][$role]['interval']??Roster::roles()[$role]['interval']);
+    }
+
+    /** Project only safe owner display fields. This is never sent as a prompt. */
+    public static function panel(array $s): array
+    {
+        $now=now()->timestamp;
+        $activity=[]; $threads=[]; $reports=[]; $news=[];
+        $roles=Roster::roles();
+        $pick=static fn(array $j)=>array_intersect_key($j,array_flip(['id','parent','role','brief','created','state','answer','review',
+            'score','chat','reply_to','signal','periodic','marketing_item','at','finished','cost_irt']));
+        foreach (array_reverse($s['jobs'],true) as $id=>$j) {
+            if ($j['at']<$now-90*86400) continue;
+            $r=$j['role'];
+            $copy=$pick($j);
+            if ($j['state']!=='accepted') unset($copy['answer']);
+            if ($j['parent']) $reports[$j['parent']][]=$copy;
+            elseif (!empty($j['chat'])) $threads[$id]=$copy;
+            elseif (!empty($j['signal']) || $r==='auto' || !empty($j['periodic'])) $news[$id]=$copy;
+            if ($r!=='auto') {
+                $activity[$r]['last']??=$copy;
+                if ($j['state']==='accepted') $activity[$r]['accepted']??=$copy;
+                if (in_array($j['state'],['queued','revision','running'],true)) $activity[$r]['busy']=$j['state'];
+            }
+        }
+        foreach ($roles as $r=>$profile) {
+            $samp=$s['desk'][$r]??[];
+            $age=$now-($samp['at']??0);
+            $stale=!isset($samp['at']) || $age>self::PERIODS[$r]+125 || $age<0;
+            $isOn=$s['active'] && Board::enabled($s,$r);
+            $status=match (true) {
+                !$isOn=>'متوقف', self::held($s,$r)=>'رسید نامعلوم',
+                ($activity[$r]['busy']??null)==='running'=>'در حال بررسی',
+                isset($activity[$r]['busy'])=>'در صف بررسی',
+                !empty($samp['error'])=>'داده ناقص', $stale=>'پایش به‌روز نیست',
+                !empty($samp['pending'])=>'در انتظار بررسی تغییر',
+                default=>'در حال پایش',
+            };
+            $activity[$r]['status']=$status;
+            $activity[$r]['at']=$samp['at']??null;
+            $activity[$r]['fresh']=$isOn && !$stale && empty($samp['error']);
+            $activity[$r]['due']=$s['due'][$r]??null;
+        }
+        $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
+        return ['chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
+            'parts'=>$reports,'people'=>$roles,'monitor'=>$activity,'cases'=>$cases,'pulse'=>$s['last_tick']??0,
+            'chatOpen'=>$s['active'] && !self::held($s,'auto') && (bool)array_filter(array_keys($roles),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))];
+    }
+}

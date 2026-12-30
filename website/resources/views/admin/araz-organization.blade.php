@@ -159,6 +159,7 @@
             </div>
             <div class="row">
                 <a class="ao-link primary" href="{{ route('admin.araz-org',['marketing'=>1]) }}">بازاریابی و تأیید پست‌ها</a>
+                <a class="ao-link" href="#araz-chat">گفت‌وگو با آراز</a>
                 <a class="ao-link" href="#ao-jobs">پیگیری مأموریت‌ها</a>
                 <form method="post" action="{{ $postUrl }}">
                     @csrf
@@ -185,6 +186,8 @@
         @endisset
     </section>
 
+    @include('admin.araz-chat',['desk'=>$desk,'fragment'=>false])
+    <details class="box"><summary>واگذاری مستقیم به یک مدیر</summary>
     <section aria-labelledby="ao-new">
         <h2 class="heading" id="ao-new">مأموریت جدید</h2>
         @if(!$canDispatch)
@@ -216,6 +219,7 @@
         </form>
     </section>
 
+    </details>
     <section aria-labelledby="ao-team">
         <div class="between heading">
             <div>

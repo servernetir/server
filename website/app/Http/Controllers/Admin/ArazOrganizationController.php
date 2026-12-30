@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\ArazOrg\{Board,Evidence,Marketing,Roster,Trends};
+use App\Services\ArazOrg\{Board,Desk,Evidence,Marketing,Roster,Trends};
 use App\Services\Mcp\AdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -35,6 +35,11 @@ final class ArazOrganizationController
             $stamp=Marketing::stamp($s,$item,$all[$item]);
             $active=$s['active'] && Board::enabled($s,'social') && Board::enabled($s,'media');
             return response()->view('admin.araz-marketing',compact('all','item','tasks','observations','m','style','stamp','active'))
+                ->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
+        }
+        $desk=Desk::panel($s);
+        if ($request->query('chat')==='1' && $request->ajax() && $request->query('fragment')==='1') {
+            return response()->view('admin.araz-chat',['desk'=>$desk,'fragment'=>true])
                 ->header('Cache-Control','private, no-store')->header('X-Robots-Tag','noindex, nofollow');
         }
         $roles=Roster::roles();
@@ -100,7 +105,7 @@ final class ArazOrganizationController
         }
         unset($job);
         return response()->view('admin.araz-organization',[
-            'usage'=>$usage,'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],'teams'=>$teams,
+            'desk'=>$desk,'usage'=>$usage,'roles'=>$roles,'jobs'=>$jobs,'active'=>$s['active'],'teams'=>$teams,
             'showProfit'=>$request->query('profit')==='30',
             'ledger'=>$request->query('profit')==='30' ? Evidence::profitReport() : null,
             'lastTick'=>$local($s['last_tick']??null),'lastRefresh'=>$local($s['last_refresh']??null),
@@ -112,6 +117,16 @@ final class ArazOrganizationController
     public function action(Request $request,Board $board)
     {
         $this->owner($request);
+        if ($request->input('action')==='chat') {
+            $data=$request->validate([
+                'brief'=>'required|string|max:800',
+                'request_id'=>'required|uuid:4',
+                'reply_to'=>'nullable|string|regex:/^[a-f0-9]{24}$/D',
+            ]);
+            $id=$board->transact(fn(&$s)=>Desk::chat($s,$data));
+            return redirect()->to(route('admin.araz-org',['chat'=>1]).'#araz-chat')
+                ->with('org_status','پیام شما به صف آراز رسید. پاسخ و مراحل واگذاری همین‌جا به‌روز می‌شوند.');
+        }
         if ($request->input('action')==='marketing') {
             $d=$request->validate(Marketing::rules());
             $owner=(int)$request->user('web')->getAuthIdentifier();
