@@ -69,6 +69,47 @@ class GrowthRouteCacheTest(unittest.TestCase):
                 self.cache.write_bytes(b'newer')
         self.assertEqual(b'newer', self.cache.read_bytes())
 
+    def test_the_old_cache_stays_out_when_another_release_changed_the_routes(self):
+        with self.assertRaisesRegex(RuntimeError, 'cache_left_out_because_routes_changed'):
+            with self.tool.set_aside(self.work, DIGEST):
+                self.tool.routes = lambda uncached=False, saved=None: ['a', 'b', 'c'] if uncached else ['a', 'b']
+        self.assertFalse(self.cache.exists())
+        self.assertEqual(BYTES, (self.work/'routes-v7.php').read_bytes())
+
+    def run_tool(self, *arguments):
+        backups = self.work.parent
+        capsule = backups/'capsule-search-growth-20261230-r4'
+        capsule.mkdir(exist_ok=True)
+        manifest = b'{"files":[{"destination":"servernet_app/lang/en/a.php"}]}'
+        (capsule/'manifest.json').write_bytes(manifest)
+        self.tool.BACKUPS = backups
+        pins = {'manifest_sha256': hashlib.sha256(manifest).hexdigest()}
+        with mock.patch.object(self.tool.sys, 'argv', ['tool', *arguments]), \
+                mock.patch.object(self.tool.os, 'getuid', return_value=self.work.stat().st_uid or 1), \
+                mock.patch.object(self.tool.Path, 'home', return_value=self.tool.HOME), \
+                mock.patch.object(self.tool, 'verified', lambda path, digest: path.read_bytes()), \
+                mock.patch.object(self.tool.signal, 'signal'), mock.patch.object(bundle, 'profile', return_value=pins), \
+                mock.patch('builtins.print'):
+            self.tool.main()
+
+    def test_a_refused_run_can_be_repeated_and_each_action_can_be_recovered(self):
+        release = 'search-growth-20261230-r4'
+        attempt = release + '-' + 'a' * 24
+        self.tool.operate = mock.Mock(side_effect=RuntimeError('operator_stopped:prepare'))
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, 'operator_stopped'):
+                self.run_tool('install', release, DIGEST)
+            self.assert_restored()
+        with self.assertRaisesRegex(RuntimeError, 'operator_stopped'):
+            self.run_tool('rollback', release, DIGEST, '--attempt', attempt)
+        self.cache.unlink()
+        folder = next(self.work.parent.glob(f'route-cache-{release}-rollback-*')).name
+        self.run_tool('restore', release, DIGEST, '--work', folder)
+        self.assert_restored()
+        for bad in ('../x', 'work', ''):
+            with self.assertRaisesRegex(RuntimeError, 'invalid_work'):
+                self.run_tool('restore', release, DIGEST, '--work', bad)
+
     def test_releases_that_can_change_routes_are_refused(self):
         folder = Path(bundle.HERE).parent/'releases'
         rows = json.loads((folder/'search-growth-20261230-r4/manifest.json').read_bytes())['files']

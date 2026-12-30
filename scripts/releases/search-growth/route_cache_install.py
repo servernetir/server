@@ -17,6 +17,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 
 HOME = Path('/home/servernetcloud')
@@ -60,11 +61,14 @@ def verified(path, digest):
     return data
 
 
-def routes(work, uncached=False):
+def routes(uncached=False, saved=None):
+    """List the routes from the live cache, from the source, or from a saved cache copy."""
     require('APP_ROUTES_CACHE' not in os.environ and 'APP_CONFIG_CACHE' not in os.environ, 'cache_override')
     env = dict(os.environ)
     if uncached:
-        env['APP_ROUTES_CACHE'] = str(work/'no-such-cache.php')
+        env['APP_ROUTES_CACHE'] = str(BACKUPS/'no-such-route-cache.php')
+    if saved is not None:
+        env['APP_ROUTES_CACHE'] = str(saved)
     return normalized(json.loads(subprocess.check_output(
         [PHP, 'artisan', 'route:list', '--json', '--no-ansi'],
         cwd=APP, timeout=60, stderr=subprocess.DEVNULL, env=env)))
@@ -75,11 +79,11 @@ def caches():
             if path.name == 'config.php' or path.name.startswith('routes-')}
 
 
-def verify_cache(work, digest):
+def verify_cache(digest):
     verified(CACHE, digest)
     require(caches() == {CACHE.name}, 'other_cache_present')
-    before = routes(work)
-    require(before and routes(work, True) == before, 'cached_routes_differ_from_source')
+    before = routes()
+    require(before and routes(uncached=True) == before, 'cached_routes_differ_from_source')
     return before
 
 
@@ -99,9 +103,15 @@ def locks(patient=False):
 
 
 def restore(saved, digest):
+    """Put the file back only while it still describes the source.
+
+    The operator takes the shared lock itself, so another release can run while the cache is away.
+    If it changed the routes, the site stays on the correct uncached routes and this stops with an error.
+    """
     verified(saved, digest)
     if not os.path.lexists(CACHE):
         require(not caches(), 'another_cache_appeared')
+        require(routes(saved=saved) == routes(uncached=True), 'cache_left_out_because_routes_changed')
         os.link(saved, CACHE)
     verified(CACHE, digest)
 
@@ -111,7 +121,7 @@ def set_aside(work, digest):
     """Hold the cache out of the way, then put the same file back whatever happens in between."""
     saved = work/'routes-v7.php'
     with locks():
-        before = verify_cache(work, digest)
+        before = verify_cache(digest)
         with saved.open('xb') as handle:
             handle.write(verified(CACHE, digest))
             handle.flush()
@@ -139,7 +149,8 @@ def main():
     parser.add_argument('action', choices=['check', 'install', 'rollback', 'restore'])
     parser.add_argument('release')
     parser.add_argument('cache_sha256')
-    parser.add_argument('--attempt')
+    parser.add_argument('--attempt', help='needed by rollback')
+    parser.add_argument('--work', help='folder name printed by the interrupted run, needed by restore')
     args = parser.parse_args()
     release, digest = args.release, args.cache_sha256
     require(os.getuid() != 0 and Path.home() == HOME, 'unexpected_account')
@@ -157,30 +168,34 @@ def main():
     capsule = BACKUPS/('capsule-' + release)
     manifest = verified(capsule/'manifest.json', profile(release)['manifest_sha256'])
     refuse_route_changes([row['destination'] for row in json.loads(manifest)['files']])
-    work = BACKUPS/f'route-cache-{release}-{args.action if args.action != "restore" else "install"}'
     if args.action == 'restore':
+        work = BACKUPS/(args.work or '')
+        require(work.parent == BACKUPS and work.name.startswith(f'route-cache-{release}-')
+                and work.is_dir() and not work.is_symlink(), 'invalid_work')
         with locks(patient=True):
             restore(work/'routes-v7.php', digest)
         print(json.dumps({'status': 'cache_restored'}))
         return
     if args.action == 'check':
         with locks():
-            print(json.dumps({'status': 'cache_matches_source', 'routes': len(verify_cache(BACKUPS, digest))}))
+            print(json.dumps({'status': 'cache_matches_source', 'routes': len(verify_cache(digest))}))
         return
-    work.mkdir(mode=0o700)
+    # A new folder for every run: a refused run never blocks the next one, and no recovery copy is reused.
+    work = Path(tempfile.mkdtemp(prefix=f'route-cache-{release}-{args.action}-', dir=BACKUPS))
+    print(json.dumps({'work': work.name}), flush=True)
     attempt = args.attempt
     with set_aside(work, digest) as before:
         if args.action == 'install':
             attempt = operate(release, 'prepare', str(capsule))['attempt']
             operate(release, 'apply', attempt)
             try:
-                require(routes(work) == before, 'routes_changed')
+                require(routes(uncached=True) == before, 'routes_changed')
             except BaseException:
                 operate(release, 'rollback', attempt)
                 raise
         else:
             operate(release, 'rollback', attempt)
-    require(routes(work) == before, 'routes_differ_after_restore')
+    require(routes() == before, 'routes_differ_after_restore')
     print(json.dumps({'status': 'done_cache_restored_activation_pending', 'attempt': attempt, 'routes': len(before)}))
 
 
