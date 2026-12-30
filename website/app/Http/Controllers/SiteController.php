@@ -261,6 +261,15 @@ class SiteController extends Controller
             }
             $lines[] = '';
         }
+        $lines[] = '## Hourly GPU guides';
+        $lines[] = 'Current hourly prices, what fits in each memory size and the limits. The same pages exist under /en, /tr, /ru, /az, /fr and /ar.';
+        foreach (GpuAppController::APPS as $slug => $app) {
+            $lines[] = '- ['.trans('gpu-app.'.$slug.'.h1', [], 'en').']('.route('en.gpu.app', ['app' => $slug]).')';
+        }
+        foreach ((array) config('gpu_cards') as $slug => $card) {
+            $lines[] = '- ['.trans('gpu-card.h1', ['card' => $card['name']], 'en').']('.route('en.gpu.card', ['card' => $slug]).')';
+        }
+        $lines[] = '';
         $lines[] = '## Products';
 
         /*

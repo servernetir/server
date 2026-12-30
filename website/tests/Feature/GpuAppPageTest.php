@@ -47,6 +47,7 @@ class GpuAppPageTest extends TestCase
         $this->get('/en/gpu/ollama')->assertOk()
             ->assertSee(__('gpu-app.unlisted', [], 'en'))->assertDontSee('?card=', false);
         $this->get('/gpu/unknown-app')->assertNotFound();
+        $this->get('/llms.txt')->assertOk()->assertSee('/en/gpu/jupyter)', false)->assertSee('/en/gpu/rtx-4090)', false);
         $this->get('/sitemap.xml')->assertOk()
             ->assertSee('/en/gpu/ollama<', false)->assertSee('/en/gpu/comfyui<', false);
     }
@@ -74,7 +75,7 @@ class GpuAppPageTest extends TestCase
             }
         }
         $this->assertStringContainsString('14B', $this->get('/en/gpu/ollama')->getContent());
-        foreach (['ollama', 'comfyui'] as $app) {
+        foreach (array_keys(GpuAppController::APPS) as $app) {
             $this->assertMatchesRegularExpression('/name="image" value="gpu-'.$app.'"\s+checked/', $this->get('/en/gpu?card='.$plan->slug.'&app='.$app)->assertOk()->getContent());
         }
         $this->get('/en/gpu?app[]=x')->assertOk()->assertSee('/en/gpu/ollama"', false);

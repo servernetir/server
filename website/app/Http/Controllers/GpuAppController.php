@@ -12,6 +12,7 @@ class GpuAppController extends Controller
     public const APPS = [
         'ollama' => ['name' => 'Ollama', 'key' => 'gpu-ollama'],
         'comfyui' => ['name' => 'ComfyUI', 'key' => 'gpu-comfyui'],
+        'jupyter' => ['name' => 'Jupyter', 'key' => 'gpu-jupyter'],
     ];
 
     /** Memory sizes compared on the page, in GB. */

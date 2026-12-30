@@ -41,6 +41,12 @@ class SitemapCacheTest extends TestCase
         $this->assertSame($first, SitemapCache::remember('t', $build));
         $this->assertSame(3, $builds);
         $this->travel(11)->minutes();
+        $this->assertSame($first, SitemapCache::remember('t', $build), 'an old copy answers at once');
+        $this->assertSame($first, SitemapCache::remember('t', $build));
+        $this->assertSame(3, $builds);
+        app()->terminate();
+        app()->terminate();
+        $this->assertSame(4, $builds, 'one rebuild after the response');
         $this->assertNotSame($first, SitemapCache::remember('t', $build));
 
         Cache::put('sitemap:v1:t', 'broken');
