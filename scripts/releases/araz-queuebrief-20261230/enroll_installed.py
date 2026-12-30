@@ -30,8 +30,8 @@ AFTER = {
     "bundle.py": "2a757815483388a958331a16d237a75fd8c25daa05dea28b99cb2095ae33623a",
     "release_operator.py": "476c31c6f41a5dcf639cadf6f33157079b6026edd394158a05ae90691c6ab1e8",
     "transaction.py": "c2c020c54374633405a4c63ff57a7d33cb385af3db5ce61b9bc58f8ffdefd5bc",
-    "araz-queuebrief-20261230-profile.json": "6cf174cb60c1d4c55a083df64576ce48775ec88b9acd75d209fc5d430318aae2",
-    "araz_queuebrief_scope.py": "3b4c5a883d09a0dcd519f3d2b16e4306154bc9773c7470c0d6ea28b1c168bf90"
+    "araz-queuebrief-20261230-profile.json": "791eadf4caced0e15239bc59f1c528e7f9f085cc17cbd075547a3ddb2e3729e5",
+    "araz_queuebrief_scope.py": "03e2afe2fe640a9e061a4efc26d9bc6f8b54d96eaba4bc549d1c514a4b5992ee"
 }
 CATALOG_COUNT = 539
 CATALOG_SHA256 = '16ab48d2dbfbaeea5e789e7e229c594df8c18d7d08f9a5fac636b3d16f2e2305'
