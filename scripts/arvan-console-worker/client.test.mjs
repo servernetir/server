@@ -4,10 +4,11 @@ import {runInNewContext} from 'node:vm';
 import {handle} from './worker.mjs';
 
 async function runClient({historyFailure=false, pending=false, legacy=true, binding='d'.repeat(64),
- ticket='b'.repeat(64),assetsPending=false,assetsFailure=false,missingClient=false,assetDelays=[],providerI18n=false}={}) {
+ ticket='b'.repeat(64),assetsPending=false,assetsFailure=false,missingClient=false,assetDelays=[],providerI18n=false,bundle=false}={}) {
  let js=await (await handle(new Request('https://vnc.servernet.cloud/console.js'),{CLIENT_LEGACY:legacy?'1':'0'})).text();
  if(!legacy){assert.ok(js.includes("import('/novnc/core/rfb.js')"));js=js.replace("import('/novnc/core/rfb.js')",'loadRfbModule()');}
  const elements=Object.fromEntries(['status','screen','message','cad','full','legacy-canvas'].map(x=>[x,{textContent:'',disabled:true}]));
+ if(bundle) elements.screen.dataset={bundle:"1"};
  let calls=0, connected=0, disconnected=0, abort, rfbOptions, timerId=0,socketPath,historyCleared=false,moduleFinish,removedScripts=0;
  const assetRequests=[],assetExecutions=[],assetFinishers=[],orderedScripts=[];
  const timers=new Map(),events=new Map();
@@ -177,11 +178,31 @@ test('cold legacy downloads can finish after 15s without losing the one-shot lau
  assert.equal(c.connected,1);assert.equal(c.calls,1);
 });
 test('only fixed, public JS assets are preloaded and briefly cacheable',async()=>{
- const get=path=>handle(new Request('https://vnc.servernet.cloud'+path),{CLIENT_LEGACY:'1'},async()=>new Response('/* fixture */'));
+ const get=path=>handle(new Request('https://vnc.servernet.cloud'+path),{CLIENT_LEGACY:'1'},async()=>new Response('/* fixture */',{headers:{'Content-Type':'application/javascript'}}));
  const root=await get('/');
  const paths=[...root.headers.get('Link').matchAll(/<([^>]+)>/g)].map(m=>m[1]);
- assert.deepEqual(paths,['/console.js',...(await runClient()).assetRequests]);
+ assert.deepEqual(paths,['/console.js','/legacy/client.js']);
  assert.match(root.headers.get('Cache-Control'),/no-store/);
  for(const path of paths.slice(1))assert.equal((await get(path)).headers.get('Cache-Control'),'private, max-age=300');
  for(const path of ['/console.js','/socket','/launch'])assert.match((await get(path)).headers.get('Cache-Control'),/no-store/);
+});
+
+test('legacy bundle preserves order without forwarding browser data or caching partial failures',async()=>{
+ const url='https://vnc.servernet.cloud/legacy/client.js';
+ const req=new Request(url,{headers:{Cookie:'dummy=private'}});
+ const root=await handle(new Request('https://vnc.servernet.cloud/'),{CLIENT_LEGACY:'1'});
+ assert.match(await root.text(),/data-bundle="1"/);
+ const c=await runClient({providerI18n:true,bundle:true});await c.completion;
+ assert.deepEqual(c.assetRequests,['/legacy/client.js']);assert.equal(c.connected,1);
+ const good=await handle(req,{},async(path,options)=>{
+   assert.equal(options.headers,undefined);assert.equal(options.redirect,'manual');
+   assert.ok(path.startsWith('https://console.arvaniaas.ir/ir-tbz-sh1/include/'));
+   return new Response(path.split('/').pop(),{headers:{'Content-Type':'application/javascript'}});
+ });
+ assert.equal(good.status,200);
+ assert.deepEqual((await good.text()).split('\n;\n'),(await runClient()).assetRequests.map(p=>p.split('/').pop()));
+ for(const [code,mime,body] of [[502,'application/javascript','bad'],[200,'text/html','bad'],[200,'application/javascript','']]){
+  const failed=await handle(req,{},async p=>p.endsWith('/input.js')?new Response(body,{status:code,headers:{'Content-Type':mime}}):new Response('ok',{headers:{'Content-Type':'text/javascript'}}));
+  assert.equal(failed.status,502);assert.match(failed.headers.get('Cache-Control'),/no-store/);
+ }
 });
