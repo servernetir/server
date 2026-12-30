@@ -13,7 +13,7 @@
     $fmt = fn ($price) => $market['currency'] === 'IRT' ? fa_num(number_format($price)).' تومان' : '€'.number_format($price, 2);
     $sample = collect($market['live'] ? $market['offers'] : [])->sortBy('price')->take(12);
 @endphp
-@section('title', $text['title'].' | ServerNet')
+@section('title', __('dedicated-guide.title.auction').' | ServerNet')
 @section('description', $text['intro'].' '.$text['de'].' · '.$text['fi'])
 @section('canonical', $links[$lang])
 
