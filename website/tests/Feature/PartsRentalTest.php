@@ -47,10 +47,10 @@ final class PartsRentalTest extends TestCase
     private function checkPanel(string $html, string $locale, array $choices): void
     {
         $prefix = $locale === 'fa' ? '' : '/'.$locale;
-        $links = ['hour'=>'/vps/hourly#hourly-calculator','cloud'=>'/cloud#plans',
+        $links = ['hour'=>'/vps/hourly#hourly-calculator','auction'=>'/dedicated/auction#sn-auction',
             'gpu'=>'/gpu#gpu-configure','storage'=>'/cloud/storage-box#storage-offers'];
         $labels = require lang_path($locale.'/parts-rental.php');
-        self::assertSame(['heading','hour','cloud','gpu','storage'], array_keys($labels));
+        self::assertSame(['heading','hour','auction','gpu','storage'], array_keys($labels));
         self::assertSame(1, substr_count($html,'class="sn-rental"'));
         self::assertStringContainsString(e($labels['heading']), $html);
         preg_match_all('~href="([^"]+)" data-growth-placement="parts-rental"~', $html, $matches);
@@ -68,12 +68,12 @@ final class PartsRentalTest extends TestCase
         foreach (self::LOCALES as $locale) {
             $prefix = $locale === 'fa' ? '' : '/'.$locale;
             $html = $this->get('https://servernet.cloud'.$prefix.'/parts/cpu/unit-a')->assertOk()->getContent();
-            $this->checkPanel($html,$locale,['hour','cloud']);
+            $this->checkPanel($html,$locale,['hour','auction']);
             self::assertStringContainsString('part=unit-a#hardware-quote',$html);
             self::assertStringNotContainsString('/parts/compare?parts=', $html);
             self::assertStringContainsString('name="parts" value="unit-a,unit-b"', $html);
             self::assertGreaterThanOrEqual(4, substr_count($html,'class="sn-compare-form" method="get"'));
-            foreach (['gpu'=>['gpu','hour'],'disk'=>['storage','cloud'],'storage'=>['storage','cloud']] as $type => $choices) {
+            foreach (['gpu'=>['gpu','hour'],'disk'=>['storage','auction'],'storage'=>['storage','auction']] as $type => $choices) {
                 $fragment = view('partials.parts-rental', ['rentalCategory'=>$type])->render();
                 $this->checkPanel($fragment,$locale,$choices);
             }
@@ -89,10 +89,10 @@ final class PartsRentalTest extends TestCase
             $root = 'https://servernet.cloud'.($locale === 'fa' ? '' : '/'.$locale);
             foreach (['/parts','/parts/cpu'] as $path) {
                 $html = $this->get($root.$path)->assertOk()->getContent();
-                $this->checkPanel($html,$locale,['hour','cloud']);
+                $this->checkPanel($html,$locale,['hour','auction']);
             }
             $res = $this->get($root.'/parts/compare?parts=unit-c,unit-a,unlisted,unit-a')->assertOk();
-            $this->checkPanel($res->getContent(), $locale, ['hour','cloud']);
+            $this->checkPanel($res->getContent(), $locale, ['hour','auction']);
             $parts = $res->viewData('parts');
             self::assertSame(['unit-c','unit-a'], $parts->pluck('slug')->all());
             foreach ($parts as $part) {
