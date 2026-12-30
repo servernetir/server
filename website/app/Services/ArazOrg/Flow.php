@@ -112,7 +112,7 @@ final class Flow
             if ($state==='running') ++$running;
             if (self::obsolete($s,$j)) continue;
             if (in_array($state,self::LIVE,true)) {
-                if (!$j['parent'] && empty($j['correction']) && !(($j['signal']??null)==='support' && ($cases['metrics']['awaiting_team']??0)>0)) ++$active;
+                if (!$j['parent'] && empty($j['case_work']) && empty($j['correction']) && !(($j['signal']??null)==='support' && ($cases['metrics']['awaiting_team']??0)>0)) ++$active;
                 if (($j['at']??0)<$now-900) ++$late;
                 if (count($work)<8) $work[]=['role'=>$role,'phase'=>$state,'at'=>$j['at'],'topic'=>mb_substr($j['brief'],0,82)];
             }
@@ -133,6 +133,8 @@ final class Flow
             if (in_array($state,['blocked','rejected'],true) && $j['at']>$now-7*86400) ++$blocked;
         }
         $waiting=$cases['metrics']['awaiting_team']??null;
+        $manual=count(array_filter($cases['cards']??[],fn($card)=>!empty($card['blocked'])));
+        if ($manual) $alerts[]='پیگیری تیکت با مانع · '.fa_num($manual).' مورد نیازمند بررسی دستی';
         $open=$active+count($design)+($waiting??0);
         if ($late) $alerts[]='بیش از ۱۵ دقیقه در گردش · '.fa_num($late).' مرحله';
         if (($s['last_tick']??0)<$now-240 && $s['active']) $alerts[]='صف بیش از چهار دقیقه بررسی نشده است';

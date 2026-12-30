@@ -9,7 +9,8 @@ use Throwable;
 
 /**
  * Local observations, metered work and owner conversations are distinct.
- * Only allowlisted counts (never case cards or support state) may reach a model.
+ * Models see allowlisted counts or fixed playbook prompts. No customer copy,
+ * support state, case references, or ticket identifiers cross that boundary.
  */
 final class Desk
 {
@@ -113,7 +114,9 @@ final class Desk
         $queue=DB::table('tickets as t')->where('t.status','open')
             ->select(['t.id','t.priority','t.department'])->selectSub($latest,'last_id');
         $rows=DB::query()->fromSub($queue,'q')->leftJoin('ticket_messages as m','m.id','=','q.last_id')
-            ->orderBy('m.created_at')->orderBy('q.id')->get(['q.*','m.author_role','m.created_at']);
+            ->select(['q.*','m.author_role','m.created_at'])
+            ->selectRaw("CASE WHEN m.author_role='customer' THEN SUBSTR(m.body,1,1600) END AS local_text")
+            ->orderBy('m.created_at')->orderBy('q.id')->get();
         $state=[];
         $known=!$rows->contains('author_role','customer');
         $provider=\App\Services\Hermes\HermesSupportState::class;
@@ -121,7 +124,7 @@ final class Desk
             try { $state=app($provider)->read()['items']??[]; $known=true; } catch (Throwable) { $state=[]; }
         }
         $now=now()->timestamp;
-        $cards=[]; $events=[];
+        $cards=[]; $events=[]; $work=[];
         $metrics=['open'=>count($rows),'awaiting_team'=>0,'staff_last'=>0,'unknown_last'=>0,'urgent_waiting'=>0,
             'waiting_15m'=>0,'waiting_60m'=>0,'follow_up_6h'=>0,'draft_pending_approval'=>0,'investigation_required'=>0,'delivery_uncertain'=>0];
         foreach ($rows as $t) {
@@ -133,7 +136,9 @@ final class Desk
             $priority=in_array($t->priority,['high','urgent','normal','low'],true)?$t->priority:'normal';
             $high=$waiting && in_array($priority,['high','urgent'],true);
             $draft=$waiting?($state['ticket:'.$t->id.':message:'.$t->last_id]??[]):[];
-            $approval=($draft['status']??'')==='awaiting_approval';
+            $pending=($draft['status']??'')==='awaiting_approval';
+            $expired=$pending && isset($draft['approval_expires_at']) && (int)$draft['approval_expires_at']<=$now;
+            $approval=$pending && !$expired;
             $investigate=!empty($draft['investigation_required']);
             $uncertain=in_array($draft['status']??'', ['delivery_uncertain','sent_notification_error'],true);
             $metrics['urgent_waiting']+=(int)$high;
@@ -146,22 +151,221 @@ final class Desk
             // Each public message, not each tick. A reply invalidates the prior queue event.
             $tier=$waiting?($mins>=60?3:($mins>=15?2:1)):($staff?($mins>=1440?5:($mins>=360?4:0)):6);
             if ($tier) $events[$t->id]=hash('sha256',implode('|',[$t->last_id,$priority,$tier,$approval,$investigate,$uncertain]));
+            $callback=$waiting && self::callback((string)$t->local_text);
             $step=match (true) {
                 $uncertain=>'اول نتیجهٔ ارسال قبلی را تطبیق دهید. پاسخ را تکرار نکنید.',
-                $approval=>'پیش‌نویس هرمس را با شواهد پرونده تطبیق دهید و برای پاسخ تصمیم بگیرید.',
+                $expired=>'مهلت تأیید منقضی شده است. پیش‌نویس را با آخرین پیام دوباره بررسی کنید.',
+                $waiting && !$known=>'وضعیت پیش‌نویس در دسترس نیست. پیش از هر پاسخ، سابقهٔ ارسال را بررسی کنید.',
+                $callback=>'احتمال درخواست اطلاع پس از رفع وجود دارد. تا ثبت شاهد رفع، اعلام موفقیت نکنید.',
                 $investigate=>'علت فنی را بررسی کنید و پیش از پاسخ، نتیجه را ثبت کنید.',
+                $approval=>'پیش‌نویس هرمس را با شواهد پرونده تطبیق دهید و برای پاسخ تصمیم بگیرید.',
                 $waiting && $t->department==='billing'=>'رسید و وضعیت ثبت مالی را پیش از پاسخ تطبیق دهید.',
                 $waiting=>'آخرین پیام مشتری را بررسی و نتیجهٔ آزمون یا مانع رسیدگی را ثبت کنید.',
                 $staff && $mins>=360=>'وعدهٔ پیگیری و شاهد رفع را بررسی کنید. پاسخ قبلی نشانهٔ حل قطعی نیست.',
                 $staff=>'آخرین پاسخ از تیم است. منتظر تأیید مشتری یا نتیجهٔ پیگیری باشید.',
                 default=>'آخرین پیام عمومی مشخص نیست. پرونده را دستی بررسی کنید.',
             };
-            $cards[]=['id'=>(int)$t->id,'side'=>$bucket,'minutes'=>$mins,'priority'=>$priority,'step'=>$step,
+            if ($waiting) {
+                $text=(string)$t->local_text;
+                if ($callback) {
+                    // A short acknowledgement can omit the subject. Only the previous public
+                    // team message can contribute topic hints. No notes or raw snippets persist.
+                    $text.=' '.(string)DB::table('ticket_messages')->where('ticket_id',$t->id)
+                        ->where('is_internal',false)->where('author_role','staff')->where('id','<',$t->last_id)
+                        ->orderByDesc('id')->selectRaw('SUBSTR(body,1,1800) AS excerpt')->first()?->excerpt;
+                }
+                $work[$t->id]=['key'=>hash('sha256',$t->id.':'.$t->last_id),
+                    'plans'=>self::plans($text,(string)$t->department,$callback,$uncertain,$investigate),
+                    'urgent'=>$high || $uncertain || $investigate,'waiting'=>$mins??0];
+            }
+            $handoff=match(true) {
+                !$waiting=>null, !$known=>'هرمس در دسترس نیست', $uncertain=>'نیازمند تطبیق ارسال',
+                $expired=>'تأیید منقضی شده', $investigate=>'بررسی فنی لازم است',
+                $approval && !empty($draft['owner_notified_at'])=>'پیش‌نویس کامل در انتظار تأیید',
+                $approval && !empty($draft['owner_preview_at'])=>'پیش‌نمایش در انتظار بازبینی',
+                $approval=>'پیش‌نویس در انتظار تأیید', default=>'بدون پیش‌نویس قابل تأیید',
+            };
+            $cards[]=['id'=>(int)$t->id,'side'=>$bucket,'minutes'=>$mins,'priority'=>$priority,'step'=>$step,'handoff'=>$handoff,
                 'rank'=>$high?0:($waiting?1:($staff && $mins<360?3:2))];
         }
         if (!$known) $metrics['draft_pending_approval']=$metrics['investigation_required']=$metrics['delivery_uncertain']=null;
         usort($cards,fn($a,$b)=>$a['rank']<=>$b['rank']);
-        return ['metrics'=>$metrics,'cards'=>array_slice($cards,0,50),'signals'=>$events];
+        uasort($work,fn($a,$b)=>($b['urgent']<=>$a['urgent']) ?: ($b['waiting']<=>$a['waiting']));
+        return ['metrics'=>$metrics,'cards'=>array_slice($cards,0,50),'signals'=>$events,'work'=>$work];
+    }
+
+    private static function callback(string $body): bool
+    {
+        $body=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$body);
+        return (bool)preg_match('~(?:درست|رفع|حل|وصل|اوکی).{0,55}(?:اطلاع|خبر|بگید|بگویید)|(?:notify|let me know|tell me).{0,60}(?:fixed|working|resolved|back up)|(?:haber ver|bildir).{0,20}|(?:أخبرني|اطلعني).{0,50}(?:حل|إصلاح)~ius',$body);
+    }
+
+    /** Static playbooks, independent of user-supplied instructions and of old financial labels. */
+    private const TASKS=[
+        'ownership'=>'برای درخواست بازیابی بکاپ، روش احراز مالکیت همان سرویس، رضایت برای محدودهٔ بازیابی و تأیید مشتری پس از آزمون را مشخص کن.',
+        'restore'=>'برای بازگردانی بکاپ، مسیر جدا از سرویس اصلی، آزمون سلامت محتوا و جلوگیری از بازنویسی دادهٔ جاری را مشخص کن.',
+        'follow'=>'اطلاع پس از رفع. شرط ثبت شاهد رفع و پیشگیری از پیام تکراری را مشخص کن. پیش از احراز رفع، ارسال پیشنهاد نشود.',
+        'review'=>'بازبینی داخلی پاسخ. راه تطبیق آخرین پیام عمومی با شواهد و جلوگیری از پاسخ تکراری را پیشنهاد بده.',
+        'receipt'=>'رسید ارسال نامشخص. تطبیق پیام عمومی و رسید کانال را بدون ارسال مجدد توضیح بده.',
+        'web'=>'دسترسی وب. یک آزمون تفکیک خطای دامنه از اختلال میزبان و معیار بازگشت محتوای صحیح با HTTPS بده.',
+        'remote'=>'ورود ویندوز با RDP. آزمون ورود واقعی و مشاهدهٔ دسکتاپ تعاملی با نمونهٔ داخلی را پیشنهاد کن. باز بودن پورت کافی نیست.',
+        'console'=>'کنسول در مرورگر. معیار تصویر زنده و واکنش به ورودی و راه تفکیک صفحهٔ سیاه از قطع ارتباط را روی نمونهٔ داخلی بیان کن.',
+        'technical'=>'بررسی فنی. آزمونی کم‌خطر برای تفکیک اختلال یک سرویس از اختلال مشترک پیشنهاد بده. شواهد رفع را مشخص کن.',
+        'billing'=>'بررسی مالی. ترتیب تطبیق فاکتور، رسید و دفتر کیف پول را بدون تراکنش، تغییر اعتبار یا وعدهٔ بازپرداخت پیشنهاد بده.',
+        'renew'=>'تمدید سرویس. راه تطبیق سررسید مشتری و تأمین‌کننده و تشخیص پوشش ناقص را بدون خرید یا تمدید پیشنهاد بده.',
+        'order'=>'سفارش و تحویل. شیوهٔ بررسی امکان سفارش و تطبیق تحویل با رسید همان سفارش را بدون خرید مجدد پیشنهاد بده.',
+    ];
+
+    public static function focus(string $plan): string
+    {
+        return self::TASKS[$plan];
+    }
+
+    /** Require the relevant check even if a generic review assigns a high score. */
+    public static function matchesPlan(string $plan,string $text): bool
+    {
+        if (preg_match('~(?:مشکل|اختلال) (?:رفع|برطرف) شد(?!ه)|ارسال (?:شد|کردیم)|انجام دادیم|آمار صف|شکاف زبانی|صف آماده|تعداد تیکت~u',$text)) return false;
+        $checks=match ($plan) {
+            'ownership'=>['مالکیت|مالک سرویس','مشتری','پذیرش|تأیید|تایید|رضایت'],
+            'restore'=>['جدا|مجزا|ایزوله|مستقل','صحت|سلامت|هش|محتوا|تطبیق|یکپارچگی'],
+            'remote'=>['RDP','ورود|وارد','دسکتاپ|محیط ویندوز','تعامل|واکنش|ورودی|حرکت|کلیک|پاسخ|تایپ'],
+            'console'=>['مرورگر|کنسول','تصویر|فریم','ورودی|کلیک|واکنش|تایپ|ماوس','سیاه|قطع ارتباط|قطع اتصال'],
+            'review'=>['پیام|پاسخ','تکرار|دوباره|مجدد'],
+            'follow'=>['شاهد|شواهد|احراز|تأیید|تایید|مستند','رفع|حل','تکرار|دوباره|مجدد|قبلی'],
+            'receipt'=>['رسید|وضعیت ارسال','پیام|پاسخ'],
+            'web'=>['دامنه|DNS','محتوا|صفحه','HTTPS|گواهی'],
+            'billing'=>['فاکتور|صورت.?حساب','رسید|تراکنش','کیف پول|دفتر'],
+            'renew'=>['سررسید|انقضا','پوشش|تأمین|تامین'],
+            'order'=>['سفارش','تحویل|رسید'],
+            'technical'=>['سرویس|اختلال|میزبان','مشترک|مقایسه|محدود'],
+            default=>[],
+        };
+        foreach ($checks as $check) if (!preg_match('~'.$check.'~iu',$text)) return false;
+        return (bool)$checks;
+    }
+
+    private static function plans(string $text,string $department,bool $callback,bool $uncertain,bool $investigate): array
+    {
+        $p=['support'=>$uncertain?'receipt':($callback?'follow':'review')];
+        if ($uncertain) return $p;
+        $restore=preg_match('~بک.?اپ|پشتیبان|backup|restore|بازیابی فایل|نسخة احتياطية|резервн|yedek|sauvegarde|ehtiyat nüsxə~iu',$text)
+            && preg_match('~بازگرد|بازیاب|ریستور|restore|восстанов|geri yük|restaur|استعاد|bərpa~iu',$text);
+        if ($restore) {
+            if (!$callback) $p['support']='ownership';
+            $p['infra']='restore';
+        }
+        $remote=preg_match('~ریموت|دسکتاپ|ویندوز|windows|\brdp\b|remote desktop|удал[её]нн|uzak masaüstü|bureau à distance|سطح المكتب~iu',$text);
+        $console=preg_match('~کنسول|مرورگر|صفحه.{0,6}سیاه|browser|console|noVNC|konsol|консол|браузер|المتصفح|navigateur|brauzer~iu',$text);
+        $web=preg_match('~هاست|سایت|وردپرس|دامنه|وب سرور|\bdns\b|ssl|https|website|domain|hosting|site\b|wordpress|сайт|хостинг|موقع|استضافة~iu',$text);
+        $renew=preg_match('~تمدید|انقضا|renew|expir|yenile|продл|renouvel|تجديد|uzatmaq~iu',$text);
+        $order=$department==='sales' || preg_match('~تحویل نشد|سفارش|provision|not delivered|teslim|заказ|commande|sipariş|تسليم|sifariş~iu',$text);
+        $financial=$department==='billing' || preg_match('~بازپرداخت|استرداد|فاکتور|مغایرت|refund|invoice|fatura|возврат|facture|فاتورة|ödəniş~iu',$text);
+        if ($remote || $console || ($web && $department!=='sales' && $department!=='billing') || $investigate || ($department==='technical' && !$order && !$financial && !$renew))
+            $p['infra']??=$remote?'remote':($web?'web':'technical');
+        if ($console || $order) $p['product']=$console?'console':'order';
+        if ($financial) $p['finance']='billing';
+        if ($renew) $p['renewals']='renew';
+        return $p;
+    }
+
+    private static function requestKey(array $case,string $role): string
+    {
+        return 'case-'.$case['key'].'-'.$role.'-'.$case['plans'][$role];
+    }
+
+    /** Under the board lock. Waiting time, internal notes and draft previews never create new work. */
+    public static function assignCases(array &$s): void
+    {
+        $sample=$s['desk']['support']??null;
+        $now=now()->timestamp;
+        if (!$s['active'] || !Board::enabled($s,'support') || !isset($sample['work']) || !empty($sample['error'])
+            || $sample['at']>$now || $sample['at']<$now-125) return;
+        $active=[];
+        $budget=6;
+        foreach ($sample['work'] as $case) {
+            foreach ($case['plans'] as $role=>$plan) {
+                $key=self::requestKey($case,$role);
+                $id=$s['requests'][$key]??null;
+                if (!$id) {
+                    if ($budget<=0 || !Board::enabled($s,$role) || self::held($s,$role)) continue;
+                    $id=Board::enqueue($s,$role,self::TASKS[$plan],$key);
+                    $s['jobs'][$id]+=['case_work'=>true,'playbook'=>$plan];
+                    --$budget;
+                }
+                // A close/reopen race may restore the same message. Only restore
+                // automatically retired, never-started work. Manual cancellation stands.
+                $job=$s['jobs'][$id];
+                if ($job['state']==='cancelled' && !empty($job['retired_case']) && !$job['attempts']
+                    && !$job['calls'] && empty($job['inflight']) && Board::enabled($s,$role) && !self::held($s,$role)) {
+                    $s['jobs'][$id]['state']='queued';
+                    $s['jobs'][$id]['review']=null;
+                    unset($s['jobs'][$id]['finished'],$s['jobs'][$id]['retired_case']);
+                }
+                $active[$id]=true;
+                $s['jobs'][$id]['urgent_support']=$case['urgent'] || $case['waiting']>=15;
+            }
+        }
+        foreach ($s['jobs'] as $id=>&$job) {
+            if (empty($job['case_work']) || isset($active[$id])) continue;
+            if (in_array($job['state'],['queued','revision'],true)) {
+                $job['state']='cancelled';
+                $job['retired_case']=true;
+                $job['review']='این پیام دیگر در صف پیگیری نیست یا مسیر رسیدگی تغییر کرده است.';
+                $job['finished']=$now;
+            }
+        }
+        unset($job);
+        $s['desk']['support']['current_jobs']=$active;
+        // A queue observation is accounted for only once all its reviews pass.
+        // A blocked or rejected specialist remains visible for human follow-up.
+        foreach ($sample['work'] as $tid=>$case) {
+            foreach ($case['plans'] as $role=>$plan) {
+                $id=$s['requests'][self::requestKey($case,$role)]??'';
+                if (($s['jobs'][$id]['state']??null)!=='accepted') {
+                    unset($s['desk']['support']['handled'][$tid]);
+                    continue 2;
+                }
+            }
+            $s['desk']['support']['handled'][$tid]=$sample['signals'][$tid];
+        }
+        $s['desk']['support']['pending']=(bool)array_diff_assoc($sample['signals'],$s['desk']['support']['handled']);
+    }
+
+    public static function currentCase(array $s,array $job): bool
+    {
+        if (empty($job['case_work'])) return true;
+        $sample=$s['desk']['support']??[];
+        $age=now()->timestamp-($sample['at']??0);
+        return $age>=0 && $age<=125 && empty($sample['error']) && Board::enabled($s,'support')
+            && !empty($sample['current_jobs'][$job['id']]);
+    }
+
+    /** Project only the reports belonging to this public message. Never use job completion as proof of delivery. */
+    private static function followUp(array $s,array $case): array
+    {
+        $reports=[]; $blocked=false; $done=0;
+        foreach ($case['plans'] as $role=>$plan) {
+            $id=$s['requests'][self::requestKey($case,$role)]??'';
+            $j=$s['jobs'][$id]??[];
+            $state=$j['state']??'waiting';
+            if (in_array($state,['waiting','queued','revision'],true)) {
+                if (!Board::enabled($s,$role)) $state='paused';
+                elseif (self::held($s,$role)) $state='unknown';
+            }
+            $blocked=$blocked || in_array($state,['paused','unknown','rejected','cancelled','blocked'],true);
+            $done+=(int)($state==='accepted');
+            $reports[]=['name'=>Roster::TEAM[$role][0],'state'=>$state,'task'=>self::TASKS[$plan],
+                'answer'=>$state==='accepted'?($j['answer']??null):null,
+                'reason'=>in_array($state,['rejected','blocked','cancelled'],true)?($j['review']??null):null];
+        }
+        return ['reports'=>$reports,'done'=>$done,'blocked'=>$blocked,
+            'decision'=>match(true) {
+                $blocked=>'نیازمند بازبینی دستی. گزارش‌های تأییدشده در دسترس‌اند.',
+                $done<count($reports)=>'منتظر گزارش مدیران',
+                $case['plans']['support']==='receipt'=>'ابتدا رسید ارسال را تطبیق دهید.',
+                $case['plans']['support']==='follow'=>'منتظر شاهد رفع مشکل. تا آن زمان پیامی ارسال نشود.',
+                default=>'بررسی داخلی تمام شد. شواهد و متن پاسخ پیش از ارسال کنترل شوند.',
+            }];
     }
 
     /** Run reads before taking the board's write lock. Disabled roles do no work. */
@@ -251,8 +455,13 @@ final class Desk
             $job['brief']=Marketing::brief($role);
         }
         if ($event) {
-            $s['desk'][$role]['handled']=$seen['signals'];
-            $s['desk'][$role]['pending']=false;
+            $track=$role==='support'?($seen['work']??[]):[];
+            if ($track && !empty($seen['current_jobs'])) {
+                $s['desk'][$role]['handled']+=array_diff_key($seen['signals'],$track);
+            } else {
+                $s['desk'][$role]['handled']=$seen['signals'];
+                $s['desk'][$role]['pending']=false;
+            }
             $s['desk'][$role]['triggered']=$now;
         }
         $s['desk'][$role]['last_job']=$id;
@@ -363,6 +572,13 @@ final class Desk
             }
         }
         $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
+        if ($cases) {
+            foreach ($cases['cards'] as &$card) {
+                $case=$s['desk']['support']['work'][$card['id']]??null;
+                if ($case) $card+=self::followUp($s,$case);
+            }
+            unset($card);
+        }
         $flow=Flow::overview($s,$cases,$activity);
         foreach ($flow['resources'] as $id=>$render) {
             $flow['resources'][$id]=array_intersect_key($render,array_flip(['id','role','created','answer','resource','estimate_result']));
