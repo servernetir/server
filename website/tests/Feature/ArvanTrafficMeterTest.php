@@ -425,6 +425,37 @@ class ArvanTrafficMeterTest extends TestCase
         $this->assertSame(0, Invoice::count());
     }
 
+    public function test_one_page_avoids_moving_boundaries_but_honors_a_smaller_server_cap(): void
+    {
+        Setting::putSecret('arvan_api_token', 'synthetic-read-only-token');
+        $report = $this->snapshot()['reports'][0];
+        for ($i = count($report['rows']); $i < 34; $i++) {
+            $report['rows'][] = ['productName' => 'iaas', 'scope' => 'instance', 'items' => [[
+                'itemId' => 'disk-'.$i, 'metric' => 'cc_disk_eco', 'price' => '0', 'discount' => '0', 'usedGift' => '0',
+            ]], 'totalPrice' => '0', 'totalDiscount' => '0', 'totalUsedGift' => '0', 'netPrice' => '0'];
+        }
+        foreach ([50, 20] as $cap) {
+            $calls = [];
+            Http::swap(new \Illuminate\Http\Client\Factory());
+            Http::fake(function ($request) use (&$calls, $report, $cap) {
+                $this->assertSame('GET', $request->method());
+                if (! str_contains($request->url(), '/usage-items')) {
+                    return Http::response(['data' => $report['cycle']]);
+                }
+                $this->assertSame(50, (int) $request['perPage']);
+                $calls[] = $page = (int) $request['page'];
+                return Http::response(['data' => array_slice($report['rows'], ($page - 1) * $cap, $cap),
+                    'meta' => ['pagination' => ['current' => $page, 'perPage' => $cap,
+                        'totalPages' => (int) ceil(34 / $cap), 'totalItems' => 34]]]);
+            });
+            $source = app(ArvanTrafficSource::class);
+            $result = $source->fetch();
+            $this->assertSame($cap === 50 ? [1] : [1, 2], $calls);
+            $this->assertEquals($report['rows'], $result['reports'][0]['rows']);
+            $source->validate($result);
+        }
+    }
+
     public function test_closed_pagination_retries_once_and_replaces_only_a_complete_identical_cycle(): void
     {
         $this->checkClosedRetry(false, false);
@@ -462,7 +493,7 @@ class ArvanTrafficMeterTest extends TestCase
         [$old, $new] = json_decode(json_encode($snapshot['reports'], JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
         $old['cycle']['totalItemsDiscount'] = '20';
         $old['cycle']['totalPrice'] = '70080';
-        for ($i = 2; $i < 21; $i++) {
+        for ($i = 2; $i < 51; $i++) {
             $old['rows'][] = ['productName' => 'iaas', 'scope' => 'instance', 'items' => [[
                 'itemId' => 'disk-'.$i, 'metric' => 'cc_disk_eco', 'price' => '0', 'discount' => '0', 'usedGift' => '0',
             ]], 'totalPrice' => '0', 'totalDiscount' => '0', 'totalUsedGift' => '0', 'netPrice' => '0'];
@@ -479,11 +510,11 @@ class ArvanTrafficMeterTest extends TestCase
             }
             $page = (int) $request['page'];
             $size = (int) $request['perPage'];
-            $this->assertSame($live && $reads > 2 ? 15 : 20, $size);
+            $this->assertSame($live && $reads > 2 ? 15 : ($reads > 2 ? 20 : 50), $size);
             $rows = $isOld ? $old['rows'] : $new['rows'];
-            if ($isOld && ($reads === 1 || $repeat)) { $rows[20] = $rows[0]; }
+            if ($isOld && ($reads === 1 || $repeat)) { $rows[50] = $rows[0]; }
             return Http::response(['data' => array_slice($rows, ($page - 1) * $size, $size),
-                'meta' => ['pagination' => ['current' => $page, 'totalPages' => $isOld ? 2 : 1, 'totalItems' => count($rows)]]]);
+                'meta' => ['pagination' => ['current' => $page, 'totalPages' => (int) ceil(count($rows) / $size), 'totalItems' => count($rows)]]]);
         });
         $source = app(ArvanTrafficSource::class);
         $result = $source->fetch($live ? [] : [$oldId => ['pending' => true]]);
@@ -498,7 +529,7 @@ class ArvanTrafficMeterTest extends TestCase
             $this->expectExceptionMessage('Duplicate or missing supplier component');
         } else {
             $this->assertSame($old['rows'], $checked['rows']);
-            $this->assertSame($old['rows'][0], $checked['rejected_pagination'][20]);
+            $this->assertSame($old['rows'][0], $checked['rejected_pagination'][50]);
         }
         $source->validate($result);
     }
@@ -547,7 +578,7 @@ class ArvanTrafficMeterTest extends TestCase
         try {
             $result = $source->fetch();
             $this->assertTrue($recover);
-            $this->assertSame([[1, 20], [2, 20], [1, 15]], $pages);
+            $this->assertSame([[1, 50], [2, 50], [1, 15]], $pages);
             $this->assertTrue($result['reports'][0]['recovered_timeout']);
             $this->assertEquals($report['rows'], $result['reports'][0]['rows']);
             $source->validate($result);

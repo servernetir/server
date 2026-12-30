@@ -119,7 +119,10 @@ final class ArvanTrafficSource
         return ['observed_at' => now()->toIso8601String(), 'current_cycle' => $current['id'], 'reports' => $reports];
     }
 
-    private function readCycle(string $id, int $perPage = 20): array
+    // The supplier accepts 50 but silently maps 100 back to 20. Fetch small
+    // cycles in one response to avoid unstable ordering at page boundaries.
+    // Always use the returned pagination metadata for larger or capped reads.
+    private function readCycle(string $id, int $perPage = 50): array
     {
         $path = 'billing-cycles/'.$id;
         $before = $this->get($path)['data'];
