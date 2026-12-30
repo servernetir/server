@@ -31,6 +31,17 @@ namespace App\Support {
     class ErrorTracker { public static function noteOnce(...$args) {} }
 }
 namespace App\Console\Commands {
+    // Namespace-local fakes. No live memory pressure, sleeping or privileged actions.
+    function hrtime($number) { return \hrtime($number) + ($GLOBALS['waits'] ?? 0) * 5_000_000_000; }
+    function sleep($seconds) {
+        if ($seconds!==5 || ++$GLOBALS['waits']>13) throw new \RuntimeException('pressure wait escaped budget');
+    }
+    function sys_getloadavg() { return [($GLOBALS['pressure'] ?? '')==='recover' && $GLOBALS['waits']===0 ? 11 : 1, 1, 1]; }
+    function file_get_contents($file) {
+        if ($file!=='/proc/meminfo') return \file_get_contents($file);
+        $low = ($GLOBALS['pressure'] ?? '')==='busy' || (($GLOBALS['pressure'] ?? '')==='recover' && $GLOBALS['waits']===1);
+        return "MemAvailable: ".($low ? 1024000 : 3072000)." kB\n";
+    }
     class CheckContentLinks { public static function internalPath($href) { return str_starts_with($href,'/') ? $href : null; } }
 }
 namespace {
@@ -87,6 +98,8 @@ namespace {
                 $title=($case==='errors' && $n===67) ? '/p1' : $path;
                 $flag=($case==='errors' && $n>10) ? 'one-missing' : '';
                 $links='<a href="/p67">last</a><a href="/not-indexed">other</a>';
+                foreach (['fa','en','tr','ru','az','fr','ar'] as $lang) $links.='<a href="/'.$lang.'/account/page">private</a>';
+                if ($case==='public-prefix') $links.='<a href="/fr/accounting">public</a>';
                 if ($case==='errors') $links.='<a href="/extra">external</a>';
                 $url='https://example.org'.$path;
                 return new Response('<title>'.$title.'</title><link rel="canonical" href="'.$url.'"><link rel="alternate" hreflang="fa" href="'.$url.'"><h1>'.$flag.'</h1>'.$links);
@@ -124,12 +137,36 @@ namespace {
         $cmd->options=['scheduled'=>true,'env'=>'staging'];
         file_put_contents(base_path('case'),'empty');
         check($cmd->handle()===1 && $monitor->read('site_gate')['status']==='failed','empty sitemap cannot publish success');
+        $owner = $monitor->start('site_gate');
+        $running = $monitor->read('site_gate');
+        $cmd->lines=[];
+        check($owner!==null && $cmd->handle()===1 && $cmd->lines===[] && $monitor->read('site_gate')===$running,'duplicate scheduled run cannot render or replace receipt');
+        $running['started_at']=time()-7300;
+        file_put_contents(base_path('site_gate.json'),json_encode($running));
+        config(['operations_health.jobs.site_gate.run_limit'=>120,
+                'operations_health.jobs.site_gate.max_load'=>8,
+                'operations_health.jobs.site_gate.min_available_mib'=>1536]);
+        $waits=0; $pressure='recover';
         file_put_contents(base_path('case'),'stress');
         $beforeLimit=ini_get('memory_limit');
         check($cmd->handle()===0,'67 rendered pages across 3 batches, linked page checked across batches');
         $receipt=$monitor->read('site_gate');
+        check($receipt['run']!==$owner && $waits===2 && $receipt['metrics']['count']===67 && $receipt['metrics']['total']===67,'overdue owner replaced, CPU and memory wait, full page coverage');
+        $monitor->finish('site_gate',$owner,false);
+        check($monitor->read('site_gate')===$receipt,'obsolete worker cannot override successful audit');
         check($receipt['status']==='success' && $receipt['metrics']['peak_memory_bytes']>64*1024*1024 && $receipt['metrics']['peak_memory_bytes']<100*1024*1024,'reported PHP peak bounded to one batch');
         $success=$receipt['last_success_at'];
+        $waits=0; $pressure='busy';
+        config(['operations_health.jobs.site_gate.run_limit'=>1]);
+        $caught=false;
+        try { $cmd->handle(); } catch (RuntimeException $e) { $caught=str_contains($e->getMessage(),'time budget'); }
+        $incomplete=$monitor->read('site_gate');
+        check($caught && $waits===12 && $incomplete['status']==='failed' && $incomplete['last_success_at']===$success && $incomplete['metrics']['count']===0,'sustained pressure fails closed within budget');
+        $waits=0; $pressure='';
+        config(['operations_health.jobs.site_gate.run_limit'=>120]);
+        file_put_contents(base_path('case'),'public-prefix');
+        $cmd->lines=[];
+        check($cmd->handle()===1 && str_contains(implode("\n",$cmd->lines),'/fr/accounting'),'private route exclusions preserve a public lookalike');
         file_put_contents(base_path('case'),'errors');
         $cmd->lines=[];
         check($cmd->handle()===1,'invalid site remains blocked');
@@ -144,6 +181,7 @@ namespace {
             $caught=false;
             try { $cmd->handle(); } catch (RuntimeException $e) { $caught=true; }
             $receipt=$monitor->read('site_gate');
+            check($receipt['metrics']['count']===32 && $receipt['metrics']['total']===67,'partial page coverage preserved for '.$case);
             check($caught && $receipt['status']==='failed' && $receipt['finished_at']!==null && $receipt['last_success_at']===$success,$case.' child finalizes failed receipt and preserves last success');
             check(config('pagecache.enabled')===true && ini_get('memory_limit')===$beforeLimit,'parent cache and memory restored after '.$case);
         }

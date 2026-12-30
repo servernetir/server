@@ -13,7 +13,10 @@ return [
 
     // Existing cadence + operational slack, in minutes. No new cron.
     'jobs' => [
-        'site_gate' => ['warn_age' => 26 * 60, 'fail_age' => 36 * 60, 'run_limit' => 120],
+        'site_gate' => [
+            'warn_age' => 26 * 60, 'fail_age' => 36 * 60, 'run_limit' => 120,
+            'max_load' => 8, 'min_available_mib' => 1536,
+        ],
         'fx_refresh' => ['warn_age' => 8 * 60, 'fail_age' => 12 * 60, 'run_limit' => 60],
         'domain_catalogue' => ['warn_age' => 8 * 60, 'fail_age' => 18 * 60, 'run_limit' => 45],
         'file_cache_prune' => ['warn_age' => 90, 'fail_age' => 180, 'run_limit' => 60],
