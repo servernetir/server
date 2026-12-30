@@ -169,7 +169,7 @@
     $intlPurchase = in_array(app()->getLocale(), ['en','tr','ru','fr','ar','az'], true);
 @endphp
 @section('title', $intlPurchase ? __('crypto-vps.hourly_title') : (__('ui.hv_meta_t')))
-@section('description', $intlPurchase ? __('crypto-vps.hourly_description') : ($hvMetaD))
+@section('description', $intlPurchase && app()->getLocale() !== 'en' ? __('crypto-vps.hourly_description') : ($hvMetaD))
 
 @section('content')
 

@@ -190,6 +190,13 @@
   .gpu-app-option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
   .gpu-app-option:has(input:checked){border-color:var(--cyan);background:rgba(34,211,238,.08)}
   .gpu-app-option[hidden]{display:none}
+  .gpu-filter-row:not([hidden]),.gpu-filter-row label{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+  .gpu-filter-row{font-size:13px;margin-top:12px;color:var(--muted)}
+  .gpu-filter-row select,.gpu-filter-row button{font:inherit;background:var(--surface);color:var(--cyan);border:1px solid var(--line-2);border-radius:9px;padding:6px 10px;min-height:42px;cursor:pointer}
+  .gpu-filter-row button{margin-inline-start:auto}
+  #gpu-filter-notice:not([hidden]){margin:10px 0 0;color:var(--cyan)}
+  #gpu-filter-row[hidden],#gpu-clear[hidden],#gpu-filter-notice[hidden]{display:none!important}
+
   .gpu-app-option input{accent-color:var(--cyan);margin-top:4px}
   .gpu-app-option b{display:block;font-size:13px;line-height:1.6}
   .gpu-app-option small{display:block;color:var(--muted);font-size:12px;line-height:1.8;margin-top:3px}
@@ -269,6 +276,31 @@
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <input type="search" id="gpu-search" placeholder="{{ __('gpu.search') }}" aria-label="{{ __('gpu.search') }}" autocomplete="off">
             </label>
+            @php
+              $gpuFilterText = [
+                'fa' => ["حداقل حافظهٔ گرافیکی", "همه", "حذف فیلترها", "تعداد نتایج", "کارت انتخابی خارج از نتایج است. یک کارت را انتخاب کنید یا فیلترها را بردارید."],
+                'en' => ["Minimum VRAM", "Any", "Clear filters", "Results", "Your selected GPU is outside the results. Choose a GPU below or clear the filters."],
+                'tr' => ["En az VRAM", "Tümü", "Filtreleri temizle", "Sonuç sayısı", "Seçtiğiniz GPU sonuçlarda yok. Listeden bir GPU seçin veya filtreleri temizleyin."],
+                'ru' => ["Минимум видеопамяти", "Любой", "Сбросить фильтры", "Найдено", "Выбранной карты нет в результатах. Выберите другую карту или сбросьте фильтры."],
+                'fr' => ["Mémoire vidéo minimale", "Toutes", "Effacer les filtres", "Résultats", "Le GPU sélectionné est hors filtre. Choisissez un autre GPU ou effacez les filtres."],
+                'az' => ["Minimum video yaddaşı", "Hamısı", "Filtrləri sil", "Nəticələrin sayı", "Seçdiyiniz GPU nəticələrdə yoxdur. Başqa GPU seçin və ya filtrləri silin."],
+                'ar' => ["الحد الأدنى لذاكرة الفيديو", "الكل", "مسح عوامل التصفية", "عدد النتائج", "البطاقة المحددة خارج النتائج. اختر بطاقة من القائمة أو امسح عوامل التصفية."],
+              ];
+              $filterText = $gpuFilterText[app()->getLocale()] ?? $gpuFilterText['en'];
+            @endphp
+            <div class="gpu-filter-row" id="gpu-filter-row" hidden>
+              <label>{{ $filterText[0] }}
+                <select id="gpu-vram" data-native-select autocomplete="off" aria-controls="gpu-cards">
+                  <option value="0">{{ $filterText[1] }}</option>
+                  @foreach([8,12,16,24,32,48,96] as $gb)
+                    <option value="{{ $gb }}">{{ $isFa ? fa_num((string) $gb) : $gb }} GB</option>
+                  @endforeach
+                </select>
+              </label>
+              <span role="status">{{ $filterText[3] }} <b id="gpu-matches"></b></span>
+              <button type="button" id="gpu-clear" hidden>{{ $filterText[2] }}</button>
+            </div>
+            <p class="gpu-hint" id="gpu-filter-notice" role="status" hidden>{{ $filterText[4] }}</p>
           </div>
           <div class="gpu-cards" id="gpu-cards">
             @foreach($cards as $i => $c)
@@ -694,16 +726,59 @@
   search.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') { event.preventDefault(); }
   });
-  search.addEventListener('input', function () {
-    var query = search.value.trim().toLowerCase();
-    var matches = 0;
-    Array.prototype.forEach.call(cards.querySelectorAll('.gpu-card'), function (card) {
-      var match = card.querySelector('input[name="plan"]').getAttribute('data-gpu').toLowerCase().indexOf(query) !== -1;
-      card.hidden = !match;
-      if (match) { matches++; }
-    });
-    document.getElementById('gpu-search-empty').hidden = matches !== 0;
+  var vram = document.getElementById('gpu-vram');
+  var clear = document.getElementById('gpu-clear');
+  var notice = document.getElementById('gpu-filter-notice');
+  var rows = Array.from(cards.querySelectorAll('.gpu-card')).map(function (row) {
+    var plan = row.querySelector('input[name="plan"]');
+    var name = plan.getAttribute('data-gpu');
+    var size = name.match(/\((\d+)\s*GB\)\s*$/i);
+    return {row:row, plan:plan, name:normalize(name), gb:size ? Number(size[1]) : 0};
   });
+  function normalize(value) {
+    return value.toLowerCase().replace(/[۰-۹٠-٩]/g, function (n) {
+      return String(n.charCodeAt(0) & 15);
+    }).replace(/\s+/g,'');
+  }
+  function filterCards() {
+    var query = normalize(search.value);
+    var minimum = Number(vram.value);
+    var count = 0;
+    rows.forEach(function (item) {
+      var show = item.gb >= minimum && item.name.indexOf(query) !== -1;
+      item.row.hidden = !show;
+      if (show) { count++; }
+    });
+    cards.scrollTop = 0;
+    document.getElementById('gpu-matches').textContent = digits(String(count));
+    document.getElementById('gpu-search-empty').hidden = count !== 0;
+    clear.hidden = !query && !minimum;
+    guardSelection();
+  }
+  function guardSelection() {
+    var plan = picked();
+    var excluded = !plan || plan.closest('.gpu-card').hidden;
+    notice.hidden = !excluded;
+    cta.disabled = excluded || !(CFG.apps[plan.value] || []).length;
+    return !cta.disabled;
+  }
+  search.addEventListener('input', filterCards);
+  vram.addEventListener('change', filterCards);
+  clear.addEventListener('click', function () {
+    search.value = '';
+    vram.value = '0';
+    filterCards();
+    search.focus();
+  });
+  cards.addEventListener('change', guardSelection);
+  document.getElementById('gpu-configure').addEventListener('submit', function (event) {
+    if (!guardSelection()) { event.preventDefault(); search.focus(); }
+  });
+  document.getElementById('gpu-filter-row').hidden = false;
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { paint(); filterCards(); }
+  });
+  filterCards();
 
   paint();
 })();
