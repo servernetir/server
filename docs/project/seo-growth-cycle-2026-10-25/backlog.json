@@ -4370,6 +4370,22 @@
         "follow_up": "Search impressions of the app pages, Jupyter page, breadcrumbs on remaining public pages, app server disk.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261230-0044-owner-round-10",
+        "task_id": null,
+        "base_sha": "416309eb49f5a3f1cb24bc24cb68bea85e4c67ce",
+        "release_pr": 1415,
+        "release_merge": "244e19459d5f04c282afa9b897938dc3e2d0d13f",
+        "release": "search-growth-20261230-r1",
+        "completed_at_utc": "2026-12-30T01:16:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Jupyter and PyTorch GPU page in seven languages, GPU guides in llms.txt, and a sitemap that serves its previous copy while it rebuilds. No numbered backlog task.",
+        "follow_up": "Uncached render time, search impressions of the GPU app pages, title lengths, app server disk.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
