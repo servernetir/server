@@ -247,7 +247,11 @@
             @endforeach
         </div>
     </aside>
-    <div class="ac-queue">@include('admin.araz-queue', ['flow'=>$desk['flow']])</div>
+    <div class="ac-queue">
+        @if(!empty($desk['backupRoute']))
+            <p class="notice">مسیر جایگزین برای پردازش‌های تازه فعال است. پاسخ‌های نامعلوم قبلی خودکار تکرار نمی‌شوند.</p>
+        @endif
+        @include('admin.araz-queue', ['flow'=>$desk['flow']])</div>
 </div>
 @if(!$fragment)
     <form class="ac-form box" action="{{ route('admin.araz-org.action') }}" method="post" enctype="multipart/form-data">

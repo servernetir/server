@@ -12,6 +12,17 @@ use Brick\Math\BigDecimal;
 class Models
 {
     private ?\Closure $receiptSink = null;
+    private bool $avoidRouter=false;
+
+    /** Only for a new invocation. Do not retry an uncertain call on a different route. */
+    public function freshRanking(string $role,array $scores,bool $avoidRouter): array
+    {
+        $old=$this->avoidRouter;
+        $this->avoidRouter=$avoidRouter;
+        try { return $this->ranking($role,$scores); }
+        finally { $this->avoidRouter=$old; }
+    }
+
 
     private const ORIGINS = [
         'openrouter'=>OpenRouterCatalog::BASE_URL,
@@ -35,6 +46,7 @@ class Models
         ]));
         foreach (app(AiModelRegistry::class)->routeableModels('chat') as $m) {
             if (!$this->eligible($m)) continue;
+            if ($this->avoidRouter && $m->provider->slug==='openrouter') continue;
             $slug = $m->slug;
             $id = $m->upstream_model;
             if ($m->provider->slug === 'openai') $id = 'openai/'.$id;
@@ -126,6 +138,10 @@ class Models
         try {
             $result = AiCaller::driverFor($m->provider)->chat($m, $body, min(90, AiCaller::httpTimeout($limit)));
         } catch (AiProviderCallException $e) {
+            if ($m->provider->slug==='openrouter' && $e->status===402 && $e->errorCode==='upstream_http'
+                && preg_match('/credits?|afford/i',$e->detail??'')) {
+                throw new \RuntimeException('araz_router_credit');
+            }
             throw new \RuntimeException($e->sent ? 'araz_gateway_unconfirmed' : 'araz_gateway_not_sent');
         } catch (\Throwable) {
             throw new \RuntimeException('araz_gateway_unconfirmed');

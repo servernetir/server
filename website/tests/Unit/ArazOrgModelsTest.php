@@ -15,6 +15,23 @@ final class ArazOrgModelsTest extends TestCase
 {
     use RefreshDatabase, AiGatewayFixture;
 
+    public function test_unknown_calls_need_two_distinct_recent_router_actors_and_never_lose_their_hold(): void
+    {
+        $director=\App\Services\ArazOrg\Director::class;
+        $now=now()->timestamp;
+        $failed=fn($r,$m,$age)=>['state'=>'unknown','role'=>$r,'inflight'=>['model'=>$m,'actor'=>$r,'at'=>$now-$age]];
+        $s=['jobs'=>[$failed('media','or-example',5),$failed('media','or-second',20),$failed('support','di-example',5),
+            $failed('social','or-other',3601)]];
+        self::assertFalse($director::degraded($s));
+        $s['jobs'][]=$failed('social','or-other',55);
+        self::assertTrue($director::degraded($s));
+        self::assertTrue(\App\Services\ArazOrg\Desk::held($s,'media'));
+        $this->travel(61)->minutes();
+        self::assertFalse($director::degraded($s));
+        self::assertTrue($director::degraded(['jobs'=>[],'router_credit_until'=>now()->timestamp+3600]));
+        $this->travelBack();
+    }
+
     public function test_benchmark_refresh_maps_exact_slugs_and_preserves_last_valid_snapshot(): void
     {
         Http::preventStrayRequests();
