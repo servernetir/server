@@ -83,8 +83,8 @@ class GrowthArticlePublishingTest extends TestCase
     public function test_reviewed_guides_link_both_product_cards_to_their_actual_product_in_each_language(): void
     {
         foreach ([
-            'comfyui-hourly-gpu-guide' => '/gpu',
-            'jupyter-hourly-gpu-guide' => '/gpu',
+            'comfyui-hourly-gpu-guide' => '/gpu/comfyui',
+            'jupyter-hourly-gpu-guide' => '/gpu/jupyter',
             'n8n-backup-migration-guide' => '/cloud/n8n',
         ] as $slug => $productPath) {
             $this->artisan('content:apply-growth', ['slug' => $slug, '--apply' => true, '--expect' => 'absent'])->assertSuccessful();
@@ -92,8 +92,9 @@ class GrowthArticlePublishingTest extends TestCase
             $this->finishReviewedGuide(Post::where('slug', $slug)->firstOrFail());
             foreach (['fa' => '', 'en' => '/en', 'tr' => '/tr'] as $locale => $prefix) {
                 $html = $this->get($prefix.'/blog/'.$slug)->assertOk()->getContent();
-                $title = $productPath === '/gpu' ? __('ui.gpu_h1') : config('catalog.cloud.n8n.'.$locale.'.t');
-                $description = $productPath === '/gpu' ? __('ui.gpu_lead') : config('catalog.cloud.n8n.'.$locale.'.hero_d');
+                $app = str_starts_with($productPath, '/gpu/') ? basename($productPath) : null;
+                $title = $app ? __('gpu-app.'.$app.'.h1') : config('catalog.cloud.n8n.'.$locale.'.t');
+                $description = $app ? __('gpu-app.'.$app.'.desc_nop') : config('catalog.cloud.n8n.'.$locale.'.hero_d');
 
                 $this->assertRelatedProductCards($html, url($prefix.$productPath), $title, $description, (bool) config('catalog.cloud.n8n.quote_only', false) && $productPath === '/cloud/n8n');
             }
