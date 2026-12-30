@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261230-1226-parts",
-      "task_id": "G26",
-      "base_sha": "f3dd3a7b2b7ebb9931bd804bd6722c6f8d636b4e",
-      "started_at_utc": "2026-12-30T12:29:56Z",
-      "lease_expires_at_utc": "2026-12-30T13:29:56Z",
-      "phase": "parts_comparison_and_rental_choices",
-      "note": "Reduce generated comparison URLs and unnecessary work. Offer relevant rental alternatives on component pages without changing stock, pricing, quoting or payments."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1104,7 +1096,7 @@
         "id": "G26",
         "priority": "P1",
         "title": "Reduce parts browsing overhead and connect visitors to rental plans",
-        "status": "in_progress",
+        "status": "source_merged_release_verified_waiting_for_profile_enrollment_approval",
         "depends_on": [],
         "acceptance": "Preserve the localized component enquiry and comparison paths, support seven languages and keyboard navigation, verify payload savings and rental destinations."
       }
@@ -4542,6 +4534,51 @@
         "live_scope": "Production acceptance covers G25 guide and GPU language handoff on sampled pages. Separate testing is required for real payments and customer access.",
         "search_baseline": "Internal domain report through 2026-12-27 predates rollout. No uplift attribution.",
         "completed_at_utc": "2026-12-30T12:16:19Z"
+      },
+      {
+        "run_id": "growth-20261230-1226-parts",
+        "task_id": "G26",
+        "base_sha": "f3dd3a7b2b7ebb9931bd804bd6722c6f8d636b4e",
+        "started_at_utc": "2026-12-30T12:29:56Z",
+        "lease_expires_at_utc": "2026-12-30T13:29:56Z",
+        "phase": "parts_comparison_and_rental_choices",
+        "note": "G26 source merged and release reviewed offline. Await the specific installation scope decision before updating the installed release catalogue. Reconcile all current preimages first.",
+        "source_pr": 1435,
+        "source_commit": "0720d0bcb2032669cbc3cf1afd7727c24f17b758",
+        "source_merge": "4e5d1de82045904befab7a954d7030ee6576f506",
+        "manifest_commit": "529c402abf85eb558587db7c2ac069ed77560d5d",
+        "release_pr": 1437,
+        "release_head": "ccd67497fd6bf35f12b7e2683c293f449023268f",
+        "tests": {
+          "source_workflows": 14,
+          "focused_php_tests": 31,
+          "focused_php_assertions": 660,
+          "offline_browser_locales": 7,
+          "offline_browser_sizes": 7,
+          "hardware_php_tests": 87,
+          "hardware_php_assertions": 138707,
+          "live_destinations_before": 28,
+          "live_inputs_before": 14,
+          "verified_overlays": 2,
+          "locales": 7,
+          "real_orders_placed": 0,
+          "payload_sample_active_catalogue_rows": 120,
+          "payload_before_value_bytes": 1334012,
+          "payload_projected_value_bytes": 304049,
+          "hardware_browser_tests": 8,
+          "focused_browser_layouts": 49,
+          "live_overlay_php_lint": 2,
+          "projection_reduction_percent": 77.21,
+          "release_workflows": 3,
+          "operator_tests": 763
+        },
+        "monitoring": "Review load, disk reserves, component URL volume and consented rental clicks separately from successful activations. Recheck seven localized purchase destinations after rollout.",
+        "rollback": "No live change in this run. Preserve private operator and file backups on installation. Recheck exact later changes and use the original attempt plus before-state activation in both pools.",
+        "private_brain": "not_written_no_authorized_target",
+        "result": "source_merged_release_verified_waiting_for_profile_enrollment_approval",
+        "production_installed": false,
+        "production_verified": false,
+        "completed_at_utc": "2026-12-30T12:52:44Z"
       }
     ]
   }
