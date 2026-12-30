@@ -61,21 +61,27 @@ final class ArvanTrafficSource
                 throw new RuntimeException('Invalid supplier cycle identifier');
             }
             $report = $this->readCycle($id);
-            // A finalized multi-page invoice can repeat a component at a page boundary.
-            // Keep the original evidence. Never combine pages from separate attempts.
-            if ($id !== $current['id'] && $report['total_items'] > 20
-                && filled($report['cycle']['invoiceId'] ?? null)
-                && filled($report['cycle']['expiredAt'] ?? null) && filled($current['startedAt'] ?? null)
-                && Carbon::parse($report['cycle']['expiredAt'])->lte(Carbon::parse($current['startedAt']))
-                && Carbon::parse($report['cycle']['expiredAt'])->lte(now())
+            // Page boundaries may repeat a priced component. Never merge partial reports.
+            $active = $id === $current['id'];
+            if ($report['total_items'] > 20
                 && ($report['cycle']['id'] ?? null) === $id
-                && ($report['cycle']['accountId'] ?? null) === ($current['accountId'] ?? null)) {
+                && filled($current['accountId'] ?? null)
+                && ($report['cycle']['accountId'] ?? null) === $current['accountId']
+                && filled($current['startedAt'] ?? null)
+                && ($active
+                    ? (($report['cycle']['startedAt'] ?? null) === $current['startedAt']
+                        && ($report['cycle']['expiredAt'] ?? null) === ($current['expiredAt'] ?? null))
+                    : (filled($report['cycle']['invoiceId'] ?? null)
+                        && filled($report['cycle']['expiredAt'] ?? null)
+                        && Carbon::parse($report['cycle']['expiredAt'])->lte(Carbon::parse($current['startedAt']))
+                        && Carbon::parse($report['cycle']['expiredAt'])->lte(now())))) {
                 try {
                     $this->validate(['current_cycle' => $id, 'reports' => [$report]]);
                 } catch (RuntimeException $error) {
                     if ($error->getMessage() === 'Duplicate or missing supplier component') {
                         try {
-                            $retry = $this->readCycle($id);
+                            // Shift the live bill's page boundary on the single independent reread.
+                            $retry = $this->readCycle($id, $active ? 15 : 20);
                             if ($retry['total_items'] === $report['total_items']
                                 && $this->canonicalCycle($retry['cycle']) === $this->canonicalCycle($report['cycle'])) {
                                 $this->validate(['current_cycle' => $id, 'reports' => [$retry]]);
@@ -94,7 +100,7 @@ final class ArvanTrafficSource
         return ['observed_at' => now()->toIso8601String(), 'current_cycle' => $current['id'], 'reports' => $reports];
     }
 
-    private function readCycle(string $id): array
+    private function readCycle(string $id, int $perPage = 20): array
     {
         $path = 'billing-cycles/'.$id;
         $before = $this->get($path)['data'];
@@ -102,7 +108,7 @@ final class ArvanTrafficSource
         $total = null;
         $pages = null;
         for ($page = 1; $page <= ($pages ?? 1); $page++) {
-            $result = $this->get($path.'/usage-items', ['page' => $page, 'perPage' => 20]);
+            $result = $this->get($path.'/usage-items', ['page' => $page, 'perPage' => $perPage]);
             $meta = data_get($result, 'meta.pagination', []);
             if (! is_int($meta['totalItems'] ?? null) || ! is_int($meta['totalPages'] ?? null)
                 || ($meta['current'] ?? null) !== $page || $meta['totalPages'] < 1 || $meta['totalPages'] > 100
