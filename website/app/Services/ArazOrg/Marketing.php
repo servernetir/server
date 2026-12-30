@@ -10,14 +10,21 @@ use Illuminate\Validation\ValidationException;
 final class Marketing
 {
     // Bump when rendering or copy rules change, including visual changes in Blade.
-    private const EDITION = 'sn-social-01';
+    private const EDITION = 'sn-social-02';
     public const PALETTES = [
+        'carbon'=>['مشکی و آبی یخی','#050608','#78dcff','#f4f8fc'],
         'ocean'=>['نیمه‌شب و فیروزه‌ای','#071d38','#50ebce','#edf6ff'],
         'paper'=>['سفید و آبی کبالت','#f6f9ff','#194bcc','#102440'],
         'plum'=>['بنفش و مرجانی','#211932','#ff967d','#fff3ea'],
     ];
     public const TONES = ['warm'=>'صمیمی و حرفه‌ای','precise'=>'فنی و رسمی','simple'=>'ساده و آموزشی'];
-    public const LAYOUTS = ['demo'=>'نمای درشت محصول','steps'=>'راهنمای مرحله‌ای','type'=>'تیتر و فضای خلوت'];
+    public const LAYOUTS = ['glass'=>'پنل شیشه‌ای دیتاسنتر','demo'=>'نمای درشت محصول','steps'=>'راهنمای مرحله‌ای','type'=>'تیتر و فضای خلوت'];
+    public const FRAMES = [
+        'story'=>['استوری و ریلز','1080 × 1920','9 / 16'],
+        'feed'=>['پست عمودی','1080 × 1350','4 / 5'],
+        'square'=>['پست مربعی','1080 × 1080','1 / 1'],
+        'wide'=>['پست عریض','1200 × 628','1200 / 628'],
+    ];
     public const TYPES = ['ops'=>'کار داخلی','story'=>'استوری','slide'=>'اسلاید','reel'=>'ریلز','linkedin'=>'یادداشت'];
     public const CHANNELS = ['instagram'=>'اینستاگرام','linkedin'=>'لینکدین','telegram'=>'تلگرام','facebook'=>'فیسبوک','x'=>'ایکس'];
     public const TAGS = [
@@ -154,6 +161,8 @@ final class Marketing
             'palette'=>['sometimes',Rule::in(array_keys(self::PALETTES)),'string'],
             'tone'=>['sometimes',Rule::in(array_keys(self::TONES)),'string'],
             'layout'=>['sometimes',Rule::in(array_keys(self::LAYOUTS)),'string'],
+            'frames'=>'sometimes|array|max:4',
+            'frames.*'=>['string','distinct:strict',Rule::in(array_keys(self::FRAMES))],
             'kind'=>'sometimes|string|in:slide,reel,story,linkedin','title'=>'sometimes|required|string|max:120',
             'caption'=>'sometimes|required|string|max:1900','cta'=>'sometimes|required|string|max:160',
             'channel'=>['sometimes','string',Rule::in(array_keys(self::CHANNELS))],
@@ -297,6 +306,12 @@ final class Marketing
                 self::check($row['open'] && !in_array($row['status'],['rejected','changes'],true),
                     'ابتدا مرحلهٔ قبلی یا اصلاح خواسته‌شده را تکمیل کنید.');
                 self::check(!empty($d['checked']),'ابتدا نسخهٔ نمایش‌داده‌شده را بررسی کنید.');
+                if ($id==='template' && $v['layout']==='glass') {
+                    $frames=$d['frames']??[];
+                    self::check(count($frames)===count(self::FRAMES) && !array_diff(array_keys(self::FRAMES),$frames),
+                        'پیش از تأیید قالب شیشه‌ای، هر چهار اندازه را بررسی و انتخاب کنید.');
+                    $event['frames']=array_keys(self::FRAMES);
+                }
                 if ($post) {
                     $assets=$v['assets']??[];
                     $video=count(array_filter($assets,fn($a)=>$a['mime']==='video/mp4'));

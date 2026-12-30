@@ -179,6 +179,7 @@ import iran_storage_scope as iran_storage
 import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
+import araz_chat_scope as araz_chat
 import araz_marketing_scope as araz_marketing
 import araz_insight_scope as araz_insight
 import araz_quality_scope as araz_quality
@@ -499,6 +500,7 @@ PROFILE_NAMES = {
     iran_edge.RELEASE: iran_edge.RELEASE + '-profile.json',
     iran_hub.RELEASE: iran_hub.RELEASE + '-profile.json',
     iran_offers.RELEASE: iran_offers.RELEASE + '-profile.json',
+    araz_chat.RELEASE: araz_chat.RELEASE + '-profile.json',
     araz_marketing.RELEASE: araz_marketing.RELEASE + '-profile.json',
     araz_insight.RELEASE: araz_insight.RELEASE + '-profile.json',
     araz_quality.RELEASE: araz_quality.RELEASE + '-profile.json',
@@ -713,6 +715,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      iran_edge.RELEASE,
                                      iran_hub.RELEASE,
                                      iran_offers.RELEASE,
+                                     araz_chat.RELEASE,
                                      araz_marketing.RELEASE,
                                      araz_insight.RELEASE,
                                      araz_quality.RELEASE,
@@ -1060,6 +1063,8 @@ def profile(release=RELEASE):
         require(iran_hub.matches(enrolled, iran_hub.PROFILE_DIGEST), 'invalid_iran_hub_profile')
     if release == iran_offers.RELEASE:
         require(iran_offers.matches(enrolled, iran_offers.PROFILE_DIGEST), 'invalid_iran_offers_profile')
+    if release == araz_chat.RELEASE:
+        require(araz_chat.matches(enrolled, araz_chat.PROFILE_DIGEST), 'invalid_araz_chat_profile')
     if release == araz_marketing.RELEASE:
         require(araz_marketing.matches(enrolled, araz_marketing.PROFILE_DIGEST), 'invalid_araz_marketing_profile')
     if release == araz_insight.RELEASE:
@@ -1900,6 +1905,10 @@ def validate_scope(rows, enrolled):
         require(iran_offers.matches(enrolled, iran_offers.PROFILE_DIGEST) and iran_offers.matches(rows, iran_offers.ROWS_DIGEST),
                 'invalid_iran_offers_scope')
         return
+    if release == araz_chat.RELEASE:
+        require(araz_chat.matches(enrolled, araz_chat.PROFILE_DIGEST) and araz_chat.matches(rows, araz_chat.ROWS_DIGEST),
+                'invalid_araz_chat_scope')
+        return
     if release == araz_marketing.RELEASE:
         require(araz_marketing.matches(enrolled, araz_marketing.PROFILE_DIGEST) and araz_marketing.matches(rows, araz_marketing.ROWS_DIGEST),
                 'invalid_araz_marketing_scope')
@@ -2578,6 +2587,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == iran_offers.RELEASE:
         require(iran_offers.matches(overlays, iran_offers.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_iran_offers_overlays')
+    if enrolled['release'] == araz_chat.RELEASE:
+        require(araz_chat.matches(overlays, araz_chat.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_araz_chat_overlays')
     if enrolled['release'] == araz_marketing.RELEASE:
         require(araz_marketing.matches(overlays, araz_marketing.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_araz_marketing_overlays')

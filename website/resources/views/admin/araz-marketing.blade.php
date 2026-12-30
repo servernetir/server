@@ -47,7 +47,7 @@
 #sn-marketing .engine{display:flex;gap:9px;justify-content:center;align-items:center;padding:16px 0;direction:ltr}
 #sn-marketing .engine i{display:block;height:74px;width:23%;background:repeating-linear-gradient(90deg,transparent 0 6px,color-mix(in srgb,var(--accent) 31%,transparent) 6px 8px);border:2px solid var(--accent);border-radius:8px;transform:skewY(-13deg);box-shadow:5px 6px 0 color-mix(in srgb,var(--accent) 26%,transparent)}
 #sn-marketing .engine b{background:var(--accent);color:var(--paper);padding:8px 13px;border-radius:9px;transform:skewY(-13deg);font:800 21px Arial}
-#sn-marketing .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#sn-marketing .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #sn-marketing .sample{display:flex;flex-direction:column;justify-content:center;gap:5px;align-items:center;text-align:center;padding:11px 6px;border-radius:10px;font-size:12px;border:1px solid var(--br)}
 #sn-marketing .sample i{font-style:normal;display:inline-block;font-size:13px;font-weight:bold}
 #sn-marketing .swatch{flex:1;padding:13px 8px;text-align:center;border-radius:11px;border:1px solid var(--br);font:700 13px monospace}
@@ -66,11 +66,54 @@
 #sn-marketing .entry{border-top:1px solid var(--br);padding:13px 0;font-size:13px}
 #sn-marketing button:disabled{opacity:.5;cursor:default}
 #sn-marketing .slim{padding:12px;border-radius:13px;background:var(--surface2)}
+#sn-marketing .artboards{display:grid;grid-template-columns:.87fr 1.24fr 1fr;gap:14px;align-items:start}
+#sn-marketing .artboards figure{container-type:inline-size}
+#sn-marketing .artboards figcaption{font-size:12px;line-height:1.75;margin-bottom:7px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px}
+#sn-marketing .artboards figure:nth-child(1),#sn-marketing .artboards figure:nth-child(2){grid-row:span 2}
+#sn-marketing .art{position:relative;overflow:hidden;isolation:isolate;color:var(--print);background:var(--paper);border:1px solid color-mix(in srgb,var(--print) 14%,transparent);border-radius:4cqw;padding:7cqw;display:flex;flex-direction:column;justify-content:space-between;line-height:1.5}
+#sn-marketing .art::before,#sn-marketing .art::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+#sn-marketing .art::before{background:radial-gradient(ellipse at 10% 70%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 44%),radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--print) 9%,transparent),transparent 53%)}
+#sn-marketing .art::after{background:linear-gradient(125deg,transparent 30%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 54%);mask-image:repeating-linear-gradient(90deg,black 0 1px,transparent 1px 3cqw)}
+#sn-marketing .art .dc-top,#sn-marketing .art .dc-end{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+#sn-marketing .art .dc-top{font:700 4.7cqw/1 Arial,sans-serif}
+#sn-marketing .art .dc-top b{display:flex;align-items:center;gap:1.9cqw}
+#sn-marketing .art .dc-top b::before{content:"";display:inline-block;width:4.7cqw;height:4.7cqw;background:linear-gradient(var(--accent) 0 22%,transparent 22% 39%,var(--accent) 39% 61%,transparent 61% 78%,var(--accent) 78%);transform:skew(-20deg)}
+#sn-marketing .art .dc-top span{font:600 2.6cqw/1.2 monospace;letter-spacing:.3cqw;color:var(--accent)}
+#sn-marketing .art .dc-head{font-size:8cqw;line-height:1.6;font-weight:900;color:var(--print)}
+#sn-marketing .art .dc-head em{display:block;color:var(--accent);font-style:normal}
+#sn-marketing .dc-console{position:relative;isolation:isolate;background:linear-gradient(145deg,color-mix(in srgb,var(--print) 11%,transparent),color-mix(in srgb,var(--paper) 76%,transparent));border:1px solid color-mix(in srgb,var(--print) 23%,transparent);border-radius:3.6cqw;padding:4cqw;box-shadow:0 3cqw 6cqw #0004,inset 0 1px #ffffff18;backdrop-filter:blur(8px)}
+#sn-marketing .dc-legend,#sn-marketing .dc-option{display:flex;gap:2cqw;align-items:center}
+#sn-marketing .dc-legend{justify-content:space-between;font-size:3.5cqw;font-weight:600;line-height:1.8}
+#sn-marketing .dc-legend i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:currentColor;box-shadow:2cqw 0,-2cqw 0;opacity:.5;margin-inline-end:2cqw}
+#sn-marketing .dc-option{font:600 3.6cqw/1 Arial,sans-serif;border:1px solid color-mix(in srgb,var(--print) 15%,transparent);border-radius:2cqw;padding:2.6cqw 3cqw;margin-top:2cqw}
+#sn-marketing .dc-option.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-color:color-mix(in srgb,var(--accent) 65%,transparent)}
+#sn-marketing .dc-option::before{content:"";width:2.4cqw;height:2.4cqw;border-radius:50%;border:1px solid currentColor}
+#sn-marketing .dc-option.active::before{background:currentColor;box-shadow:inset 0 0 0 .45cqw var(--paper)}
+#sn-marketing .dc-option i{width:6cqw;height:3.5cqw;margin-inline-start:auto;background:repeating-linear-gradient(90deg,currentColor 0 .8cqw,transparent .8cqw 1.7cqw);opacity:.55}
+#sn-marketing .dc-end{font-size:3.7cqw;font-weight:700}
+#sn-marketing .dc-end b{color:var(--accent);font:500 6cqw/1 Arial,sans-serif}
+#sn-marketing .art.story{padding-block:23cqw 33cqw}
+#sn-marketing .art.story .dc-head{font-size:9cqw}
+#sn-marketing .art.feed{padding-block:10cqw}
+#sn-marketing .art.square .dc-head{font-size:7cqw}
+#sn-marketing .art.wide{display:grid;grid-template-columns:1fr .9fr;gap:0 4cqw;padding:4.5cqw;align-items:center}
+#sn-marketing .art.wide .dc-console{grid-column:2;grid-row:1/4;padding:2cqw}
+#sn-marketing .art.wide .dc-head{font-size:4.5cqw}
+#sn-marketing .art.wide .dc-top span{display:none}
+#sn-marketing .art.wide .dc-top{font-size:3.7cqw}
+#sn-marketing .art.wide .dc-legend,#sn-marketing .art.wide .dc-option{font-size:2.7cqw}
+#sn-marketing .art.wide .dc-end{font-size:2.8cqw}
+#sn-marketing .art.wide .dc-option{padding:2cqw}
+#sn-marketing .cover.glass{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--accent) 18%,transparent),transparent 60%),var(--paper)}
+#sn-marketing .cover.glass strong{border-radius:16px;background:color-mix(in srgb,var(--print) 6%,transparent);border:1px solid color-mix(in srgb,var(--print) 20%,transparent);padding:18px;backdrop-filter:blur(10px)}
 @container marketing (max-width:880px){
+ #sn-marketing .artboards{grid-template-columns:.85fr 1.2fr}
+ #sn-marketing .artboards figure:nth-child(1),#sn-marketing .artboards figure:nth-child(2){grid-row:auto}
  #sn-marketing .cols{grid-template-columns:1fr}
  #sn-marketing .step{padding:11px}
 }
 @container marketing (max-width:570px){
+ #sn-marketing .artboards{grid-template-columns:1fr}
  #sn-marketing .steps{grid-template-columns:1fr}
  #sn-marketing .sum{grid-template-columns:repeat(2,1fr)}
  #sn-marketing .group{grid-template-columns:1fr}
@@ -93,6 +136,13 @@
     $isPost=$format!=='' && $format!=='ops';
     $brand=$all['brand']['data'];
     $layout=$all['template']['data']['layout'];
+    // The preview is local to the two review screens. Never write on GET or silently apply it to a post.
+    $reviewingDesign=isset($labels[$item]);
+    $newBrand=$reviewingDesign && $all['brand']['status']==='changes' && $brand['palette']==='ocean';
+    $newTemplate=$reviewingDesign && $all['template']['status']==='changes' && $layout==='demo';
+    if ($newBrand) $brand=['palette'=>'carbon','tone'=>'precise'];
+    if ($newTemplate) $layout='glass';
+    $revision=($item==='brand' && $newBrand) || ($item==='template' && $newTemplate);
     [$palette,$paper,$accent,$ink]=$class::PALETTES[$brand['palette']];
     $approved=$row['status']==='approved';
     $calendar=array_diff_key($all,$labels);
@@ -132,6 +182,36 @@
         @endforeach
         <a href="{{ $here($first) }}" class="step" @if($isPost) aria-current="page" @endif><b>۳ · بررسی هر پست</b><span class="flag">{{ fa_num($yes) }} از {{ fa_num(count($posts)) }}</span></a>
     </nav>
+    @if($reviewingDesign && $layout==='glass')
+        <section class="stack boxm" id="mk-formats" style="--paper:{{ $paper }};--accent:{{ $accent }};--print:{{ $ink }}">
+            <div class="rowm between">
+                <h3>قالب شیشه‌ای در چهار اندازه</h3>
+                <span class="flag">{{ $palette }}</span>
+            </div>
+            @if($newBrand || $newTemplate)
+                <p class="hint">این پیشنهاد بر اساس درخواست اصلاح آماده شده است. برای بررسی نهایی، ابتدا نسخهٔ پیشنهادی را در هر مرحله ذخیره کنید.</p>
+            @endif
+            <div class="artboards">
+                @foreach($class::FRAMES as $mode=>[$label,$size,$ratio])
+                    <figure data-frame="{{ $mode }}">
+                        <figcaption><b>{{ $label }}</b><bdi dir="ltr">{{ $size }} px</bdi></figcaption>
+                        <div class="art {{ $mode }}" style="aspect-ratio:{{ $ratio }}">
+                            <div class="dc-top" dir="ltr"><b>ServerNet</b><span>GPU CLOUD</span></div>
+                            <div class="dc-head">برای پروژهٔ شما<em>کدام GPU مناسب است؟</em></div>
+                            <div class="dc-console">
+                                <div class="dc-legend"><span>انتخاب محیط اجرا</span><i aria-hidden="true"></i></div>
+                                <div class="dc-option active" dir="ltr">ComfyUI<i aria-hidden="true"></i></div>
+                                <div class="dc-option" dir="ltr">Jupyter<i aria-hidden="true"></i></div>
+                            </div>
+                            <div class="dc-end">گزینه‌ها را مقایسه کنید<b aria-hidden="true">←</b></div>
+                        </div>
+                    </figure>
+                @endforeach
+            </div>
+            <p class="sm">پنل انتخاب محیط در این طرح نمونهٔ گرافیکی است. برای هر پست، تصویر یا ویدیوی واقعی محصول و متن نهایی را جداگانه بررسی کنید.</p>
+            @if($item==='brand')<a href="{{ $here('template') }}#mk-formats">مشاهدهٔ مرحلهٔ تأیید قالب‌ها ←</a>@endif
+        </section>
+    @endif
     <div class="group cols">
         <section class="stack boxm">
             <div class="rowm between"><h3>{{ $labels[$item]??$class::TYPES[$format] }}</h3>
@@ -145,11 +225,11 @@
                     @if($item!=='brand' && $layout==='demo')
                         <div class="engine" aria-hidden="true"><i></i><b>{{ strtoupper($v['product']??'gpu') }}</b><i></i></div>
                     @endif
-                    <strong>{{ $v['title']??($item==='brand'?'از اولین ایده تا اجرای پروژه':'این تصویر روی کدام دستگاه ساخته شد؟') }}</strong>
+                    <strong>{{ $v['title']??($layout==='glass'?'برای پروژهٔ شما کدام GPU مناسب است؟':($item==='brand'?'از اولین ایده تا اجرای پروژه':'این تصویر روی کدام دستگاه ساخته شد؟')) }}</strong>
                     @if($item!=='brand' && $layout==='steps')
                         <div class="rowm"><b class="accent">۰۱ انتخاب</b> ← <b class="accent">۰۲ اجرا</b> ← <b class="accent">۰۳ خروجی</b></div>
                     @endif
-                    <div class="accent">{{ $v['cta']??($item==='brand'?'زیرساخت ابری سرورنت':'کارت مناسب پروژه‌ات را پیدا کن') }}</div>
+                    <div class="accent">{{ $v['cta']??($layout==='glass'?'گزینه‌ها را مقایسه کنید':($item==='brand'?'زیرساخت ابری سرورنت':'کارت مناسب پروژه‌ات را پیدا کن')) }}</div>
                 </div>
                 @if($item==='brand')
                     <div class="rowm" dir="ltr">@foreach([$paper,$accent,$ink] as $i=>$color)<bdi class="swatch" style="background:{{ $color }};color:{{ $i===0?$ink:$paper }}">{{ $color }}</bdi>@endforeach</div>
@@ -165,7 +245,7 @@
                     <p>{{ $class::LAYOUTS[$layout] }} · {{ $palette }}</p>
                     <div class="choices">
                         @foreach($class::LAYOUTS as $lk=>$label)
-                            <div class="sample" style="background:{{ $paper }};color:{{ $ink }}"><i dir="ltr" style="color:{{ $accent }}">{{ ['demo'=>'▤ GPU ▤','type'=>'Aa','steps'=>'01 · 02 · 03'][$lk] }}</i>{{ $label }}</div>
+                            <div class="sample" style="background:{{ $paper }};color:{{ $ink }}"><i dir="ltr" style="color:{{ $accent }}">{{ ['glass'=>'▣ Cloud','demo'=>'▤ GPU ▤','type'=>'Aa','steps'=>'01 · 02 · 03'][$lk] }}</i>{{ $label }}</div>
                         @endforeach
                     </div>
                     <p class="sm">قالب پایه برای کاور است. فایل و برش نهایی هر شبکه را جدا بررسی می‌کنید.</p>
@@ -193,7 +273,7 @@
                 <div class="slim"><small>برنامهٔ داخلی · {{ $v['owner'] }}</small><p>{{ $v['body'] }}</p></div>
             @endif
             @if($format!=='ops')
-                <details>
+                <details @if($revision) open @endif>
                     <summary>{{ $item==='brand'?'انتخاب رنگ و لحن دیگر':($item==='template'?'تغییر چیدمان قالب':'ویرایش متن، مقصد و فایل‌ها') }}</summary>
                     <form class="stack" method="post" action="{{ $post }}" enctype="multipart/form-data">
                         @csrf
@@ -226,7 +306,7 @@
                             @if(!empty($v['assets']))<label class="check"><input type="checkbox" name="clear" value="1">برداشتن همهٔ فایل‌ها از نسخهٔ جدید</label>@endif
                         @endif
                         <small>با ذخیره، این نسخه و تأییدهای وابسته به آن دوباره بررسی می‌شوند. تأیید فقط برای نسخهٔ ذخیره‌شده است.</small>
-                        <button name="op" value="save">ذخیره برای بازبینی</button>
+                        <button name="op" value="save" @if($revision) class="go" @endif>{{ $revision?'ذخیرهٔ پیشنهاد تازه برای بازبینی':'ذخیره برای بازبینی' }}</button>
                     </form>
                 </details>
             @endif
@@ -269,6 +349,12 @@
                             <button name="op" value="withdrawn" class="danger">پس گرفتن تأیید</button>
                         @else
                             @if($row['open'] && !in_array($row['status'],['changes','rejected'],true))
+                                @if($item==='template' && $layout==='glass')
+                                    <a href="#mk-formats">بازگشت به پیش‌نمایش‌ها</a>
+                                    @foreach($class::FRAMES as $mode=>[$label,$size])
+                                        <label class="check"><input type="checkbox" name="frames[]" value="{{ $mode }}">قالب {{ $label }} <bdi dir="ltr">{{ $size }}</bdi> را تأیید می‌کنم.</label>
+                                    @endforeach
+                                @endif
                                 <label class="check"><input type="checkbox" name="checked" value="1">{{ $isPost?'نسخهٔ ذخیره‌شده، شبکه، متن، فایل‌ها و حقوق استفاده را بررسی کردم.':'نمونهٔ ذخیره‌شدهٔ همین صفحه را بررسی کردم.' }}</label>
                                 <button class="go" name="op" value="approve">تأیید {{ $labels[$item]??'همین نسخهٔ پست' }}</button>
                             @endif

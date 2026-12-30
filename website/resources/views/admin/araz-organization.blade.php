@@ -159,6 +159,7 @@
             </div>
             <div class="row">
                 <a class="ao-link primary" href="{{ route('admin.araz-org',['marketing'=>1]) }}">بازاریابی و تأیید پست‌ها</a>
+                <a class="ao-link" href="#araz-chat">گفت‌وگو با آراز</a>
                 <a class="ao-link" href="#ao-jobs">پیگیری مأموریت‌ها</a>
                 <form method="post" action="{{ $postUrl }}">
                     @csrf
@@ -185,6 +186,8 @@
         @endisset
     </section>
 
+    @include('admin.araz-chat',['desk'=>$desk,'fragment'=>false])
+    <details class="box"><summary>واگذاری مستقیم به یک مدیر</summary>
     <section aria-labelledby="ao-new">
         <h2 class="heading" id="ao-new">مأموریت جدید</h2>
         @if(!$canDispatch)
@@ -216,6 +219,7 @@
         </form>
     </section>
 
+    </details>
     <section aria-labelledby="ao-team">
         <div class="between heading">
             <div>
@@ -249,7 +253,7 @@
                     @if(!empty($r['held']))
                         <p class="feed"><a href="{{ route('admin.araz-org', ['manager'=>$key, 'status'=>'unknown']) }}#ao-jobs">بررسی مصرف نامعلوم</a> · درخواست قبلی تکرار نمی‌شود.</p>
                     @elseif($active && $r['enabled'] && !empty($r['due']))
-                        <p class="muted">نوبت بعد به وقت تهران <bdi dir="ltr">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['due'],'Asia/Tehran')->format('Y-m-d H:i') }}</bdi></p>
+                        <p class="muted">گزارش دوره‌ای بعد به وقت تهران <bdi dir="ltr">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['due'],'Asia/Tehran')->format('Y-m-d H:i') }}</bdi></p>
                     @endif
                     @if($key==='finance')
                         <div id="ao-ledger" class="feed">
