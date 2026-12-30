@@ -182,6 +182,7 @@ import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
 import araz_supervision_scope as araz_supervision
+import araz_queuebrief_scope as araz_queuebrief
 import araz_gateway_scope as araz_gateway
 import araz_studio_scope as araz_studio
 import araz_route_scope as araz_route
@@ -510,6 +511,7 @@ PROFILE_NAMES = {
     iran_hub.RELEASE: iran_hub.RELEASE + '-profile.json',
     iran_offers.RELEASE: iran_offers.RELEASE + '-profile.json',
     araz_supervision.RELEASE: araz_supervision.RELEASE + '-profile.json',
+    araz_queuebrief.RELEASE: araz_queuebrief.RELEASE + '-profile.json',
     araz_gateway.RELEASE: araz_gateway.RELEASE + '-profile.json',
     araz_studio.RELEASE: araz_studio.RELEASE + '-profile.json',
     araz_route.RELEASE: araz_route.RELEASE + '-profile.json',
@@ -732,6 +734,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      iran_hub.RELEASE,
                                      iran_offers.RELEASE,
                                      araz_supervision.RELEASE,
+                                     araz_queuebrief.RELEASE,
                                      araz_gateway.RELEASE,
                                      araz_studio.RELEASE,
                                      araz_route.RELEASE,
@@ -1090,6 +1093,8 @@ def profile(release=RELEASE):
         require(iran_offers.matches(enrolled, iran_offers.PROFILE_DIGEST), 'invalid_iran_offers_profile')
     if release == araz_supervision.RELEASE:
         require(araz_supervision.matches(enrolled, araz_supervision.PROFILE_DIGEST), 'invalid_araz_supervision_profile')
+    if release == araz_queuebrief.RELEASE:
+        require(araz_queuebrief.matches(enrolled, araz_queuebrief.PROFILE_DIGEST), 'invalid_araz_queuebrief_profile')
     if release == araz_gateway.RELEASE:
         require(araz_gateway.matches(enrolled, araz_gateway.PROFILE_DIGEST), 'invalid_araz_gateway_profile')
     if release == araz_studio.RELEASE:
@@ -1952,6 +1957,10 @@ def validate_scope(rows, enrolled):
         require(araz_supervision.matches(enrolled, araz_supervision.PROFILE_DIGEST) and araz_supervision.matches(rows, araz_supervision.ROWS_DIGEST),
                 'invalid_araz_supervision_scope')
         return
+    if release == araz_queuebrief.RELEASE:
+        require(araz_queuebrief.matches(enrolled, araz_queuebrief.PROFILE_DIGEST) and araz_queuebrief.matches(rows, araz_queuebrief.ROWS_DIGEST),
+                'invalid_araz_queuebrief_scope')
+        return
     if release == araz_gateway.RELEASE:
         require(araz_gateway.matches(enrolled, araz_gateway.PROFILE_DIGEST) and araz_gateway.matches(rows, araz_gateway.ROWS_DIGEST),
                 'invalid_araz_gateway_scope')
@@ -2659,6 +2668,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == araz_supervision.RELEASE:
         require(araz_supervision.matches(overlays, araz_supervision.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_araz_supervision_overlays')
+    if enrolled['release'] == araz_queuebrief.RELEASE:
+        require(araz_queuebrief.matches(overlays, araz_queuebrief.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_araz_queuebrief_overlays')
     if enrolled['release'] == araz_gateway.RELEASE:
         require(araz_gateway.matches(overlays, araz_gateway.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_araz_gateway_overlays')
