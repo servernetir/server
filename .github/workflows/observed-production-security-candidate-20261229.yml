@@ -306,6 +306,85 @@ jobs:
           d.update(historical_application_tests_passed=True,current_manifest_compatible=False,full_application_compatibility=False,production_install_authorized=False,production_activation_verified=False)
           p.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
           PY
+      - name: Match fresh live preimages and exercise six-package delta in disposable trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/observed-lock"
+          python3 - <<'PY'
+          import hashlib,json,shutil,subprocess,zipfile
+          from pathlib import Path,PurePosixPath
+          root=Path.cwd()
+          receipt=root/"identity-receipt.json"
+          d=json.loads(receipt.read_text())
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert d["fresh_locked_audit"] and d["historical_application_tests_passed"]
+          assert sha(root/"composer.lock")==d["candidate_sha256"]
+          observed=json.loads((root/"observed-identities.json").read_text())
+          candidate={p["name"]:p for p in json.loads((root/"composer.lock").read_text())["packages"]}
+          prior={"doctrine/lexer":(6,"6344915a36a655b436031c1c778b8fc357514b5efdd1b953f307bde48e7bc76e"),
+                 "egulias/email-validator":(90,"215c6ec82e135c3293c95247fcb3e581f00edd8646a862f61f9164794ec3409d"),
+                 "league/commonmark":(310,"8334a986cfdc27fc63cd238a6fc110dc1482303557a9fd645514381b93b6de9b"),
+                 "nesbot/carbon":(933,"1b8430d728e1dc4939a151d70209293608b69d974d36387434bd5c097bf61334"),
+                 "nette/utils":(38,"2fd66d01935043461be99450a3a1facec30b5af3e5789467c96a0468a402b042"),
+                 "symfony/polyfill-intl-idn":(16,"0f1530faddc5db31f79f617c13e4fe4f64379fc9a272a5a7454273e5b2757ed4")}
+          assert set(prior)==set(d["scope"])
+          def tree(base):
+              entries=list(base.rglob("*"))
+              assert base.is_dir() and not any(p.is_symlink() for p in entries)
+              return {p.relative_to(base).as_posix():sha(p) for p in sorted(entries) if p.is_file()}
+          def digest(entries):
+              return hashlib.sha256("".join(f"{p}\t{entries[p]}\n" for p in sorted(entries,key=PurePosixPath)).encode()).hexdigest()
+          scratch=root/"delta-rehearsal"
+          scratch.mkdir()
+          changes={}
+          for n,(count,expected) in prior.items():
+              p=candidate[n]
+              ref=p["source"]["reference"]
+              url=p["dist"]["url"]
+              # Fetch old public distributions only as inert bytes. Never load their PHP.
+              assert url.startswith("https://api.github.com/repos/") and url.endswith("/"+ref)
+              oldurl=url.rsplit("/",1)[0]+"/"+observed[n][2]
+              dest=scratch/n.replace("/","_")
+              dest.mkdir()
+              archive=dest/"prior.zip"
+              subprocess.run(["curl","--fail","--silent","--show-error","--location","--max-time","60","--output",str(archive),oldurl],check=True)
+              old=dest/"prior";old.mkdir()
+              with zipfile.ZipFile(archive) as z:
+                  assert z.testzip() is None
+                  for i in z.infolist():
+                      parts=PurePosixPath(i.filename).parts
+                      assert parts and not i.filename.startswith("/") and ".." not in parts
+                      assert (i.external_attr >> 16)&0o170000 != 0o120000
+                      if i.is_dir() or len(parts)<2: continue
+                      f=old.joinpath(*parts[1:])
+                      f.parent.mkdir(parents=True,exist_ok=True)
+                      with f.open("xb") as out: out.write(z.read(i))
+              before=tree(old)
+              assert (len(before),digest(before))==(count,expected), n+" live preimage differs"
+              new=root/"vendor"/n
+              after=tree(new)
+              assert (len(after),digest(after))==(d["candidate_package_trees"][n]["files"],d["candidate_package_trees"][n]["sha256"])
+              delta={k:{"before":before.get(k),"after":after.get(k)} for k in sorted(before.keys()|after.keys()) if before.get(k)!=after.get(k)}
+              assert delta
+              fixture=dest/"fixture";shutil.copytree(old,fixture)
+              for direction,source,target,other in (("after",new,after,"before"),("before",old,before,"after")):
+                  for k,v in delta.items():
+                      f=fixture/k
+                      assert (sha(f) if f.is_file() else None)==v[other]
+                      if v[direction] is None: f.unlink()
+                      else:
+                          f.parent.mkdir(parents=True,exist_ok=True)
+                          shutil.copyfile(source/k,f)
+                          assert sha(f)==v[direction]
+                  assert tree(fixture)==target
+              changes[n]={"prior_files":len(before),"prior_tree_sha256":digest(before),"candidate_files":len(after),"candidate_tree_sha256":digest(after),"changed_paths":delta}
+          manifest={"scope":"offline fixture only; not a deployable vendor package","candidate_lock_sha256":d["candidate_sha256"],"observed_lock_sha256":d["observed_lock_sha256"],"packages":changes,"production_install_authorized":False}
+          (root/"six-package-delta-receipt.json").write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+          d.update(package_preimages_matched=True,package_delta_forward_rollback_fixture=True,package_delta_counts={n:len(v["changed_paths"]) for n,v in changes.items()},production_install_authorized=False,full_application_compatibility=False)
+          receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
+          print("Six package preimages matched; disposable forward and rollback passed:",d["package_delta_counts"])
+          PY
       - name: Retain independently checked lock and non-installation receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -314,5 +393,6 @@ jobs:
           path: |
             ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
             ${{ runner.temp }}/observed-lock/identity-receipt.json
+            ${{ runner.temp }}/observed-lock/six-package-delta-receipt.json
           if-no-files-found: warn
           retention-days: 7
