@@ -28,8 +28,8 @@ BEFORE = {
 }
 AFTER = {
     "bundle.py": "d963432f657a9ad2204ce3120a1736daad0f3aff65bfb7d60cb1182223031770",
-    "language-parity-20261230-profile.json": "69fdd6d637b2299d8ab66d575a5a54e938faeafb24942bd33f896e15864d5da6",
-    "language_parity_scope.py": "0d97488308423ca53504d425f690301fdeb5e4d985956a1338b742c62840c1b8",
+    "language-parity-20261230-profile.json": "02f11fe257e6f5687369793f9964ad5767aa1d8c5fad4c5cea6377ee515f236c",
+    "language_parity_scope.py": "2838437242140a4ab5d14b325da7c6e6ff9804871e2ebc153a7cebb3c2d5a99e",
     "release_operator.py": "256637a22d9032c52a43c6ce38f9a04363fa310ecfd2f0212a00175399372d01",
     "transaction.py": "a91134e3bc61e7bcc1203cdef22b1e663e61d591eb2f239927b3ee18064f74bb"
 }
