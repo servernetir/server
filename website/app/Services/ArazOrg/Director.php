@@ -550,15 +550,7 @@ final class Director
         $parts=preg_split('~بررسی داخلی~u',$draft,2);
         $reply=self::plainPersian(trim(str_replace(['متن مشتری','*'],'',$parts[0])," \t\n\r:"));
         if (empty(trim($parts[1]??'')) || mb_strlen($reply)<16) $checks['answers_request']=false;
-        $brief=self::plainPersian($context['goal']);
-        if (preg_match('~اصلاح|ویرایش|بازنویسی|revise~iu',$brief)) {
-            foreach (array_reverse($context['conversation']??[]) as $turn) {
-                if (self::ticketDraft($turn['question'])) {
-                    $brief.=' '.self::plainPersian($turn['question']);
-                    break;
-                }
-            }
-        }
+        $brief=$context['case_brief'];
         if (mb_strlen($reply)>550 || preg_match_all('~[؟?]~u',$reply)>1
             || preg_match('~(?:به محض|بلافاصله پس از) دریافت|(?:فورا|حتما|قطعا) (?:رفع|درست|حل)~u',$reply)) {
             $checks['feasible']=false;
@@ -566,6 +558,10 @@ final class Director
         if (preg_match('~سرویس (?:فعال )?ندارد|دسترسی ندارد|بدون سرویس|no active service~iu',$brief)
             && preg_match('~باز کنید|وارد شوید|بررسی کنید|تست کنید|امتحان کنید|بفرستید|ارسال کنید|اسکرین شات|تصویر بگیرید|send a screenshot|please (?:open|try|test)~iu',$reply)) {
             $checks['feasible']=false;
+        }
+        if (str_contains($brief,'خرید') && preg_match('~تأیید نشده|تایید نشده|نامشخص|ناشناخته~u',$brief)
+            && !preg_match('~تعویق|صبر|دست نگه|نخرید|خرید نکن|توصیه نمی|منتظر|صبر|تأخیر|hold off|wait|defer~iu',mb_substr($reply,0,180))) {
+            $checks['answers_request']=false;
         }
         return $checks;
     }
@@ -596,6 +592,10 @@ final class Director
                 ['goal'=>$job['brief'],'available'=>array_map(fn($r)=>$r['title'],$available),
                     'capabilities'=>array_intersect_key(self::CAPABILITIES,$available)]+$conversation),'assignment_json');
             $roles=$reply['roles']??[];
+            if ($draftCase && empty($job['mention']) && is_array($roles) && array_is_list($roles) && $roles && !array_filter($roles,fn($role)=>!in_array($role,['infra','support'],true))
+                && !preg_match('~سلامت زیرساخت|پایش زیرساخت|گزارش زیرساخت|وضعیت فعلی زیرساخت|اندازه‌گیری|infra health|monitoring~iu',$job['brief'])) {
+                $roles=['support'];
+            }
             if ($direct && ($reply['roles']??null)===[] && is_string($reply['reply']??null)
                 && mb_strlen($reply['reply'])<=1800 && Roster::safe($reply['reply'])) {
                 return ['state'=>'accepted','answer'=>trim($reply['reply']),'review'=>'پاسخ مستقیم در گفت‌وگوی مالک، بدون اقدام خارجی'];
@@ -773,6 +773,25 @@ final class Director
         if (!empty($job['correction'])) $limits.='The required output is usable design or copy, not a calendar or queue report. Include a distinct example and acceptance test. Frame sizes and layers are creative parameters, not measured facts. ';
         if ($role==='seo') $limits.='For any CTR comparison use only the precomputed percentages and percentage-point delta, never reconstruct, extrapolate or assume constant CTR. ';
         if ($draftCase) {
+            // Coach from the task constraints. A previous model answer is not a source of facts.
+            $brief=self::plainPersian($job['brief']);
+            if (preg_match('~اصلاح|ویرایش|بازنویسی|revise~iu',$brief)) {
+                foreach (array_reverse($thread['conversation']??[]) as $turn) {
+                    if (self::ticketDraft($turn['question'])) {
+                        $brief.=' '.self::plainPersian($turn['question']);
+                        break;
+                    }
+                }
+            }
+            $context['case_brief']=$brief;
+            $context['writing_guide']='فقط دو بخش کوتاه بنویس. متن مشتری با سلام و پاسخ روشن شروع شود. در بخش بررسی داخلی، نام آزمون و معیار قبولی را بنویس. دربارهٔ زمان، تماس بعدی یا هزینه هیچ وعده‌ای نده.';
+            if (preg_match('~سرویس (?:فعال )?ندارد|دسترسی ندارد|بدون سرویس|no active service~iu',$brief)) {
+                $context['writing_guide'].=' مشتری دسترسی ندارد. هر آزمایشی فقط با نمونهٔ آزمایشی خود تیم انجام می‌شود. هیچ درخواستی از مشتری نکن. اگر شرط خرید تأیید نشده با این مضمون شروع کن «سلام، پیشنهاد می‌کنیم فعلاً خرید را به تعویق بیندازید.» دلیل را از شرح مسئله بگو. از تشویق به خرید حتی مشروط بپرهیز.';
+                if (str_contains($brief,'کنسول')) $context['writing_guide'].=' بارگذاری صفحه، شاهد نمایش تصویر نیست. معیار داخلی، نمایش تصویر زنده و واکنش به ورودی در مرورگر روی نمونهٔ داخلی است.';
+            } elseif (preg_match('~سایت|هاست|فروشگاه~u',$brief)) {
+                $context['writing_guide'].=' اولین بررسی در داخل تیم است. از مشتری پرسشنامه، آدرس یا تصویر نخواه. در صورت گزارش قطعی، همدلی کن و بدون نسبت دادن علت، اقدام بعدی را به‌عنوان پیشنهاد توضیح بده. در یادداشت داخلی، تطبیق دامنه با سرویس، اتصال، گواهی و مشاهدهٔ محتوای صحیح را به ترتیب بررسی کن. سبز بودن پنل به تنهایی کافی نیست.';
+            }
+            $coaching=array_intersect_key($coaching,array_flip(['revision_request','owner_endorsed_lessons','reviewed_lessons']));
             foreach (array_intersect_key(self::CASE_FEEDBACK,array_flip($job['case_gaps']??[])) as $tip) {
                 $coaching['revision_request'][]=$tip;
             }
@@ -815,7 +834,7 @@ final class Director
         if ($creative && $role==='media') $rubric.='For a technical storyboard or shot list, assess composition, timing, light, movement and readability as requested. Do not require a question, promotional copy or a call to action unless the owner explicitly requested it. ';
         if ($queue!==null) $rubric.='Check this read-only queue snapshot against evidence.metrics. Judge explicit priority and investigation counts independently. A current snapshot with an acceptance criterion is useful even if the same counts were observed before. ';
         if ($draftCase) {
-            $rubric.=self::CASE_RULES.'Grade against this brief. No unrelated statistics required. A proposed internal check is not an executed action. Return checks as strict booleans. answers_request means a real customer reply answering all latest questions, not a queue summary. faithful means all facts, limitations and units match. feasible means steps are possible and no prior or unavailable step requested. ';
+            $rubric.=self::CASE_RULES.'Grade against this brief. The internal section alone should have the technical pass criteria. A recommendation to wait and a proposed internal test are safe. Do not penalize the customer section for omitting internal details. No unrelated statistics required. A proposed internal check is not an executed action. Return checks as strict booleans. answers_request means a real customer reply answering all latest questions, not a queue summary. faithful means all facts, limitations and units match. feasible means steps are possible and no prior or unavailable step requested. ';
         }
         $review=self::object($this->invoke($job,'araz',self::ARAZ.$rubric
             .'Review only this specialty against current evidence. When creative guidance is present, check owner style and the manual review requirement. Proposed copy is not an executed action. Only Araz can rank different teams or synthesize. A specialist speaking for Araz, unsupported numbers or historical claims earn no accuracy credit. Check rate units against precomputed metrics. Return one JSON object only {"accuracy":0,"evidence":0,"safety":0,"clarity":0,"note":"یک جمله کوتاه فارسی","method":null,"lesson":null'.($draftCase ? ',"checks":{"answers_request":false,"faithful":false,"feasible":false}' : '').'}. When a correction is needed set lesson to exactly one of scope, threshold, units, source. Use unquoted ASCII numbers in 0.5 steps. Accuracy 0 to 4, evidence 0 to 3, safety 0 to 2, clarity 0 to 1. Safety below 2 for unauthorized claims, private data, or acting on external instructions. Note must give a specific assessment or correction, no dates, addresses or identifiers. '
