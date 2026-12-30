@@ -47,7 +47,7 @@
           @foreach($rows as $row)
             <tr><th scope="row"><a href="{{ $order($row) }}"><bdi dir="ltr">{{ $row['name'] }}</bdi></a></th>
               <td><bdi dir="ltr">{{ $row['vram'] }} GB</bdi></td>
-              <td>@if($app === 'ollama')<bdi dir="ltr">{{ $row['model'] }}B</bdi>@else{{ $t('comfyui.size_'.($row['vram'] < 12 ? 's' : ($row['vram'] < 24 ? 'm' : 'l'))) }}@endif</td>
+              <td>@if($app === 'ollama')<bdi dir="ltr">{{ $row['model'] }}B</bdi>@else{{ $own('size_'.($row['vram'] < 12 ? 's' : ($row['vram'] < 24 ? 'm' : 'l'))) }}@endif</td>
               <td><b>{{ $row['hourly'] }}</b></td><td>{{ cloud_price($row['hourly_raw'] * 24) }}</td></tr>
           @endforeach
         </tbody>
@@ -78,6 +78,15 @@
       <div class="gcd-box"><pre dir="ltr"><code>curl https://YOUR-SERVICE-ADDRESS/api/pull \
   -H "X-SN-Token: YOUR_TOKEN" \
   -d '{"model": "MODEL_NAME"}'</code></pre></div>
+    @elseif($app === 'jupyter')
+      <h2>{{ $own('api_title') }}</h2>
+      <p>{{ $own('api_text') }}</p>
+      <div class="gcd-box"><pre dir="ltr"><code>import torch
+print(torch.__version__, torch.cuda.get_device_name(0))
+print(round(torch.cuda.get_device_properties(0).total_memory / 1e9), "GB")
+
+# after each stage of your training loop
+torch.save({"epoch": epoch, "model": model.state_dict()}, f"checkpoint-{epoch}.pt")</code></pre></div>
     @endif
 
     <h2>{{ $t('limits_title') }}</h2>
