@@ -590,6 +590,25 @@ final class Director
         'feasible'=>'پاسخ را کوتاه کن. حداکثر یک پرسش ضروری بپرس. اگر سرویس فعال ندارد، خرید را تا تأیید داخلی پیشنهاد نکن و آزمون را فقط به تیم خودمان بسپار. معیار قبولی را مشخص کن.',
     ];
 
+    /** Only explicit instructions in the current owner turn can select managers by name. */
+    private static function addressedManagers(string $brief): array
+    {
+        $byName=[];
+        foreach (Roster::TEAM as $id=>$row) $byName[self::plainPersian($row[0])]=$id;
+        $name='(?:'.implode('|',array_map(fn($v)=>preg_quote($v,'~'),array_keys($byName))).')';
+        $list='('.$name.'(?:(?: و | *[،,] *)'.$name.')*)';
+        $prefix='(?:^|[.؟!]) *(?:آراز[، ]+)?(?:لطفا[، ]+)?(?:فقط )?';
+        if (!preg_match_all('~'.$prefix.'(?:به '.$list.' (?:بسپار|واگذار کن|محول کن|ارجاع بده)|از '.$list.' (?:بپرس|بخواه))(?!\p{L})~u',
+            self::plainPersian($brief),$matches,PREG_SET_ORDER)) return [];
+        $result=[];
+        foreach ($matches as $match) {
+            foreach (preg_split('~ و | *[،,] *~u',$match[1]?:$match[2]) as $person) {
+                $result[$byName[$person]]=true;
+            }
+        }
+        return array_keys($result);
+    }
+
     private function coordinate(array $job): array
     {
         $s = $this->board->read();
@@ -601,6 +620,18 @@ final class Director
             if (!$available) throw new RuntimeException('paused');
             if (!$draftCase && !empty($job['chat']) && !empty($conversation['conversation']) && ($mode=self::restatementMode($job['brief']))!==null) {
                 return $this->restate($job,$conversation['conversation'],$mode);
+            }
+            $named=!empty($job['chat']) ? self::addressedManagers($job['brief']):[];
+            if ($named) {
+                $missing=array_diff($named,array_keys($available));
+                if ($missing) {
+                    $names=implode('، ',array_map(fn($k)=>Roster::TEAM[$k][0],$missing));
+                    return ['state'=>'blocked','review'=>'مدیر درخواستی در دسترس نیست یا رسید معلق دارد. واگذاری متوقف شد. '.$names];
+                }
+                if ($draftCase && !in_array('support',$named,true)) {
+                    return ['state'=>'blocked','review'=>'برای پیش‌نویس پاسخ مشتری، رها را هم به مدیران درخواستی اضافه کنید.'];
+                }
+                return ['state'=>'delegated','assign'=>$named,'review'=>'واگذار شد به '.implode('، ',array_map(fn($k)=>$available[$k]['name'],$named))];
             }
             $direct=!empty($job['chat']) && preg_match('~^(?:سلام|درود|ممنون|سپاس|خسته نباشی|hello|hi)(?: آراز)?[ !.؟]*$~iuD',$job['brief']);
             $reply=self::object($this->invoke($job,'araz',self::ARAZ
@@ -629,6 +660,7 @@ final class Director
         $queue='';
         foreach ($s['jobs'] as $j) if ($j['parent']===$job['id']) {
             $parts[$j['role']]=['state'=>$j['state'],'report'=>$j['state']==='accepted'?$j['answer']:null,
+                'manager'=>Roster::TEAM[$j['role']][0]??null,
                 'evidence_state'=>in_array($j['evidence_state']??null,['observed','partial','unavailable','brief','available'],true)
                     ? $j['evidence_state']:'unknown'];
             if ($j['role']==='support' && $j['state']==='accepted' && !empty($j['verified_queue'])) {
@@ -667,7 +699,7 @@ final class Director
         if ($parts) {
             $scope=$queue!==''?'A verified support summary is supplied separately. Exclude ticket and support claims entirely. ':'';
             if ($deliverables) $scope.='Specialist drafts are already attached. Do not paraphrase or replace any draft. Provide only a short operational note. ';
-            $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
+            $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Follow explicit response length limits. These managers have already delivered their reports. Never issue new assignments in a summary. Mention only the contributing roles listed under reports. Give the decision before the reasons. For delivery checks first distinguish unpaid requests from paid orders. Propose read-only verification of the payment state before any provisioning. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
                 ['goal'=>$job['brief'],'reports'=>$parts]+$conversation);
             if (!Roster::safe($summary)) throw new RuntimeException('summary_text');
             $final=($queue!==''?$queue."\n\n":'').$summary;

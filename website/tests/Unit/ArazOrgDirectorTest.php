@@ -296,6 +296,28 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertFalse($r['faithful']);
     }
 
+    public function test_owner_directive_wins_over_a_routing_guess_and_does_not_repeat_a_role(): void
+    {
+        $this->start();
+        $new=fn($q)=>$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>$q,'request_id'=>(string)Str::uuid(),
+        ]));
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'disable','role'=>'infra']);});
+        $id=$new('از کاوه و آرمان بپرس وضعیت تحویل چیست.');
+        self::assertSame('blocked',$this->director->chatStep());
+        self::assertCount(1,$this->board->read()['jobs']);
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'enable','role'=>'infra']);});
+        $id=$new('بازخورد بررسی مستقل. به کاوه و آرمان و کاوه بسپار هرکدام فقط یک معیار تشخیص بدهند.');
+        self::assertSame('delegated',$this->director->chatStep());
+        $jobs=$this->board->read()['jobs'];
+        self::assertSame(['infra','product'],array_column(array_filter($jobs,fn($j)=>$j['parent']===$id),'role'));
+        self::assertSame(0,$this->models->calls);
+        $m=new \ReflectionMethod(Director::class,'addressedManagers');
+        self::assertSame([], $m->invoke(null,'نظر کاوه درباره گزارش آرمان چه بود؟'));
+        self::assertSame([], $m->invoke(null,'از نیلا و کاوه نپرس.'));
+        self::assertSame(['support','media'], $m->invoke(null,'لطفاً از رها، درسا بپرس.'));
+    }
+
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
     {
         $this->start();
