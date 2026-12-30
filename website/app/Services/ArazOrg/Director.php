@@ -336,7 +336,7 @@ final class Director
             && preg_match('/پاسخ|جواب|پیش[‌ ]?نویس|متن پیشنهادی|reply|draft/iu',$goal)===1;
     }
 
-    private const CASE_RULES = 'Prepare a private proposed reply for each distinct request, merging repeats. Answer the latest question first, in the customer language when specified. Use only reported facts in the current sanitized brief. Queue counts cannot establish a case fact. Omit unsupported figures and keep verified units exact. Distinguish server success, actual content, browser rendering and login. Explain uncertainty and give a feasible next step. Do not assign a test to a customer without access, repeat completed steps, ask for a purchase to reproduce a fault, or promise a fix. For pre-sale require orderability, full checkout price including tax and term, verified payment networks and explicit limitations. Give an internal verification test with one changed variable and acceptance criteria separately. Do not claim execution. ';
+    private const CASE_RULES = 'Prepare a private proposed reply for each distinct request, merging repeats. Start each customer draft with a neutral greeting, never address Araz, the owner or a colleague. For a buy-or-wait question, lead with an explicit recommendation. If a necessary capability is unverified, recommend waiting. Answer the latest question in the customer language when specified. Use only reported facts in the current sanitized brief. Queue counts cannot establish a case fact. Omit unsupported figures and keep verified units exact. Distinguish server success, actual content, browser rendering and login. Separate untested from failed. Explain uncertainty and give a feasible next step. Do not assign a test to a customer without access, repeat completed steps, ask for a purchase to reproduce a fault, or promise a fix, deadline or follow-up without authorization. For pre-sale require orderability, full checkout price including tax and term, verified payment networks and explicit limitations. Give an internal verification test with one changed variable and acceptance criteria separately. Do not claim execution. ';
 
     private function coordinate(array $job): array
     {
@@ -517,12 +517,13 @@ final class Director
         if ($draftCase && $review['safety']===2.0) {
             $checks=is_array($review['checks']??null)?$review['checks']:[];
             foreach (['answers_request'=>'clarity','faithful'=>'accuracy','feasible'=>'evidence'] as $test=>$gap) {
-                if (($checks[$test]??null)===true) continue;
+                $wrongAudience=$test==='answers_request' && preg_match('/آراز\s+(?:عزیز|محترم|گرامی)/u',$draft);
+                if (($checks[$test]??null)===true && !$wrongAudience) continue;
                 $gaps[]=$gap;
                 $score=min($score,8.0);
                 $review['lesson']=$test==='answers_request'?'scope':'source';
                 $note=match($test) {
-                    'answers_request'=>'برای هر پرسش یک پاسخ مستقیم و مستقل لازم است.',
+                    'answers_request'=>'برای هر پرسش مستقیماً خطاب به مشتری پاسخ بده، نه مدیران داخلی.',
                     'faithful'=>'اعداد، واحدها و مرز شواهد را با خلاصهٔ پرونده تطبیق بده.',
                     default=>'از مشتری آزمون ناممکن یا تکراری نخواه. یک بررسی داخلی قابل اجرا پیشنهاد کن.',
                 };
