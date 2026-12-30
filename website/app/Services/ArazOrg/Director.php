@@ -532,7 +532,7 @@ final class Director
     private static function ticketDraft(string $goal,array $context=[]): bool
     {
         $text=self::plainPersian($goal);
-        if (preg_match('~(?:پاسخ|جواب|پیش نویس|متن)[^.؟\n]{0,36}(?:ننویس|نده|نفرست و فقط آمار|لازم نیست)|(?:don.t|do not) (?:write|draft|reply)~iu',$text)) return false;
+        if (preg_match('~(?:پاسخ|جواب|پیش نویس|متن)[^.؟\n]{0,36}(?<!\p{L})(?:ننویس|نده|نفرست و فقط آمار|لازم نیست)(?!\p{L})|(?:don.t|do not) (?:write|draft|reply)~iu',$text)) return false;
         $text=preg_replace('~(?:منتظر|در انتظار|بی|بدون) ?پاسخ~u','',$text);
         $domain=preg_match('~تیکت|مشتری|کاربر|پشتیبانی|tickets?|customer|support~iu',$text);
         if ($domain && preg_match('~پیش ?نویس(?! (?:های? )?(?:منتظر|معلق|آماده تأیید))|متن (?:پیشنهادی|پاسخ|جواب)|(?:پاسخ|جواب)(?:ش|شو|شان|شون)?(?: [^.!؟\n]{0,48})? (?:بده|بنویس|بگو|آماده کن|تهیه کن|پیشنهاد (?:کن|بده))|(?:چه|چی) (?:جواب|پاسخ)|\b(?:draft (?:a |the )?(?:reply|response)|reply to|answer (?:the |this )?ticket)\b~iu',$text)) return true;

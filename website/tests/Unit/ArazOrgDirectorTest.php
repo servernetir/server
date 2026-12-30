@@ -209,7 +209,7 @@ final class ArazOrgDirectorTest extends TestCase
     {
         $m=new \ReflectionMethod(Director::class,'ticketDraft');
         foreach (['چند تیکت بی‌پاسخ داریم؟','آمار تیکت‌های منتظر پاسخ را بده','گزارش صف تیکت‌های منتظر پاسخ','تعداد تیکت فوری را بگو. پاسخی برای مشتری ننویس.','گزارش پیش‌نویس‌های منتظر تأیید تیکت'] as $q) self::assertFalse($m->invoke(null,$q),$q);
-        foreach (['لطفاً تیکت فوری را جواب بده','پیش‌نویس کوتاه برای مشتری بنویس','پاسخ تیکت مشتری را آماده کن.','تیکت‌ها را پاسخ بده','برای تیکت پیش‌نویس پاسخ بنویس.'] as $q) self::assertTrue($m->invoke(null,$q),$q);
+        foreach (['برای این تیکت پیش‌نویس کوتاه پاسخ مشتری بنویس. اتصال به سایت بدون پاسخ مانده است.','لطفاً تیکت فوری را جواب بده','پیش‌نویس کوتاه برای مشتری بنویس','پاسخ تیکت مشتری را آماده کن.','تیکت‌ها را پاسخ بده','برای تیکت پیش‌نویس پاسخ بنویس.'] as $q) self::assertTrue($m->invoke(null,$q),$q);
     }
 
     public function test_rejections_do_not_reward_model_or_count_stale_scores(): void
