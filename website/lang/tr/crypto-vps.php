@@ -38,7 +38,7 @@ return [
     'hourly_title' => 'Saatlik VPS Kiralama | Kullandığın Kadar Öde | ServerNet',
     'hourly_description' => 'Bir saatlik bakiyeyle VPS kiralayın. Konumları ve saatlik ücretleri karşılaştırın, maliyeti hesaplayın ve USDT seçeneğini inceleyin.',
     'hourly_short' => 'Bir saatlik bakiyeyle başlayın. Standart euro yüklemesi 5 €’dan başlar.',
-    'gpu_title' => 'Saatlik GPU Kiralama | Ekran Kartı Fiyatları ve VRAM | ServerNet',
+    'gpu_title' => 'Saatlik GPU ve Ekran Kartı Kiralama | Fiyatlar ve VRAM | ServerNet',
     'gpu_description' => 'ComfyUI, Jupyter ve Ollama için GPU kiralayın. Ekran kartlarını VRAM kapasitesine göre filtreleyin, saatlik fiyatları ve başlangıç bakiyesini karşılaştırın.',
     'gpu_short' => 'VRAM ihtiyacını kontrol edin. Oturumu bitirmeden sonuçları kaydedin. USDT seçeneğini faturada görebilirsiniz.',
     'python_title' => 'Python Hosting Satın Al | Django ve Flask | ServerNet',
