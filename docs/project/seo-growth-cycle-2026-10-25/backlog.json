@@ -4454,6 +4454,22 @@
         "follow_up": "English product names in ru, az, fr and ar, uncached render time, title lengths, app server disk.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Attempt rollback, then activate.py --phase before."
+      },
+      {
+        "run_id": "growth-20261230-0844-owner-round-12",
+        "task_id": null,
+        "base_sha": "28d074500624a8cd5cd837fcd5bde31fb4be5f57",
+        "release_pr": 1421,
+        "release_merge": "03f2ff0552d2b2bfda8e0f2cc4c565f9399053d8",
+        "release": "search-growth-20261230-r3",
+        "completed_at_utc": "2026-12-30T09:13:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Catalog names, help sections, audit tool and cloud phone text shown in ru, az, fr and ar instead of English, through a shared phrase list read by lc(). No numbered backlog task.",
+        "follow_up": "English endpoint descriptions on /developers, two blog guide group titles, uncached render time, title lengths, app server disk.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }

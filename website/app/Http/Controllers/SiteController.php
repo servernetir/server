@@ -538,7 +538,7 @@ class SiteController extends Controller
         }
 
         return match ($segments[0] ?? '') {
-            'vps', 'cloud', 'dedicated', 'hosting', 'gpu', 'domain', 'domains', 'services', 'solutions' => 'products',
+            'vps', 'cloud', 'dedicated', 'hosting', 'gpu', 'domain', 'domains', 'services', 'solutions', 'iran' => 'products',
             'order' => 'orders',
             'blog' => 'blog',
             'docs', 'knowledge' => 'docs',
@@ -606,6 +606,10 @@ class SiteController extends Controller
         };
 
         $add('home');
+        // The retired CDN alias redirects to the existing native catalogue URL.
+        if (\Illuminate\Support\Facades\Route::has('iran-edge.objects')) {
+            $urls[] = ['loc' => route('iran-edge.objects'), 'lastmod' => null];
+        }
         foreach (['fa', 'en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $language) {
             $urls[] = ['loc'=>route(($language==='fa' ? '' : $language.'.').'dedicated.auction'), 'lastmod'=>null];
         }
