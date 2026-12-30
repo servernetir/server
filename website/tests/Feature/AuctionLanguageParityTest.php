@@ -96,6 +96,10 @@ final class AuctionLanguageParityTest extends TestCase
         foreach ($xpath->query($selector.' | //footer//nav[@data-sn-footer-languages]') as $nav) {
             $seen = [];
             $isFooter = $nav->hasAttribute('data-sn-footer-languages');
+            if ($isFooter) {
+                // The visitor language preference listener is attached to nav.lang-links.
+                self::assertContains('lang-links', preg_split('/\s+/', trim($nav->getAttribute('class'))));
+            }
             $preview .= $isFooter ? '<footer><nav class="lang-links" data-sn-footer-languages>' : '<nav class="lang-links">';
             foreach ($xpath->query('.//a', $nav) as $anchor) {
                 $href = $anchor->getAttribute('href');

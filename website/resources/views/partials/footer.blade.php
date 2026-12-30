@@ -121,7 +121,7 @@
         footer [data-sn-footer-languages] a:is([aria-current],:hover){color:var(--cyan);background:var(--surface);border-color:var(--line-2)}
         footer [data-sn-footer-languages] a:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
       </style>
-      <nav data-sn-footer-languages translate="no" aria-label="{{ __('atlas.nav_language') }}">
+      <nav class="lang-links" data-sn-footer-languages translate="no" aria-label="{{ __('atlas.nav_language') }}">
         @foreach(\App\Support\InternationalMarket::LANGUAGES as $code => $meta)
           <a lang="{{ $code }}" dir="{{ $meta['dir'] }}" href="{{ $footerLanguages['links'][$code] }}" @if($code === $footerLanguages['locale']) aria-current="page" @endif>{{ $meta['label'] }}</a>
         @endforeach
