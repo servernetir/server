@@ -223,6 +223,19 @@ final class ArazOrgDirectorTest extends TestCase
         self::assertSame(8.75,$r['mock']['mean']);
     }
 
+    public function test_requested_headlines_survive_without_an_unreviewed_rewrite(): void
+    {
+        $this->start();
+        $id=$this->board->transact(fn(&$s)=>\App\Services\ArazOrg\Desk::chat($s,[
+            'brief'=>'برای استوری دو تیتر متفاوت بده','request_id'=>(string)Str::uuid(),
+        ]));
+        $copy="کپی دوم شما کجاست؟\nپیش از تغییر، یک نسخه نگه دارید.";
+        $this->models->out=['{"roles":["social"]}',$copy,$this->report()[1]];
+        foreach (['delegated','accepted','accepted','idle'] as $state) self::assertSame($state,$this->director->chatStep());
+        self::assertStringContainsString($copy,$this->board->read()['jobs'][$id]['answer']);
+        self::assertSame(3,$this->models->calls);
+    }
+
     public function test_fanout_revision_and_synthesis_are_idempotent(): void
     {
         $this->start();
