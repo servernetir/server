@@ -43,7 +43,7 @@ final class IranEdgePanelTest extends TestCase
         parent::setUp();
         app()->setLocale('fa');
         Http::preventStrayRequests();
-        config(['services.gtm.enabled' => false, 'international-market.enabled_locales' => 'ru,az',
+        config(['services.gtm.enabled' => false, 'international-market.enabled_locales' => 'ru,az,fr,ar',
             'iran_edge.objects_irt' => 149000, 'iran_edge.cdn_irt' => 3600000,
             'iran_edge.cdn_enabled' => true, 'iran_edge.egress_bytes' => 25_000_000_000]);
         Cache::put(IranEdgeSales::HEARTBEAT, now()->timestamp, 300);
@@ -158,6 +158,16 @@ final class IranEdgePanelTest extends TestCase
     public function test_retired_cdn_cannot_be_sold_even_with_legacy_configuration_and_saved_quote(): void
     {
         $this->actingAs($this->owner, 'customer');
+        $gateway = new IranEdgeGateway(app(IranObjectsApi::class));
+        self::assertFalse($gateway->ready('cdn'));
+        $claim = new IranEdgeOrder(['sku'=>'cdn', 'state'=>'creating', 'payment_entry_id'=>123]);
+        try {
+            $gateway->create($claim);
+            self::fail('Retired CDN reached provider creation.');
+        } catch (\RuntimeException $error) {
+            self::assertSame('Unconfirmed paid claim.', $error->getMessage());
+        }
+        self::assertNull($gateway->receipt($claim));
         self::assertTrue(IranEdgeSales::accepting('objects'));
         self::assertFalse(IranEdgeSales::accepting('cdn'));
         $this->get(self::PANEL.'?product=cdn')->assertRedirect('/cloud/cdn');
