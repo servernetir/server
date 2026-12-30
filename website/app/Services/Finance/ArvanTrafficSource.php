@@ -31,9 +31,11 @@ final class ArvanTrafficSource
 
     public function fetch(array $knownCycles = []): array
     {
+        // One time budget for the entire fetch, including changing-snapshot retries.
+        $timeoutRetryUntil = hrtime(true) + 75000000000;
         for ($attempt = 0; $attempt < 3; $attempt++) {
             try {
-                return $this->fetchStable($knownCycles);
+                return $this->fetchStable($knownCycles, $timeoutRetryUntil);
             } catch (RuntimeException $e) {
                 if ($attempt === 2 || ! in_array($e->getMessage(), [
                     'Supplier bill changed during pagination; retry later',
@@ -46,7 +48,7 @@ final class ArvanTrafficSource
         throw new RuntimeException('Stable supplier traffic snapshot unavailable');
     }
 
-    private function fetchStable(array $knownCycles): array
+    private function fetchStable(array $knownCycles, int &$timeoutRetryUntil): array
     {
         $current = $this->get('current-billing-cycle')['data'];
         $ids = [$current['id']];
@@ -60,10 +62,27 @@ final class ArvanTrafficSource
             if (! is_string($id) || ! preg_match('/^[a-f0-9-]{36}$/D', $id)) {
                 throw new RuntimeException('Invalid supplier cycle identifier');
             }
-            $report = $this->readCycle($id);
+            try {
+                $report = $this->readCycle($id);
+            } catch (\Illuminate\Http\Client\ConnectionException $error) {
+                // A zero-byte GET timeout can strand a partial page set. Restart the
+                // cycle once, never retry credentials, TLS failures or HTTP rejections.
+                if (hrtime(true) > $timeoutRetryUntil
+                    || ! preg_match('/^cURL error 28: [^\r\n]*\bwith 0 bytes received\b/i', $error->getMessage())) {
+                    throw $error;
+                }
+                $timeoutRetryUntil = 0;
+                usleep(400000);
+                $report = $this->readCycle($id, $id === $current['id'] ? 15 : 20);
+                if (($report['cycle']['id'] ?? null) !== $id || ! filled($current['accountId'] ?? null)
+                    || ($report['cycle']['accountId'] ?? null) !== $current['accountId']) {
+                    throw new RuntimeException('Supplier cycle identity mismatch after timeout');
+                }
+                $report['recovered_timeout'] = true;
+            }
             // Page boundaries may repeat a priced component. Never merge partial reports.
             $active = $id === $current['id'];
-            if ($report['total_items'] > 20
+            if (! isset($report['recovered_timeout']) && $report['total_items'] > 20
                 && ($report['cycle']['id'] ?? null) === $id
                 && filled($current['accountId'] ?? null)
                 && ($report['cycle']['accountId'] ?? null) === $current['accountId']
