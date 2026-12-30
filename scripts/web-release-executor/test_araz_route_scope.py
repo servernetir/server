@@ -81,7 +81,7 @@ class ArazRouteScopeTest(unittest.TestCase):
             self.assertIn(anchor, script)
         for anchor in ('ReflectionClass', 'blade.compiler', '$blade->compile($path)',
                        'token_get_all(file_get_contents($compiled), TOKEN_PARSE)', 'opcache_invalidate($compiled, true)',
-                       'unexpected_cache', 'isset($seen[$dest])', 'chat_guard_mismatch', 'id="araz-flow"',
+                       'unexpected_cache', 'isset($seen[$dest])', 'chat_guard_mismatch', 'id="araz-chat"',
                        '/admin/araz-organization?chat=1', '$route = $routes->match($preview)',
                        '(new $controller())->index($preview', 'chat_guest_denied'):
             self.assertIn(anchor, script)
