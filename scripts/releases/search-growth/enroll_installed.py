@@ -50,9 +50,14 @@ def put(path, data, expected):
         compile(data, path.name, 'exec')
 
 
+# Sanity bound only. Every file is still pinned by digest; the shared catalogue
+# passed 512 files on 30 December 2026 as other releases added their profiles.
+MAX_CATALOG_FILES = 2048
+
+
 def validate_scope(before, after, new, changed):
     require(isinstance(before, dict) and isinstance(after, dict)
-            and 0 < len(before) < 512 and len(after) == len(before) + len(new)
+            and 0 < len(before) < MAX_CATALOG_FILES and len(after) == len(before) + len(new)
             and set(after) - set(before) == new and set(before) <= set(after),
             'unexpected_enrollment_scope')
     require({name for name in before if before[name] != after[name]} == changed,
