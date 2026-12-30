@@ -12,6 +12,7 @@ final class Marketing
     // Bump when rendering or copy rules change, including visual changes in Blade.
     private const EDITION = 'sn-social-02';
     public const PALETTES = [
+        'ember'=>['مشکی کربنی و نارنجی','#101113','#FF641A','#F7F7F7'],
         'carbon'=>['مشکی و آبی یخی','#050608','#78dcff','#f4f8fc'],
         'ocean'=>['نیمه‌شب و فیروزه‌ای','#071d38','#50ebce','#edf6ff'],
         'paper'=>['سفید و آبی کبالت','#f6f9ff','#194bcc','#102440'],
@@ -145,7 +146,12 @@ final class Marketing
         $id=$job['marketing_item']??null;
         $out=['owner_style'=>$style,'manual_review'=>'Draft proposals only. Owner must review brand, template and each final post. No external actions.'];
         $row=self::items($s);
-        if ($id && isset($row[$id])) {
+        if (!empty($job['correction']) && isset(self::OPTIONS[$id])) {
+            $out['assignment']=['format'=>$id,'product'=>'gpu','language'=>'fa',
+                'topic'=>$id==='brand'?'راهنمای رنگ و لحن':'چهار قاب مستقل',
+                'direction'=>'carbon black, orange highlight, glass, photorealistic GPU, short formal question, soft invitation',
+                'sizes'=>array_column(self::FRAMES,1)];
+        } elseif ($id && isset($row[$id])) {
             $v=$row[$id];
             $out['assignment']=['format'=>$v['kind'],'channel'=>$v['channel'],'product'=>$v['product'],'language'=>$v['locale'],
                 'topic'=>self::items([])[$id]['title']??'معرفی کاربرد محصول در یک پروژه واقعی'];
@@ -196,7 +202,7 @@ final class Marketing
         foreach ($files as $file) {
             $mime=$file->getMimeType();
             $size=$file->getSize();
-            self::check(in_array($mime,['image/png','image/jpeg','video/mp4'],true) && $size>0 && $size<=16777216);
+            self::check(in_array($mime,['image/png','image/jpeg','image/webp','video/mp4'],true) && $size>0 && $size<=16777216);
             if ($mime!=='video/mp4') {
                 $info=@getimagesize($file->getPathname());
                 self::check($info && $info['mime']===$mime && $info[0]*$info[1]<=25000000,'تصویر معتبر نیست یا بیش از حد بزرگ است.');
@@ -219,9 +225,17 @@ final class Marketing
         return $result;
     }
 
+    public static function picture(Board $board,$file): array
+    {
+        self::check(in_array($file->getMimeType(),['image/jpeg','image/png','image/webp'],true) && $file->getSize()<=5242880);
+        return self::storeMedia($board,[$file])[0];
+    }
+
     public static function file(Board $board,array $s,string $id,string $digest)
     {
-        foreach (self::items($s)[$id]['assets']??[] as $asset) {
+        $assets=str_starts_with($id,'chat:') ? [$s['jobs'][substr($id,5)]['picture']??[]] : (self::items($s)[$id]['assets']??[]);
+        foreach ($assets as $asset) {
+            if (!$asset) continue;
             if ($digest!==$asset['hash']) continue;
             $path=self::mediaPath($board,$digest);
             abort_unless(is_file($path) && hash_file('sha256',$path)===$digest,404);
@@ -349,6 +363,7 @@ final class Marketing
         $r['events']=($r['events']??0)+1;
         $event['current']=self::inspect($s)[$id]['version'];
         $m['history'][]=$event;
+        if ($op==='changes' && isset(self::OPTIONS[$id])) Flow::dispatch($s);
         return $event['copy']??$id;
     }
 

@@ -35,14 +35,17 @@ final class Desk
         'media'=>['scheduled_without_asset','failed_images_7d'],
     ];
 
-    public static function chat(array &$s,array $d): string
+    public static function chat(array &$s,array $d,?Board $board=null): string
     {
         $message=trim($d['brief']);
         $ref=($d["reply_to"]??null) ?: null;
+        $mention=$d['mention']??null;
+        $file=$d['picture']??null;
         $key='chat-'.$d['request_id'];
         if ($old=$s['requests'][$key]??null) {
             $j=$s['jobs'][$old]??[];
-            abort_unless(!empty($j['chat']) && $j['brief']===$message && ($j['reply_to']??null)===$ref,409);
+            abort_unless(!empty($j['chat']) && $j['brief']===$message && ($j['reply_to']??null)===$ref
+                && ($j['mention']??null)===$mention && ($j['picture']['hash']??null)===($file?hash_file('sha256',$file->getPathname()):null),409);
             return $old;
         }
         if (!$s['active'] || self::held($s,'auto') || !array_filter(array_keys(Roster::TEAM),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))) {
@@ -56,8 +59,16 @@ final class Desk
             abort_unless($prior && !$prior['parent'] && $prior['state']==='accepted' &&
                 $prior['at']>=now()->timestamp-90*86400 && Roster::safe($prior['answer']??''),409);
         }
+        if ($mention && (!Board::enabled($s,$mention) || self::held($s,$mention))) {
+            throw ValidationException::withMessages(['mention'=>'این مدیر در حال حاضر امکان دریافت کار ندارد.']);
+        }
+        $picture=$file ? Marketing::picture($board,$file) : null;
         $id=Board::enqueue($s,'auto',$message,$key);
-        $s['jobs'][$id]+=['chat'=>true,'reply_to'=>$ref];
+        if ($mention) {
+            $s['jobs'][$id]=['state'=>'delegated','attempts'=>1,'review'=>'واگذار شد به '.Roster::TEAM[$mention][0]]+$s['jobs'][$id];
+            Board::enqueue($s,$mention,$message,$id.'-'.$mention,$id);
+        }
+        $s['jobs'][$id]+=['chat'=>true,'reply_to'=>$ref,'mention'=>$mention,'picture'=>$picture];
         return $id;
     }
 
@@ -68,11 +79,11 @@ final class Desk
         if (empty($root['chat'])) return [];
         $out=[];
         $id=$root['reply_to']??null;
-        while ($id && count($out)<3) {
+        while ($id && count($out)<6) {
             $p=$s['jobs'][$id]??null;
             if (!$p || $p['state']!=='accepted' || $p['parent'] ||
                 $p['at']<now()->timestamp-90*86400 || !Roster::safe($p['answer']??'')) break;
-            $out[]=['question'=>!empty($p['chat'])?$p['brief']:'گزارش مدیر',
+            $out[]=['question'=>!empty($p['chat']) || !empty($p['correction'])?$p['brief']:'گزارش مدیر',
                 'response'=>mb_substr($p['answer'],0,1800)];
             $id=$p['reply_to']??null;
         }
@@ -168,6 +179,7 @@ final class Desk
                     foreach ($numbers as $name=>$value) if ($value>0) $sample['signals'][$name]=$value;
                     if (in_array($role,['media','social'],true)) {
                         foreach (array_reverse($s['marketing']['history']??[]) as $event) {
+                            if ($event['op']==='changes' && in_array($event['item']??'', ['brand','template'],true)) break;
                             if (!in_array($event['op'],['changes','rejected','approve','withdrawn'],true)) continue;
                             $sample['signals']['feedback']=$event['current'];
                             break;
@@ -240,19 +252,21 @@ final class Desk
         $activity=[]; $threads=[]; $reports=[]; $news=[];
         $roles=Roster::roles();
         $pick=static fn(array $j)=>array_intersect_key($j,array_flip(['id','parent','role','brief','created','state','answer','review',
-            'score','chat','reply_to','signal','periodic','marketing_item','at','finished','cost_irt']));
+            'score','chat','reply_to','signal','periodic','marketing_item','at','finished','cost_irt','mention','ack','correction']));
         foreach (array_reverse($s['jobs'],true) as $id=>$j) {
             if ($j['at']<$now-90*86400) continue;
             $r=$j['role'];
             $copy=$pick($j);
+            $copy['picture']=isset($j['picture']['hash']);
             if ($j['state']!=='accepted') unset($copy['answer']);
             if ($j['parent']) $reports[$j['parent']][]=$copy;
-            elseif (!empty($j['chat'])) $threads[$id]=$copy;
+            elseif (!empty($j['chat']) || !empty($j['correction'])) $threads[$id]=$copy;
             elseif (!empty($j['signal']) || $r==='auto' || !empty($j['periodic'])) $news[$id]=$copy;
             if ($r!=='auto') {
                 $activity[$r]['last']??=$copy;
                 if ($j['state']==='accepted') $activity[$r]['accepted']??=$copy;
-                if (in_array($j['state'],['queued','revision','running'],true)) $activity[$r]['busy']=$j['state'];
+                if ($j['state']==='running') $activity[$r]['busy']='running';
+                elseif (in_array($j['state'],['queued','revision'],true)) $activity[$r]['busy']??=$j['state'];
             }
         }
         foreach ($roles as $r=>$profile) {
@@ -274,7 +288,7 @@ final class Desk
             $activity[$r]['due']=$s['due'][$r]??null;
         }
         $cases=$activity['support']['fresh']?array_intersect_key($s['desk']['support'],['metrics'=>true,'cards'=>true]):null;
-        return ['chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
+        return ['flow'=>Flow::overview($s,$cases,$activity),'chats'=>array_reverse(array_slice($threads,0,45,true),true),'updates'=>array_slice($news,0,12,true),
             'parts'=>$reports,'people'=>$roles,'monitor'=>$activity,'cases'=>$cases,'pulse'=>$s['last_tick']??0,
             'chatOpen'=>$s['active'] && !self::held($s,'auto') && (bool)array_filter(array_keys($roles),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))];
     }

@@ -33,7 +33,7 @@
 #araz-org .symbol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #araz-org .coordinator .symbol{width:54px;height:54px;background:#103641;color:#87f4e3}
 #araz-org .coordinator svg{width:34px;height:34px}
-#araz-org .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-top:20px;border-top:1px solid var(--line2);padding-top:16px}
+#araz-org .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px;border-top:1px solid var(--line2);padding-top:16px}
 #araz-org .accounting{padding-top:12px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
 #araz-org .accounting .hold{color:var(--attention)}
 #araz-org .accounting a{color:var(--tint);text-underline-offset:4px}
@@ -160,7 +160,8 @@
             <div class="row">
                 <a class="ao-link primary" href="{{ route('admin.araz-org',['marketing'=>1]) }}">بازاریابی و تأیید پست‌ها</a>
                 <a class="ao-link" href="#araz-chat">گفت‌وگو با آراز</a>
-                <a class="ao-link" href="#ao-jobs">پیگیری مأموریت‌ها</a>
+                <a class="ao-link" href="#araz-queue">وضعیت تیم و موانع</a>
+                <a class="ao-link" href="#ao-jobs">سوابق مأموریت‌ها</a>
                 <form method="post" action="{{ $postUrl }}">
                     @csrf
                     <input type="hidden" name="action" value="{{ $active ? 'pause' : 'start' }}">
@@ -170,8 +171,9 @@
         </div>
         <dl class="stats">
             <div><dt>مدیران فعال در تنظیمات</dt><dd>{{ $number($enabledCount) }} <small>از {{ $number(count($roles)) }}</small></dd></div>
-            <div><dt>در دست پیگیری</dt><dd>{{ $number(array_sum(array_column($roles, 'pending'))) }}</dd></div>
-            <div><dt>تحویل‌شده</dt><dd>{{ $number(array_sum(array_column($roles,'done'))) }}</dd></div>
+            <div><dt>در دست پیگیری</dt><dd><a href="#araz-queue" data-araz-open>{{ $number($desk['flow']['open']) }}</a> <small>پرونده</small></dd></div>
+            <div><dt>در حال اجرا</dt><dd data-araz-progress>{{ $number($desk['flow']['running']) }}</dd></div>
+            <div><dt>گزارش نهایی پذیرفته‌شده</dt><dd>{{ $number($desk['flow']['reports']) }}</dd></div>
             <div><dt>توکن‌های ثبت‌شده</dt><dd>{{ $number($usage['tokens'] ?? $totalTokens) }}</dd></div>
             <div><dt>هزینهٔ ثبت‌شده به تومان</dt><dd>{{ $number($usage['cost_irt'] ?? $totalCost) }}</dd></div>
         </dl>
@@ -245,7 +247,7 @@
                         </span>
                     </div>
                     <dl class="numbers">
-                        <div><dt>در پیگیری</dt><dd>{{ $number($r['pending']) }}</dd></div>
+                        <div><dt>پردازش صف مدیر</dt><dd>{{ $number($r['pending']) }}</dd></div>
                         <div><dt>تحویل</dt><dd>{{ $number($r['done']) }}</dd></div>
                         <div><dt>میانگین از ۱۰</dt><dd>{{ $number($r['mean'], 1) }}</dd></div>
                     </dl>
