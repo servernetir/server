@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20261230-0230-vendor-reconciliation",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "d1c284964b3d339f0cafcdb52f0863fe2fe32c8c",
+      "started_at_utc": "2026-12-30T02:31:09.696Z",
+      "lease_expires_at_utc": "2026-12-30T02:56:09.696Z",
+      "phase": "readonly_six_package_preimage_and_ci_reconciliation",
+      "note": "No production write; preserve translation and existing PR changes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
