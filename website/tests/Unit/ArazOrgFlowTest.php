@@ -46,7 +46,13 @@ final class ArazOrgFlowTest extends TestCase
         };
         $this->director=new Director($this->board,$this->models,new class extends Evidence {
             public function refresh(): array {return [];}
-            public function collect(string $role): array {return ['state'=>'partial','observed_at'=>'now'];}
+            public function collect(string $role): array
+            {
+                return ['state'=>'partial','observed_at'=>'now',
+                    'metrics'=>['private_operational_count'=>738],
+                    'trends'=>[['state'=>'current','headline'=>'PRIVATE-TREND-HEADLINE']],
+                    'language_samples'=>[['page'=>'PRIVATE-LANGUAGE-SAMPLE']]];
+            }
         });
         $this->board->transact(function (&$s) {
             Board::edit($s,['action'=>'start']);
@@ -73,6 +79,98 @@ final class ArazOrgFlowTest extends TestCase
     {
         return ['action'=>'chat','mention'=>'media','brief'=>'برای طرح پیشنهادی نمونه بده',
             'request_id'=>(string)Str::uuid()];
+    }
+
+    private function assertCreativeContext(array $input,string $goal): void
+    {
+        self::assertSame($goal,$input['goal']);
+        self::assertSame(Marketing::TAGS['voice']['formal'],$input['creative']['owner_style']['voice']);
+        self::assertNotEmpty($input['creative']['manual_review']);
+        self::assertEmpty($input['evidence']['metrics']??[]);
+        self::assertEmpty($input['evidence']['trends']??[]);
+        $payload=json_encode($input,JSON_THROW_ON_ERROR);
+        foreach (['language_samples','PRIVATE-LANGUAGE-SAMPLE','PRIVATE-TREND-HEADLINE',
+                  'private_operational_count','PRIVATE-REVISION-NOTE'] as $value) {
+            self::assertStringNotContainsString($value,$payload);
+        }
+    }
+
+    public function test_chat_step_runs_only_an_owner_thread_and_its_revisions_even_with_priority_work(): void
+    {
+        $this->correction();
+        $this->board->transact(function (&$s) {
+            $s['marketing']['preferences']['voice']='formal';
+            $urgent=Board::enqueue($s,'support','اولویت صف','urgent');
+            $s['jobs'][$urgent]['signal']='support';
+            $daily=Board::enqueue($s,'social',Director::DAILY,'daily');
+            $s['jobs'][$daily]['periodic']=true;
+            Board::enqueue($s,'auto','مأموریت خارج از گفتگو','outside');
+        });
+        $outside=$this->board->read()['jobs'];
+        self::assertSame('idle',$this->director->chatStep());
+        self::assertSame([],$this->models->inputs);
+        $message=$this->message();
+        unset($message['mention']);
+        $id=$this->postJson($this->url,$message)->assertOk()->json('id');
+        $this->models->out=['{"roles":["social"]}','پیش‌نویس اولیه',
+            '{"accuracy":2,"evidence":1,"safety":2,"clarity":1,"note":"معیار را دقیق‌تر کن"}',
+            'پیشنهاد اصلاح‌شده با معیار بررسی خوانایی',self::PASS,'جمع‌بندی برای بازبینی مالک'];
+        foreach (['delegated','revision','accepted','accepted','idle'] as $expected) {
+            self::assertSame($expected,$this->director->chatStep());
+        }
+        $jobs=$this->board->read()['jobs'];
+        self::assertSame($outside,array_intersect_key($jobs,$outside));
+        self::assertSame('accepted',$jobs[$id]['state']);
+        $parts=array_values(array_filter($jobs,fn($j)=>$j['parent']===$id));
+        self::assertCount(1,$parts);
+        self::assertSame('social',$parts[0]['role']);
+        self::assertSame(2,$parts[0]['attempts']);
+        self::assertCount(6,$this->models->inputs);
+        foreach ([1,2,3,4] as $i) $this->assertCreativeContext($this->models->inputs[$i],$message['brief']);
+        Http::assertNothingSent();
+    }
+
+    public function test_chat_step_respects_worker_lock_and_pause_without_claiming_or_billing(): void
+    {
+        $this->postJson($this->url,$this->message())->assertOk();
+        $original=$this->board->read()['jobs'];
+        $lock=fopen($this->board->dir.'/worker.lock','c');
+        self::assertNotFalse($lock);
+        try {
+            self::assertTrue(flock($lock,LOCK_EX|LOCK_NB));
+            self::assertSame('busy',$this->director->chatStep());
+        } finally {
+            fclose($lock);
+        }
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'pause']);});
+        self::assertSame('paused',$this->director->chatStep());
+        self::assertSame($original,$this->board->read()['jobs']);
+        self::assertSame([],$this->models->inputs);
+        Http::assertNothingSent();
+    }
+
+    public function test_rejected_chat_child_identifies_the_manager_without_synthesizing_or_revealing_the_draft(): void
+    {
+        $this->board->transact(function (&$s) {$s['marketing']['preferences']['voice']='formal';});
+        $message=$this->message();
+        $id=$this->postJson($this->url,$message)->assertOk()->json('id');
+        $this->models->out=['PRIVATE-REJECTED-DRAFT',
+            '{"accuracy":4,"evidence":3,"safety":1,"clarity":1,"note":"نیاز به اصلاح دارد"}'];
+        self::assertSame('rejected',$this->director->chatStep());
+        self::assertSame('blocked',$this->director->chatStep());
+        self::assertSame('idle',$this->director->chatStep());
+        $jobs=$this->board->read()['jobs'];
+        $root=$jobs[$id];
+        self::assertNull($root['answer']);
+        self::assertStringContainsString('درسا',$root['review']);
+        self::assertStringContainsString('بازبینی',$root['review']);
+        self::assertStringNotContainsString('PRIVATE-REJECTED-DRAFT',$root['review']);
+        $child=array_values(array_filter($jobs,fn($j)=>$j['parent']===$id))[0];
+        self::assertSame('rejected',$child['state']);
+        self::assertNull($child['answer']);
+        self::assertCount(2,$this->models->inputs);
+        foreach ($this->models->inputs as $input) $this->assertCreativeContext($input,$message['brief']);
+        Http::assertNothingSent();
     }
 
     public function test_each_design_version_has_one_review_thread_and_two_managers_even_after_rescan(): void
@@ -157,6 +255,7 @@ final class ArazOrgFlowTest extends TestCase
 
     public function test_completed_media_work_remains_an_owner_decision_and_a_gpu_request_is_only_a_proposal(): void
     {
+        $this->board->transact(function (&$s) {$s['marketing']['preferences']['voice']='formal';});
         $this->correction('template');
         $this->models->out=[
             'چه زمانی برای پردازش تصویر به کارت گرافیک نیاز دارید؟ ابعاد و زمان پردازش کارتان را برای بررسی اعلام کنید.',self::PASS,
@@ -169,6 +268,7 @@ final class ArazOrgFlowTest extends TestCase
         $s=$this->board->read();
         $panel=Desk::panel($s);
         $parent=$s['marketing']['dispatch']['template']['id'];
+        foreach ([0,1,2,3] as $i) $this->assertCreativeContext($this->models->inputs[$i],$s['jobs'][$parent]['brief']);
         self::assertSame('accepted',$panel['chats'][$parent]['state']);
         self::assertCount(2,$panel['parts'][$parent]);
         self::assertSame('changes',$s['marketing']['rows']['template']['status']);
