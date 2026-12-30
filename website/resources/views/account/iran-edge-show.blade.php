@@ -5,7 +5,6 @@
 @endpush
 @section('panel')
 @php
-  $objects=$order->sku==='objects';
   $size=static fn($n)=>fa_num($n >= 1000000000 ? number_format($n/1000000000,2).' گیگابایت' : ($n>=1000000 ? number_format($n/1000000,2).' مگابایت' : ($n>=1000? number_format($n/1000,1).' کیلوبایت':number_format($n).' بایت')));
   $waiting=in_array($order->state,['queued','creating'],true);
 @endphp
@@ -15,7 +14,7 @@
   @if($errors->any())<div class="ed-note ed-warn" role="alert">{{ $errors->first() }}</div>@endif
   <section class="ed-box ed-blue ed-stack">
     <div class="ed-row"><strong>{{ $order->title() }}</strong>@include('partials.iran-edge-status',['edgeRow'=>$order])</div>
-    <h1><bdi>{{ $order->input['label'] ?? $order->input['domain'] }}</bdi></h1>
+    <h1><bdi>{{ $order->input['label'] }}</bdi></h1>
     <div class="ed-row">
       <span>{{ fa_num(number_format($order->total())) }} تومان با مالیات</span>
       @if($order->paid_until)<span>پایان دوره ‌ {{ sdate($order->paid_until) }}</span>@endif
@@ -39,15 +38,6 @@
     <div class="ed-note ed-warn">{{ in_array($order->state,['cancelled','refunded_review'],true) ? 'تحویل تأیید نشد و اعتبار برگشت خورد. برای پیگیری، شمارهٔ سفارش را در تیکت بنویسید.' : 'دورهٔ این سرویس به پایان رسیده است. برای پیگیری وضعیت با پشتیبانی تماس بگیرید.' }} <a href="{{ lroute('account.ticket.new') }}">ارسال تیکت</a></div>
   @elseif($unavailable)
     <div role="alert" class="ed-note ed-warn">وضعیت فعلی قابل دریافت نیست. چند دقیقهٔ دیگر صفحه را دوباره باز کنید.</div>
-  @elseif(!$objects)
-    <div class="ed-box ed-stack">
-      <h2>اتصال زیردامنه به CDN</h2>
-      <p>تنظیمات برای مبدأ <bdi>{{ $order->input['origin'] }}</bdi> ساخته شد. اگر رکورد قبلی دارید، پیش از تغییر از آن نسخه بردارید. رکورد زیر را در DNS دامنه ثبت کنید.</p>
-      <div>نوع رکورد<code>CNAME</code></div>
-      <div>نام<code>{{ $order->input['domain'] }}</code></div>
-      <div>مقصد سرورنت<code>{{ $alias }}</code></div>
-      <div class="ed-warn ed-note">تأیید سفارش به معنی انتقال ترافیک نیست. پس از انتشار DNS و صدور گواهی، بارگذاری امن زیردامنه را پیش از استفادهٔ عمومی بررسی کنید.</div>
-    </div>
   @else
     <div class="ed-split">
       @foreach([['فضای مصرف‌شده',$order->used_bytes,config('iran_edge.capacity_bytes')],['دانلود مصرف‌شده',$order->egress_bytes,$order->egress_bytes_limit]] as [$label,$used,$limit])

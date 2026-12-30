@@ -10,15 +10,11 @@ use RuntimeException;
 
 class IranEdgeGateway
 {
-    public function __construct(private IranObjectsApi $storage, private IranCdnApi $cdn) {}
+    public function __construct(private IranObjectsApi $storage) {}
 
     public function ready(string $sku): bool
     {
-        return match ($sku) {
-            'objects' => $this->storage->ready(),
-            'cdn' => $this->cdn->ready() && (config('iran_edge.cdn_dynamic') !== true || app(IranEdgeAlias::class)->configured()),
-            default => false,
-        };
+        return $sku === 'objects' && $this->storage->ready();
     }
 
     public function preflight(Customer $owner, string $sku, array $input, ?IranEdgeOrder $renew): void
@@ -26,14 +22,7 @@ class IranEdgeGateway
         if (!$this->ready($sku)) {
             throw new RuntimeException('Unavailable service.');
         }
-        if ($sku === 'objects') {
-            $this->storage->preflight($renew !== null);
-            return;
-        }
-        if (config('iran_edge.cdn_dynamic') === true) {
-            app(IranEdgeAlias::class)->verifyZone();
-        }
-        $this->cdn->preflight($owner, $input, $renew);
+        $this->storage->preflight($renew !== null);
     }
 
     public function create(IranEdgeOrder $order): ?string
@@ -42,25 +31,18 @@ class IranEdgeGateway
             || $order->resource_id !== null || !$this->ready($order->sku)) {
             throw new RuntimeException('Unconfirmed paid claim.');
         }
-        return $order->sku === 'objects' ? $this->storage->create($order) : $this->cdn->create($order);
+        return $this->storage->create($order);
     }
 
     public function receipt(IranEdgeOrder $order): ?string
     {
-        return match ($order->sku) {
-            'objects' => $this->storage->receipt($order),
-            'cdn' => $this->cdn->receipt($order),
-            default => null,
-        };
+        return $order->sku === 'objects' ? $this->storage->receipt($order) : null;
     }
 
     public function expire(IranEdgeOrder $order): bool
     {
         // Access to private files is blocked by paid_until. Retention and
         // removal remain a reviewed decision, including residual upstream cost.
-        if ($order->sku === 'cdn' && $order->state === 'expiring') {
-            return $this->cdn->expire($order);
-        }
         return false;
     }
 }

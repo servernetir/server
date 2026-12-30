@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\IranEdgeOrder;
-use App\Services\Cloud\IranCdnApi;
 use App\Services\Cloud\IranEdgeSales;
 use App\Services\Cloud\IranObjectsApi;
 use App\Services\Customer\PersianCloudSales;
@@ -18,7 +17,7 @@ use Throwable;
 
 class IranEdgeController extends Controller
 {
-    public function __construct(private IranEdgeSales $sales, private IranCdnApi $cdnApi, private IranObjectsApi $storageApi) {}
+    public function __construct(private IranEdgeSales $sales, private IranObjectsApi $storageApi) {}
 
     private function market(): void
     {
@@ -43,80 +42,61 @@ class IranEdgeController extends Controller
             ->header('Vary','Cookie')->header('Referrer-Policy','same-origin');
     }
 
-    private function offers(): array
+    private function storageOffer(): array
     {
-        $result = [];
-        foreach (IranEdgeSales::SKUS as $sku) {
-            $result[$sku] = ['price'=>IranEdgeSales::unit($sku),'open'=>IranEdgeSales::accepting($sku)];
-        }
-        return $result;
+        return ['price' => IranEdgeSales::unit('objects'), 'open' => IranEdgeSales::accepting('objects')];
     }
 
-    public function storage() { return $this->catalogue('objects'); }
-    public function cdn() { return $this->catalogue('cdn'); }
-
-    private function catalogue(string $sku)
+    public function storage()
     {
         $this->market();
-        return $this->page('pages.iran-edge',['sku'=>$sku,'offers'=>$this->offers()]);
+        return $this->page('pages.iran-edge', ['item' => $this->storageOffer()]);
+    }
+
+    public function legacyCdn()
+    {
+        $this->market();
+        return redirect()->to(lroute('cloud.location', ['location' => 'cdn']), 301);
     }
 
     private function find(Customer $user, int $id): IranEdgeOrder
     {
-        return IranEdgeOrder::where('customer_id',$user->id)->findOrFail($id);
+        return IranEdgeOrder::where('customer_id',$user->id)->where('sku', 'objects')->findOrFail($id);
     }
 
-    private function home(string $sku)
+    private function home()
     {
-        return redirect()->to(lroute('account.iran-edge.index').'?product='.$sku.'#order');
+        return redirect()->to(lroute('account.iran-edge.index').'#order');
     }
 
     public function index(Request $request)
     {
         $user = $this->owner();
-        $sku = $request->query('product') === 'cdn' ? 'cdn' : 'objects';
+        session()->forget('edge_proof');
         $quote = session('edge_quote');
-        if (($quote['expires'] ?? 0) <= time() || ($quote['quote']['customer_id'] ?? 0) !== (int)$user->id) {
+        if (($quote['expires'] ?? 0) <= time() || ($quote['quote']['customer_id'] ?? 0) !== (int)$user->id
+            || ($quote['quote']['sku'] ?? null) !== 'objects') {
             session()->forget('edge_quote');
             $quote = null;
         }
-        $challenge = session('edge_proof');
-        if (($challenge['owner'] ?? 0) !== (int)$user->id || ($challenge['until'] ?? 0) <= time()) {
-            $challenge = null;
+        if ($request->query('product') === 'cdn') {
+            return $this->legacyCdn();
         }
         return $this->page('account.iran-edge', [
-            'orders'=>IranEdgeOrder::where('customer_id',$user->id)->latest('id')->simplePaginate(12),
-            'offers'=>$this->offers(), 'canBuy'=>IranEdgeSales::customerCanPay($user), 'sku'=>$sku,
-            'pending'=>!$request->boolean('edit') && ($quote['quote']['sku'] ?? null) === $sku ? $quote : null,
-            'proof'=>$challenge, 'balance'=>app(Wallet::class)->balanceOf($user->id),
+            'orders'=>IranEdgeOrder::where('customer_id',$user->id)->where('sku', 'objects')->latest('id')->simplePaginate(12),
+            'item'=>$this->storageOffer(), 'canBuy'=>IranEdgeSales::customerCanPay($user),
+            'pending'=>$request->boolean('edit') ? null : $quote,
+            'balance'=>app(Wallet::class)->balanceOf($user->id),
         ]);
-    }
-
-    public function proof(Request $request)
-    {
-        $user = $this->owner(true);
-        $data = $request->validate(['domain'=>'required|string|max:238','origin'=>'required|ipv4']);
-        $domain = strtolower(trim($data['domain']));
-        session()->forget(['edge_quote','edge_proof']);
-        try {
-            if (!filter_var($data['origin'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_GLOBAL_RANGE)) {
-                throw new \RuntimeException();
-            }
-            $value = $this->cdnApi->challenge($user, $domain);
-        } catch (Throwable) {
-            return $this->home('cdn')->withErrors('زیردامنه و نشانی عمومی سرور اصلی را بررسی کنید.');
-        }
-        session()->put('edge_proof',['value'=>$value,'origin'=>$data['origin'],'domain'=>$domain,
-            'owner'=>(int)$user->id,'until'=>time()+86400]);
-        return $this->home('cdn');
     }
 
     public function quote(Request $request)
     {
         $user = $this->owner(true);
         session()->forget('edge_quote');
-        $data = $request->validate(['sku'=>'required|in:objects,cdn','label'=>'nullable|string|max:64',
-            'domain'=>'nullable|string|max:238','origin'=>'nullable|ipv4','renew'=>'nullable|integer|min:1']);
+        abort_unless($request->input('sku') === 'objects', 404);
+        $data = $request->validate(['sku'=>'required|in:objects','label'=>'nullable|string|max:64',
+            'renew'=>'nullable|integer|min:1']);
         $renew = isset($data['renew']) ? $this->find($user,(int)$data['renew']) : null;
         $sku = $data['sku'];
         abort_unless(IranEdgeSales::accepting($sku), 404);
@@ -124,13 +104,12 @@ class IranEdgeController extends Controller
             $quote = $this->sales->quote($user,$sku,$data,$renew);
         } catch (Throwable $e) {
             Log::notice('Managed service quote unavailable',['sku'=>$sku,'type'=>get_class($e)]);
-            return $this->home($sku)->withErrors($renew
+            return $this->home()->withErrors($renew
                 ? 'تمدید در هفت روز آخر و پس از تأیید وضعیت سرویس امکان‌پذیر است. مبلغی برداشت نشد.'
-                : ($sku === 'objects' ? 'نام فضا یا ظرفیت قابل تأیید نیست. نام متفاوتی انتخاب کنید یا کمی بعد دوباره تلاش کنید. مبلغی برداشت نشد.'
-                    : 'مالکیت زیردامنه، دسترسی به مقصد یا ظرفیت سرویس تأیید نشد. رکورد TXT را بررسی کنید. مبلغی برداشت نشد.'));
+                : 'نام فضا یا ظرفیت قابل تأیید نیست. نام متفاوتی انتخاب کنید یا کمی بعد دوباره تلاش کنید. مبلغی برداشت نشد.');
         }
         session()->put('edge_quote',['quote'=>$quote,'token'=>bin2hex(random_bytes(16)),'expires'=>time()+300]);
-        return $this->home($sku);
+        return $this->home();
     }
 
     public function pay(Request $request)
@@ -138,9 +117,13 @@ class IranEdgeController extends Controller
         $user = $this->owner(true);
         $valid = $request->validate(['confirm'=>'accepted','token'=>'required|string|size:32']);
         $offer = session('edge_quote');
+        if ($offer && ($offer['quote']['sku'] ?? null) !== 'objects') {
+            session()->forget(['edge_quote', 'edge_proof']);
+            abort(404);
+        }
         if (!$offer || $offer['expires']<=time() || !hash_equals($offer['token'],$valid['token'])
             || $offer['quote']['customer_id'] !== (int)$user->id) {
-            return $this->home('objects')->withErrors('این تأییدیه منقضی یا استفاده شده است. سفارش‌ها را بررسی کنید.');
+            return $this->home()->withErrors('این تأییدیه منقضی یا استفاده شده است. سفارش‌ها را بررسی کنید.');
         }
         session()->forget('edge_quote');
         $sku = $offer['quote']['sku'];
@@ -148,7 +131,7 @@ class IranEdgeController extends Controller
             $order = $this->sales->checkout($user,$offer['quote'],$offer['token']);
         } catch (Throwable $e) {
             Log::warning('Managed checkout not confirmed',['sku'=>$sku,'type'=>get_class($e)]);
-            return $this->home($sku)->withErrors('پرداخت تأیید نشد. پیش از تلاش دوباره، سفارش‌ها و موجودی کیف پول را بررسی کنید.');
+            return $this->home()->withErrors('پرداخت تأیید نشد. پیش از تلاش دوباره، سفارش‌ها و موجودی کیف پول را بررسی کنید.');
         }
         // Only the scheduled worker performs upstream writes, after the debit commits.
         session()->forget('edge_proof');
@@ -161,22 +144,17 @@ class IranEdgeController extends Controller
         $user = $this->owner();
         $row = $this->find($user,$order);
         $files = [];
-        $alias = null;
         $unavailable = false;
         if ($row->usable()) {
             try {
-                if ($row->sku === 'objects') {
-                    $files = $this->storageApi->files($row);
-                    $row->refresh();
-                } else {
-                    $alias = $this->cdnApi->alias($row);
-                }
+                $files = $this->storageApi->files($row);
+                $row->refresh();
             } catch (Throwable) {
                 $unavailable = true;
             }
         }
         return $this->page('account.iran-edge-show', [
-            'order'=>$row,'alias'=>$alias,'files'=>$files,'unavailable'=>$unavailable,
+            'order'=>$row,'files'=>$files,'unavailable'=>$unavailable,
             'renew'=>IranEdgeSales::customerCanPay($user) && $row->usable()
                 && $row->paid_until->lte(now()->addDays(7)) && IranEdgeSales::accepting($row->sku),
         ]);

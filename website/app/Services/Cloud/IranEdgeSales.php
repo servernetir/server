@@ -63,7 +63,8 @@ class IranEdgeSales
 
     public static function accepting(string $sku): bool
     {
-        if (! self::unit($sku) || ($sku === 'objects' && ! self::egress($sku))) {
+        // Storage is the sole retail product here, even with stale CDN environment settings.
+        if ($sku !== 'objects' || ! self::unit($sku) || ! self::egress($sku)) {
             return false;
         }
         $stamp = Cache::get(self::HEARTBEAT);
@@ -297,6 +298,10 @@ class IranEdgeSales
                 if ($this->transition($row, 'refund')?->state === 'refunded_review') {
                     Log::error('Cloud delivery unconfirmed after refund. Verify upstream resource.', ['order' => $row->id]);
                 }
+                return;
+            }
+            // Never provision a retired SKU. The refund path above stays available.
+            if ($row->sku !== 'objects') {
                 return;
             }
             self::check(self::paidClaim($row));

@@ -86,8 +86,7 @@ final class IranEdgePanelTest extends TestCase
         $this->app->instance(IranObjectsApi::class, $storage);
         $cdn = Mockery::mock(IranCdnApi::class);
         $cdn->shouldReceive('ready')->andReturn(true);
-        $cdn->shouldReceive('challenge')->andReturn('sn-test-verification');
-        $cdn->shouldReceive('alias')->andReturn('cdn-ir.servernet.cloud');
+        $cdn->shouldNotReceive('challenge', 'alias', 'preflight', 'create');
         $this->app->instance(IranCdnApi::class, $cdn);
     }
 
@@ -100,6 +99,9 @@ final class IranEdgePanelTest extends TestCase
     {
         self::assertDoesNotMatchRegularExpression('/arvan|آروان|storage\.arvanapis|x-amz-signature/iu', $html);
         self::assertStringNotContainsString(self::PRIVATE_RESOURCE, $html);
+        foreach (['/iran/cdn', 'product=cdn', self::PANEL.'/proof', 'cdn-ir.servernet.cloud', 'value="cdn"'] as $retired) {
+            self::assertStringNotContainsString($retired, $html);
+        }
     }
 
     public static function languages(): array
@@ -107,17 +109,17 @@ final class IranEdgePanelTest extends TestCase
         return [['en'], ['tr'], ['az'], ['fr'], ['ar'], ['ru']];
     }
 
-    public static function services(): array
+    public function test_farsi_guest_sees_only_storage_and_legacy_cdn_link_goes_to_servernet(): void
     {
-        return ['private storage' => [self::OBJECT, 149000], 'cdn' => [self::CDN, 3600000]];
-    }
-
-    public function test_farsi_guest_sees_both_branded_pages_but_no_bill(): void
-    {
-        foreach (['/iran/cloud-storage', '/iran/cdn'] as $url) {
-            $page = $this->get($url)->assertOk()->assertSee('سرورنت');
-            $this->privateHtml($page->getContent());
+        $page = $this->get('/iran/cloud-storage')->assertOk()->assertSee('سرورنت');
+        $this->privateHtml($page->getContent());
+        $this->get('/cloud')->assertOk()->assertSee('/iran/cloud-storage', false)->assertDontSee('/iran/cdn', false);
+        foreach (['menu', 'catalog', 'panel'] as $place) {
+            $links = $this->view('partials.iran-edge-links', ['edgePlace' => $place]);
+            $links->assertSee($place === 'panel' ? self::PANEL : '/iran/cloud-storage', false)
+                ->assertDontSee('/iran/cdn', false)->assertDontSee('product=cdn', false);
         }
+        $this->get('/iran/cdn?product=cdn')->assertStatus(301)->assertRedirect('/cloud/cdn');
         $this->get(self::PANEL)->assertRedirect();
         self::assertSame(0, IranEdgeOrder::count());
         self::assertSame(self::BALANCE, $this->balance());
@@ -153,17 +155,45 @@ final class IranEdgePanelTest extends TestCase
         Http::assertNothingSent();
     }
 
-    #[DataProvider('services')]
-    public function test_session_quote_to_paid_delivery_once_with_real_wallet(array $input, int $unit): void
+    public function test_retired_cdn_cannot_be_sold_even_with_legacy_configuration_and_saved_quote(): void
     {
+        $this->actingAs($this->owner, 'customer');
+        self::assertTrue(IranEdgeSales::accepting('objects'));
+        self::assertFalse(IranEdgeSales::accepting('cdn'));
+        $this->get(self::PANEL.'?product=cdn')->assertRedirect('/cloud/cdn');
+        $this->post(self::PANEL.'/proof', self::CDN)->assertNotFound();
+        $this->post(self::PANEL.'/quote', self::CDN)->assertNotFound()->assertSessionMissing('edge_quote');
+
+        $token = bin2hex(random_bytes(16));
+        $pending = [
+            'token' => $token, 'expires' => time() + 300,
+            'quote' => [
+                'customer_id' => $this->owner->id, 'sku' => 'cdn',
+                'input' => ['domain' => self::CDN['domain'], 'origin' => self::CDN['origin']],
+                'target_key' => hash('sha256', 'cdn:'.self::CDN['domain']),
+                'unit_irt' => 3600000, 'tax_pct' => 10, 'total' => 3960000, 'egress_bytes' => 0,
+                'renew' => null, 'until' => null, 'resource_id' => null,
+            ],
+        ];
+        $this->withSession(['edge_quote' => $pending])->post(self::PANEL.'/pay', [
+            'confirm' => '1', 'token' => $token, 'sku' => 'objects',
+        ])->assertNotFound();
+        $this->artisan('cloud:iran-edge-reconcile')->assertSuccessful();
+        self::assertSame(0, $this->creates);
+        self::assertSame(0, IranEdgeOrder::count());
+        self::assertSame(0, CreditEntry::where('reason', 'cloud_edge')->count());
+        self::assertSame(0, Invoice::count());
+        self::assertSame(self::BALANCE, $this->balance());
+        Http::assertNothingSent();
+    }
+
+    public function test_session_quote_to_paid_delivery_once_with_real_wallet(): void
+    {
+        $input = self::OBJECT;
+        $unit = 149000;
         $this->actingAs($this->owner, 'customer');
         $panel = $this->get(self::PANEL)->assertOk();
         $this->privateHtml($panel->getContent());
-        if ($input['sku'] === 'cdn') {
-            $this->post(self::PANEL.'/proof', $input)->assertSessionHasNoErrors()
-                ->assertSessionHas('edge_proof.value', 'sn-test-verification');
-            $this->get(self::PANEL.'?product=cdn')->assertOk()->assertSee('sn-test-verification');
-        }
         $this->post(self::PANEL.'/quote', $input + ['unit_irt' => 1, 'total' => 1])->assertSessionHasNoErrors()
             ->assertSessionHas('edge_quote');
         $pending = session('edge_quote');
@@ -195,21 +225,16 @@ final class IranEdgePanelTest extends TestCase
         $this->privateHtml($detail->getContent());
         $this->assertStringNotContainsString($order->request_id, $detail->getContent());
         $files = self::PANEL.'/'.$order->id.'/files';
-        if ($order->sku === 'objects') {
-            $contents = "report\0binary";
-            $name = 'فاکتور.pdf';
-            $headers = ['CONTENT_TYPE' => 'application/octet-stream', 'CONTENT_LENGTH' => (string) strlen($contents),
-                'HTTP_X_UPLOAD_NAME' => rawurlencode($name)];
-            $this->app->make(IranObjectsApi::class)->shouldReceive('uploadStream')->once()
-                ->withArgs(fn ($row, $file, $stream, $size) => $row->is($order) && $name === $file
-                    && $size === strlen($contents) && stream_get_contents($stream) === $contents);
-            $this->call('PUT', $files, [], [], [], $headers, $contents)->assertNoContent();
-            $headers['CONTENT_TYPE'] = 'text/html';
-            $this->call('PUT', $files, [], [], [], $headers, $contents)->assertStatus(422);
-        } else {
-            $detail->assertSee('cdn-ir.servernet.cloud');
-            $this->post($files)->assertNotFound();
-        }
+        $contents = "report\0binary";
+        $name = 'فاکتور.pdf';
+        $headers = ['CONTENT_TYPE' => 'application/octet-stream', 'CONTENT_LENGTH' => (string) strlen($contents),
+            'HTTP_X_UPLOAD_NAME' => rawurlencode($name)];
+        $this->app->make(IranObjectsApi::class)->shouldReceive('uploadStream')->once()
+            ->withArgs(fn ($row, $file, $stream, $size) => $row->is($order) && $name === $file
+                && $size === strlen($contents) && stream_get_contents($stream) === $contents);
+        $this->call('PUT', $files, [], [], [], $headers, $contents)->assertNoContent();
+        $headers['CONTENT_TYPE'] = 'text/html';
+        $this->call('PUT', $files, [], [], [], $headers, $contents)->assertStatus(422);
         $other = Customer::create(['status' => 'active', 'locale' => 'fa', 'email' => 'edge-neighbor@example.org',
             'phone' => '09122223344', 'password' => 'synthetic-only']);
         $this->actingAs($other, 'customer')->get(self::PANEL.'/'.$order->id)->assertNotFound();
