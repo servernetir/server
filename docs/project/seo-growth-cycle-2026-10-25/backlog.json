@@ -4438,6 +4438,22 @@
           "Exact Composer metadata, trusted vendor profile, private release-locked backup and runtime/HTTP acceptance remain unverified."
         ],
         "cost": "No purchase or paid activity initiated"
+      },
+      {
+        "run_id": "growth-20261230-0444-owner-round-11",
+        "task_id": null,
+        "base_sha": "567f960187f6da66b2afcd26834b6a1b38c5cf62",
+        "release_pr": 1418,
+        "release_merge": "7e4fec01ee13d42b80fec8a345ccdba111eb36f5",
+        "release": "search-growth-20261230-r2",
+        "completed_at_utc": "2026-12-30T04:59:00Z",
+        "result": "installed_and_verified_live",
+        "production_installed": true,
+        "production_verified": true,
+        "scope": "Knowledge-base articles gain one related product link, and 106 more blog guides map to the product that fits their topic, in seven languages. No numbered backlog task.",
+        "follow_up": "English product names in ru, az, fr and ar, uncached render time, title lengths, app server disk.",
+        "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
+        "rollback": "Attempt rollback, then activate.py --phase before."
       }
     ]
   }
