@@ -171,6 +171,7 @@ import gex_store_scope as gex_store
 import robot_login_scope as robot_login
 import sales_guide_scope as sales_guide
 import parts_rental_scope as parts_rental
+import storage_login_scope as storage_login
 import vps_pair_scope as vps_pair
 import hourly_cards_scope as hourly_cards
 import vps_picker_scope as vps_picker
@@ -503,6 +504,7 @@ PROFILE_NAMES = {
     robot_login.RELEASE: robot_login.RELEASE + '-profile.json',
     sales_guide.RELEASE: sales_guide.RELEASE + '-profile.json',
     parts_rental.RELEASE: parts_rental.RELEASE + '-profile.json',
+    storage_login.RELEASE: storage_login.RELEASE + '-profile.json',
     vps_pair.RELEASE: vps_pair.RELEASE + '-profile.json',
     hourly_cards.RELEASE: hourly_cards.RELEASE + '-profile.json',
     vps_picker.RELEASE: vps_picker.RELEASE + '-profile.json',
@@ -729,6 +731,7 @@ REGULAR_SOURCE_RELEASES = frozenset((*search_growth.ROUNDS, mcp_integrations.REL
                                      robot_login.RELEASE,
                                      sales_guide.RELEASE,
                                      parts_rental.RELEASE,
+                                     storage_login.RELEASE,
                                      vps_pair.RELEASE,
                                      hourly_cards.RELEASE,
                                      vps_picker.RELEASE,
@@ -1080,6 +1083,8 @@ def profile(release=RELEASE):
         require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST), 'invalid_sales_guide_profile')
     if release == parts_rental.RELEASE:
         require(parts_rental.matches(enrolled, parts_rental.PROFILE_DIGEST), 'invalid_parts_rental_profile')
+    if release == storage_login.RELEASE:
+        require(storage_login.matches(enrolled, storage_login.PROFILE_DIGEST), 'invalid_storage_login_profile')
     if release == vps_pair.RELEASE:
         require(vps_pair.matches(enrolled, vps_pair.PROFILE_DIGEST), 'invalid_vps_pair_profile')
     if release == hourly_cards.RELEASE:
@@ -1928,6 +1933,10 @@ def validate_scope(rows, enrolled):
         require(parts_rental.matches(enrolled, parts_rental.PROFILE_DIGEST) and parts_rental.matches(rows, parts_rental.ROWS_DIGEST),
                 'invalid_parts_rental_scope')
         return
+    if release == storage_login.RELEASE:
+        require(storage_login.matches(enrolled, storage_login.PROFILE_DIGEST) and storage_login.matches(rows, storage_login.ROWS_DIGEST),
+                'invalid_storage_login_scope')
+        return
     if release == vps_pair.RELEASE:
         require(vps_pair.matches(enrolled, vps_pair.PROFILE_DIGEST) and vps_pair.matches(rows, vps_pair.ROWS_DIGEST),
                 'invalid_vps_pair_scope')
@@ -2662,6 +2671,9 @@ def validate_metadata(manifest_raw, overlays_raw, enrolled):
     if enrolled['release'] == parts_rental.RELEASE:
         require(parts_rental.matches(overlays, parts_rental.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_parts_rental_overlays')
+    if enrolled['release'] == storage_login.RELEASE:
+        require(storage_login.matches(overlays, storage_login.OVERLAYS_DIGEST)
+                and overlays_raw == canonical(overlays), 'invalid_storage_login_overlays')
     if enrolled['release'] == vps_pair.RELEASE:
         require(vps_pair.matches(overlays, vps_pair.OVERLAYS_DIGEST)
                 and overlays_raw == canonical(overlays), 'invalid_vps_pair_overlays')
