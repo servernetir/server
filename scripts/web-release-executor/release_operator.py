@@ -131,6 +131,7 @@ import iran_storage_scope as iran_storage
 import iran_edge_scope as iran_edge
 import iran_hub_scope as iran_hub
 import iran_offers_scope as iran_offers
+import araz_triage_scope as araz_triage
 import araz_cases_scope as araz_cases
 import araz_queuebrief_scope as araz_queuebrief
 import araz_supervision_scope as araz_supervision
@@ -340,6 +341,7 @@ TRANSACTION_SCOPE_PRECHECK_RELEASES = (*search_growth.ROUNDS, mcp_integrations.R
                                        iran_edge.RELEASE,
                                        iran_hub.RELEASE,
                                        iran_offers.RELEASE,
+                                       araz_triage.RELEASE,
                                        araz_cases.RELEASE,
                                        araz_queuebrief.RELEASE,
                                        araz_supervision.RELEASE,
