@@ -1898,6 +1898,7 @@ def validate_scope(rows, enrolled):
     if release == sales_guide.RELEASE:
         require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST) and sales_guide.matches(rows, sales_guide.ROWS_DIGEST),
                 'invalid_sales_guide_scope')
+        return
     if release == parts_rental.RELEASE:
         require(parts_rental.matches(enrolled, parts_rental.PROFILE_DIGEST) and parts_rental.matches(rows, parts_rental.ROWS_DIGEST),
                 'invalid_parts_rental_scope')

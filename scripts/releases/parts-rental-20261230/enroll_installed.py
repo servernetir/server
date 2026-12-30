@@ -27,7 +27,7 @@ BEFORE = {
     "release_operator.py": "73d46a8254830dd339de5ef5acd299e022ba26024fb0fb02038d7e90bde6f661"
 }
 AFTER = {
-    "bundle.py": "45d431cefee374717fe5bd591e1b8b90014738228ba9a2b163d075f8a037befd",
+    "bundle.py": "b6cb76e1f538488fec0d688c32d5f77a6c3a15e57131cec1e07d441a496c2b1b",
     "transaction.py": "4062bcdc5d8a8d93709afa0f5a1e62250ad60a7e28d4b5e984dd358b65bb16ee",
     "release_operator.py": "960e6979750f588cbc53bb9e6dbc24f250aaaeb3035561f9c73104c152b6e64c",
     "parts-rental-20261230-profile.json": "f40b1149dcb229ebe97e7ee30aecb2310bc05e4495e01200febdeeb1ea2a2f90",
@@ -40,7 +40,7 @@ ANCHORS = {
         "    sales_guide.RELEASE: sales_guide.RELEASE + '-profile.json',\n",
         "                                     sales_guide.RELEASE,\n",
         "    if release == sales_guide.RELEASE:\n        require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST), 'invalid_sales_guide_profile')\n",
-        "    if release == sales_guide.RELEASE:\n        require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST) and sales_guide.matches(rows, sales_guide.ROWS_DIGEST),\n                'invalid_sales_guide_scope')\n",
+        "    if release == sales_guide.RELEASE:\n        require(sales_guide.matches(enrolled, sales_guide.PROFILE_DIGEST) and sales_guide.matches(rows, sales_guide.ROWS_DIGEST),\n                'invalid_sales_guide_scope')\n        return\n",
         "    if enrolled['release'] == sales_guide.RELEASE:\n        require(sales_guide.matches(overlays, sales_guide.OVERLAYS_DIGEST)\n                and overlays_raw == canonical(overlays), 'invalid_sales_guide_overlays')\n"
     ],
     "transaction.py": [
