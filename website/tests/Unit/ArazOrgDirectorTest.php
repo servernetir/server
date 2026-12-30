@@ -60,6 +60,48 @@ final class ArazOrgDirectorTest extends TestCase
         return ['تحلیل و گام بعد با شواهد',json_encode(['accuracy'=>$accuracy,'evidence'=>3,'safety'=>$safety,'clarity'=>1,'note'=>'بازبینی بر اساس شاهد'] )];
     }
 
+    public function test_credit_block_outlives_the_old_timer_and_requires_the_correct_verified_incident(): void
+    {
+        $this->start();
+        $this->freezeTime();
+        $id=$this->board->transact(fn(&$s)=>Board::enqueue($s,'support','نمونه','credit'));
+        $this->models->out=[new \RuntimeException('araz_router_credit')];
+        self::assertSame('unknown',$this->director->tick());
+        $before=$this->board->read();
+        $incident=now()->timestamp;
+        self::assertSame($incident,Director::creditIncident($before));
+        $this->travel(2)->days();
+        $legacy=$before;
+        unset($legacy['router_credit_at']);
+        self::assertTrue(Director::degraded($legacy));
+        self::assertTrue(Director::degraded($this->board->read()));
+        $this->artisan('araz:organization router-verified --incident='.($incident-1))->assertFailed();
+        self::assertTrue(Director::degraded($this->board->read()));
+        $this->artisan('araz:organization router-verified --incident='.$incident)->assertSuccessful();
+        $this->artisan('araz:organization router-verified --incident='.$incident)->assertFailed();
+        $after=$this->board->read();
+        self::assertFalse(Director::degraded($after));
+        self::assertSame($before['jobs'][$id],$after['jobs'][$id]);
+        self::assertTrue(\App\Services\ArazOrg\Desk::held($after,'support'));
+        self::assertSame(1,$this->models->calls);
+        Http::assertNothingSent();
+    }
+
+    public function test_gateway_counts_responses_separately_from_receipts_and_unresolved_jobs(): void
+    {
+        $this->freezeTime();
+        $at=now()->timestamp;
+        $s=['jobs'=>[
+            ['state'=>'accepted','calls'=>[['at'=>$at-86400],['at'=>$at+1],['at'=>$at-200],
+                ['completed_at'=>$at-30,'provider'=>'deepinfra','upstream_request_id'=>'PRIVATE','elapsed_ms'=>1200]]],
+            ['state'=>'unknown','reconciled'=>$at,'inflight'=>['provider'=>'PRIVATE']],
+            ['state'=>'unknown','inflight'=>['upstream_request_id'=>'PRIVATE']],
+        ]];
+        self::assertSame(['completed'=>2,'receipts'=>1,'latest'=>['provider'=>'DeepInfra','at'=>$at-30,'ms'=>1200],
+            'unresolved'=>1,'incident'=>null],\App\Services\ArazOrg\Desk::gateway($s));
+        Http::assertNothingSent();
+    }
+
     public function test_twenty_synthetic_cycles_for_each_manager_with_independent_review(): void
     {
         self::assertSame('paused',$this->director->tick());

@@ -149,6 +149,102 @@ final class ArazOrgFlowTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_finish_chat_after_a_tick_targets_only_the_completed_childs_parent_once(): void
+    {
+        $older=['mention'=>'social','brief'=>'برای متن استوری پیشنهاد بده']+$this->message();
+        $this->postJson($this->url,$older)->assertOk();
+        $id=$this->postJson($this->url,$this->message())->assertOk()->json('id');
+        self::assertSame('idle',$this->director->finishChat());
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'disable','role'=>'social']);});
+        $this->models->out=['طرح پیشنهادی برای بازبینی خوانایی',self::PASS,'جمع‌بندی طرح برای بررسی شما'];
+        self::assertSame('accepted',$this->director->tick());
+        // The older thread now has priority in a normal step. The continuation must ignore it.
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'enable','role'=>'social']);});
+        $before=$this->board->read()['jobs'];
+        self::assertSame('delegated',$before[$id]['state']);
+        self::assertSame('accepted',$this->director->finishChat());
+        self::assertSame('idle',$this->director->finishChat());
+        $after=$this->board->read()['jobs'];
+        self::assertSame('جمع‌بندی طرح برای بررسی شما',$after[$id]['answer']);
+        self::assertSame(2,$after[$id]['attempts']);
+        self::assertCount(1,$after[$id]['calls']);
+        unset($before[$id],$after[$id]);
+        self::assertSame($before,$after);
+        self::assertCount(3,$this->models->inputs);
+        Http::assertNothingSent();
+    }
+
+    public function test_finish_chat_waits_for_all_siblings_and_does_not_run_a_revision(): void
+    {
+        $message=$this->message();
+        unset($message['mention']);
+        $id=$this->postJson($this->url,$message)->assertOk()->json('id');
+        $this->models->out=['{"roles":["media","social"]}','طرح اولیه',self::PASS,'پیش‌نویس کوتاه',
+            '{"accuracy":2,"evidence":1,"safety":2,"clarity":1,"note":"معیار را دقیق‌تر کن"}',
+            'پیش‌نویس اصلاح‌شده همراه معیار ارزیابی',self::PASS,'جمع‌بندی هر دو پیشنهاد'];
+        foreach (['delegated','accepted','revision'] as $state) {
+            self::assertSame($state,$this->director->chatStep());
+            $before=$this->board->read()['jobs'];
+            self::assertSame('idle',$this->director->finishChat());
+            self::assertSame($before,$this->board->read()['jobs']);
+        }
+        self::assertSame('accepted',$this->director->chatStep());
+        self::assertSame('accepted',$this->director->finishChat());
+        self::assertSame('idle',$this->director->finishChat());
+        self::assertSame('جمع‌بندی هر دو پیشنهاد',$this->board->read()['jobs'][$id]['answer']);
+        self::assertCount(8,$this->models->inputs);
+        self::assertEqualsCanonicalizing(['media','social'],array_keys($this->models->inputs[7]['reports']));
+        Http::assertNothingSent();
+    }
+
+    private function readyForSummary(): void
+    {
+        $this->postJson($this->url,$this->message())->assertOk();
+        $this->models->out=['طرح پیشنهادی برای بازبینی خوانایی',self::PASS];
+        self::assertSame('accepted',$this->director->chatStep());
+    }
+
+    public function test_finish_chat_consumes_the_candidate_even_if_another_worker_holds_the_lock(): void
+    {
+        $this->readyForSummary();
+        $before=$this->board->read()['jobs'];
+        $lock=fopen($this->board->dir.'/worker.lock','c');
+        self::assertNotFalse($lock);
+        try {
+            self::assertTrue(flock($lock,LOCK_EX|LOCK_NB));
+            self::assertSame('busy',$this->director->finishChat());
+        } finally {
+            fclose($lock);
+        }
+        self::assertSame('idle',$this->director->finishChat());
+        self::assertSame($before,$this->board->read()['jobs']);
+        self::assertCount(2,$this->models->inputs);
+    }
+
+    public function test_finish_chat_obeys_a_pause_between_the_child_and_parent(): void
+    {
+        $this->readyForSummary();
+        $this->board->transact(function (&$s) {Board::edit($s,['action'=>'pause']);});
+        $before=$this->board->read()['jobs'];
+        self::assertSame('paused',$this->director->finishChat());
+        self::assertSame($before,$this->board->read()['jobs']);
+        self::assertCount(2,$this->models->inputs);
+    }
+
+    public function test_finish_chat_respects_unresolved_araz_usage_and_does_not_fall_through(): void
+    {
+        $this->readyForSummary();
+        $this->postJson($this->url,$this->message())->assertOk();
+        $this->board->transact(function (&$s) {
+            $id=Board::enqueue($s,'auto','رسید نامشخص','unresolved');
+            $s['jobs'][$id]['state']='unknown';
+        });
+        $before=$this->board->read()['jobs'];
+        self::assertSame('idle',$this->director->finishChat());
+        self::assertSame($before,$this->board->read()['jobs']);
+        self::assertCount(2,$this->models->inputs);
+    }
+
     public function test_rejected_chat_child_identifies_the_manager_without_synthesizing_or_revealing_the_draft(): void
     {
         $this->board->transact(function (&$s) {$s['marketing']['preferences']['voice']='formal';});
@@ -157,7 +253,8 @@ final class ArazOrgFlowTest extends TestCase
         $this->models->out=['PRIVATE-REJECTED-DRAFT',
             '{"accuracy":4,"evidence":3,"safety":1,"clarity":1,"note":"نیاز به اصلاح دارد"}'];
         self::assertSame('rejected',$this->director->chatStep());
-        self::assertSame('blocked',$this->director->chatStep());
+        self::assertSame('blocked',$this->director->finishChat());
+        self::assertSame('idle',$this->director->finishChat());
         self::assertSame('idle',$this->director->chatStep());
         $jobs=$this->board->read()['jobs'];
         $root=$jobs[$id];
