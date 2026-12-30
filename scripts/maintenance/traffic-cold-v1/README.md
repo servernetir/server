@@ -1,0 +1,11 @@
+# Private traffic evidence retention
+
+This maintenance job has no database, payment, notification or provider access. Run it as the application account from its private storage operations area. The existing traffic collector continues to write normal files. No live application directory is mounted on the secondary volume.
+
+Only fixed-format JSON snapshots older than seven days by file dates and observation time are candidates. Keep the latest pointer, locks and result files local. Reject unexpected permissions, owners, multiple links, ambiguous paths, wrong mounts and low disk reserves. Never follow a candidate symlink during archiving. Serialize with the existing archive lock.
+
+* In a private directory run `python3 -B test_cold.py`. Install the reviewed cold.py at mode 0600 under ~/.sn-storage-ops/traffic-cold-v1. Configure the private volume.json there with the verified absolute mount and stable device paths. The verified secondary volume must already have the private account directory. Do not commit environment data or reports.
+* Check the plan. Run `python3 -B cold.py pilot` to rehearse moving and restoring three eligible records before enabling apply. For normal maintenance use `python3 -B cold.py apply --limit 512`. The time and file-count limits defer the remaining backlog.
+* Each batch has a compact private local recovery ZIP, a SHA-256 manifest and a private copy on the separate disk. The previous application path resolves to the same bytes via a symlink. The journal and packs are retained locally. A missing external disk makes older links unavailable until it returns or the relevant local bundle is restored.
+* Inspect history.jsonl and the cron result. Run `python3 -B cold.py verify` for the full check. If interrupted after a prepared receipt, inspect the matching pack and any .swap or .recover file before resuming. Preserve all evidence of a conflict.
+* For rollback pause only this cron entry and run `python3 -B cold.py restore --bundle evidence-<timestamp>.zip` for each affected bundle, using its exact receipt name. This recreates regular files even during a secondary disk outage. It does not remove either backup. Verify before re-enabling the job. No expiry policy removes old evidence or recovery ZIPs.
