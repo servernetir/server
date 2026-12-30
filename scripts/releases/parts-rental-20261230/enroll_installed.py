@@ -22,18 +22,18 @@ RELEASE = 'parts-rental-20261230'
 NEW = {RELEASE + '-profile.json', 'parts_rental_scope.py'}
 CHANGED = {'bundle.py', 'transaction.py', 'release_operator.py'}
 BEFORE = {
-    "bundle.py": "0ff86189d83513ceb0259979309563689babc1fab241d04db259a9eda36be000",
-    "transaction.py": "18bce478ad105623d3304edd39fef5e47e2d83c23e154a1cc745dc98f3958a92",
-    "release_operator.py": "37b53d711b22a4443366322e0d6d05e471855ee46f24b45d30af7153dcac554a"
+    "bundle.py": "b8c0f322d93f863d4949c22266cc46b7cbb7bde57c44ada8fba347d78cfee402",
+    "transaction.py": "754194b86de0a7cb88d8986157e7ce056cbd4148ba7ec713eebb3922c204026d",
+    "release_operator.py": "73d46a8254830dd339de5ef5acd299e022ba26024fb0fb02038d7e90bde6f661"
 }
 AFTER = {
-    "bundle.py": "e89aaff3e67f4a3e701e4a4e7b915dca68b831fc3c97ab355a4593e845d54aaf",
-    "transaction.py": "98a9a68c7afbc3627640aa89bbf4fc2d7ea8ca30da63ffcd5e3dc45d991e0477",
-    "release_operator.py": "1de1868a84b4880c886c88960369e1afb15cc07cac5526f7204c9ec940954302",
+    "bundle.py": "45d431cefee374717fe5bd591e1b8b90014738228ba9a2b163d075f8a037befd",
+    "transaction.py": "4062bcdc5d8a8d93709afa0f5a1e62250ad60a7e28d4b5e984dd358b65bb16ee",
+    "release_operator.py": "960e6979750f588cbc53bb9e6dbc24f250aaaeb3035561f9c73104c152b6e64c",
     "parts-rental-20261230-profile.json": "f40b1149dcb229ebe97e7ee30aecb2310bc05e4495e01200febdeeb1ea2a2f90",
     "parts_rental_scope.py": "c0513efd9aa9a3d50a55afc7b0314f312d05ed5879a80f0a7ace85d427a9206b"
 }
-CATALOGUE_SHA256 = "aaf2d996c3dc46b7bc1cd900349ad3238a892f419b1cb2a929d0eb3b358a6d0f"
+CATALOGUE_SHA256 = "24e9851466b2f7c5e6345245ed79e0c40cb5d9c41521f594bb678501f948a64d"
 ANCHORS = {
     "bundle.py": [
         "import sales_guide_scope as sales_guide\n",
@@ -84,7 +84,7 @@ def put(path, data, expected):
 
 def validate_scope(before, after):
     require(isinstance(before, dict) and isinstance(after, dict)
-            and len(before) == 529 and len(after) == len(before) + len(NEW)
+            and len(before) == 531 and len(after) == len(before) + len(NEW)
             and set(after) - set(before) == NEW and set(before) <= set(after),
             'unexpected_enrollment_scope')
     require(sha(json.dumps(before, sort_keys=True, separators=(',', ':')).encode()) == CATALOGUE_SHA256,
