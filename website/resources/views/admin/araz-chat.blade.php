@@ -53,6 +53,11 @@
 #araz-chat .ac-inbox{padding-inline:14px;background:var(--surface)}
 #araz-chat .ac-cards{max-height:300px;overflow:auto;scrollbar-width:thin}
 #araz-chat .ac-case{border-top:1px solid var(--line2);padding:8px 0;font-size:13px}
+#araz-chat [data-scroll="tickets"]{max-height:min(65vh,640px);overscroll-behavior:contain}
+#araz-chat .ac-case .ac-plan{border-inline-start:3px solid var(--tint);padding:5px 10px;margin-block:8px;overflow-wrap:anywhere;line-height:1.9}
+#araz-chat .ac-case .ac-plan summary{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;cursor:pointer}
+#araz-chat .ac-case .ac-plan summary::before{content:'＋';color:var(--tint)}
+#araz-chat .ac-case .ac-plan[open] summary::before{content:'−'}
 #araz-chat .ac-count{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:12px 0}
 #araz-chat .ac-count b{display:block;font-size:21px;line-height:1.55}
 #araz-chat .ac-hot{color:var(--attention)}
@@ -251,6 +256,20 @@
                         <div class="ac-case">
                             <div class="between"><a href="{{ url('/admin/tickets/'.$card['id']) }}">تیکت {{ fa_num($card['id']) }}</a><b>{{ $names[$card['side']] }}</b></div>
                             <small @if($card['side']==='awaiting_team' && in_array($card['priority'],['urgent','high'],true)) class="ac-hot" @endif>اولویت {{ ['urgent'=>'فوری','high'=>'بالا','normal'=>'عادی','low'=>'کم'][$card['priority']] }} · {{ $card['minutes']===null?'زمان نامعلوم':fa_num($card['minutes']).' دقیقه از آخرین پیام' }}</small>
+                            @if(!empty($card['reports']))
+                                <div class="between"><b>مسئول پیگیری · رها</b><small>{{ $card['handoff'] }}</small></div>
+                                <div class="{{ $card['blocked'] ? 'ac-hot' : 'ac-progress' }}">{{ $card['decision'] }}</div>
+                                <small>بازبینی آراز · {{ fa_num($card['done']) }} از {{ fa_num(count($card['reports'])) }} گزارش پذیرفته شد</small>
+                                @foreach($card['reports'] as $report)
+                                    <details class="ac-plan" data-key="case-{{ $card['id'] }}-{{ $loop->index }}">
+                                        <summary><b>{{ $report['name'] }}</b><span>{{ ['waiting'=>'منتظر ارجاع','paused'=>'مدیر متوقف است','unknown'=>'رسید نامعلوم','accepted'=>'پیشنهاد تأیید شد','blocked'=>'نیازمند بررسی','rejected'=>'نیازمند اصلاح'][$report['state']]??$states[$report['state']]??'نامشخص' }}</span></summary>
+                                        <small>{{ $report['task'] }}</small>
+                                        @if($report['answer'])<p>{{ $report['answer'] }}</p>@endif
+                                        @if($report['reason'])<p class="ac-hot">{{ $report['reason'] }}</p>@endif
+                                    </details>
+                                @endforeach
+                                <small>گزارش‌ها پیشنهاد داخلی‌اند. ارسال پاسخ و رفع مشکل جداگانه بررسی می‌شوند.</small>
+                            @endif
                             <p>{{ $card['step'] }}</p>
                         </div>
                     @empty
