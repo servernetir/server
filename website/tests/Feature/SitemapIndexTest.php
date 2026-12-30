@@ -67,6 +67,18 @@ class SitemapIndexTest extends TestCase
         $this->assertSame($full, $union, 'بخش‌ها با نقشهٔ کامل یکی نیستند');
     }
 
+    public function test_public_iran_edge_products_have_only_their_persian_canonical_urls(): void
+    {
+        foreach (['/sitemap.xml', '/sitemaps/products.xml'] as $map) {
+            $urls = $this->locs($this->get($map)->assertOk()->getContent());
+            foreach (['/iran/cloud-storage', '/iran/cdn'] as $path) {
+                $matches = array_values(array_filter($urls, static fn ($url) => str_ends_with($url, $path)));
+                $this->assertSame([url($path)], $matches);
+            }
+            $this->assertStringNotContainsString('/account/iran-cloud', implode("\n", $urls));
+        }
+    }
+
     public function test_unknown_section_is_404(): void
     {
         $this->get('/sitemaps/nope.xml')->assertNotFound();
