@@ -16,6 +16,7 @@ use App\Services\Cloud\IranEdgeGateway;
 use App\Services\Cloud\IranEdgeSales;
 use App\Services\Cloud\IranObjectsApi;
 use App\Services\Finance\Wallet;
+use App\Support\InternationalMarket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -129,7 +130,17 @@ final class IranEdgePanelTest extends TestCase
     #[DataProvider('languages')]
     public function test_only_farsi_accounts_can_see_and_buy_even_on_direct_posts(string $locale): void
     {
-        $this->get('/'.$locale.'/cloud')->assertOk()
+        // Pilot catalogues with incomplete dictionaries are not routed on all deployments.
+        // Check the partial independently even when the shared catalogue is unpublished.
+        app()->setLocale($locale);
+        foreach (['panel','menu','catalog'] as $place) {
+            $this->view('partials.iran-edge-links', ['edgePlace'=>$place])
+                ->assertDontSee('/iran/cloud-storage', false)->assertDontSee('/iran/cdn', false)
+                ->assertDontSee('/account/iran-cloud', false);
+        }
+        $published = in_array($locale, ['en','tr'], true) || InternationalMarket::isPublished($locale)
+            || InternationalMarket::isSharedPageLocale($locale, 'vps');
+        $this->get('/'.$locale.'/cloud')->assertStatus($published ? 200 : 404)
             ->assertDontSee('/iran/cloud-storage', false)->assertDontSee('/iran/cdn', false)
             ->assertDontSee('/account/iran-cloud', false);
         foreach (['/iran/cloud-storage', '/iran/cdn'] as $url) {
