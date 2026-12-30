@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20261230-2103-parts-publication",
-      "task_id": "G26",
-      "base_sha": "a5fa9aa7bed38e0144138452161e5173d436c19a",
-      "started_at_utc": "2026-12-30T21:05:42Z",
-      "lease_expires_at_utc": "2026-12-30T22:05:42Z",
-      "phase": "parts_reviewed_release_activation",
-      "note": "Owner approved registration and publication of the reviewed parts release. Preserve independent profiles and the active route cache, verify both pools and all seven languages."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1104,7 +1096,7 @@
         "id": "G26",
         "priority": "P1",
         "title": "Reduce parts browsing overhead and connect visitors to rental plans",
-        "status": "source_merged_release_verified_waiting_for_profile_enrollment_approval",
+        "status": "parts_comparison_and_rental_choices_verified_live_seven_locales",
         "depends_on": [],
         "acceptance": "Preserve the localized component enquiry and comparison paths, support seven languages and keyboard navigation, verify payload savings and rental destinations."
       }
@@ -4635,6 +4627,54 @@
         "follow_up": "Round 13 install waits for the owner decision.",
         "report": "docs/project/SITE-GROWTH-ROUNDS-2026-12-28.md",
         "rollback": "Not applicable."
+      },
+      {
+        "run_id": "growth-20261230-2103-parts-publication",
+        "task_id": "G26",
+        "base_sha": "a5fa9aa7bed38e0144138452161e5173d436c19a",
+        "started_at_utc": "2026-12-30T21:05:42Z",
+        "lease_expires_at_utc": "2026-12-30T22:05:42Z",
+        "phase": "parts_reviewed_release_activation",
+        "note": "G26 installed and verified. Separate storage guest login fix tested in Git, not installed.",
+        "source_pr": 1435,
+        "source_commit": "0720d0bcb2032669cbc3cf1afd7727c24f17b758",
+        "source_merge": "4e5d1de82045904befab7a954d7030ee6576f506",
+        "manifest_commit": "529c402abf85eb558587db7c2ac069ed77560d5d",
+        "release_pr": 1437,
+        "release_head": "af5e461074fb7cb7884e0e7d27fb3e3cc9036989",
+        "release_merge": "d77b62e85c4079e39af76ab598bcaaab8270ed84",
+        "release": "parts-rental-20261230",
+        "result": "parts_comparison_and_rental_choices_verified_live_seven_locales",
+        "production_installed": true,
+        "production_verified": true,
+        "tests": {
+          "release_workflows": 3,
+          "operator_tests": 814,
+          "retained_profiles_at_install": 308,
+          "files": 14,
+          "views": 6,
+          "private_originals": 6,
+          "additions": 8,
+          "pools": 2,
+          "unchanged_routes": 2847,
+          "locales": 7,
+          "live_component_checks": 49,
+          "live_rental_links": 98,
+          "form_actions": 35,
+          "public_rental_destinations": 28,
+          "localized_copy_and_metadata_pages": 28,
+          "alternate_urls": 196,
+          "storage_order_links_reviewed": 98,
+          "storage_guest_samples": 21,
+          "storage_guest_language_mismatches": 18,
+          "offline_fulfillment_tests": 491,
+          "offline_fulfillment_assertions": 8983,
+          "real_orders_placed": 0
+        },
+        "follow_up": "Separate storage order language fix in PR 1453, companion release draft 1454. Approval pending for that separate scope. Measure Search Console results, consented clicks and successful activations after recrawl.",
+        "rollback": "Keep the original private attempt and capsule. Recheck all current digests and cache state before an operator rollback and before-state activation in both pools.",
+        "private_brain": "not_written_no_authorized_target",
+        "completed_at_utc": "2026-12-30T21:25:44Z"
       }
     ]
   }
