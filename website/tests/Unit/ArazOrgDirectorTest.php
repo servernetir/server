@@ -255,7 +255,7 @@ final class ArazOrgDirectorTest extends TestCase
     public function test_unverified_progress_is_not_an_accepted_customer_commitment(): void
     {
         $m=new \ReflectionMethod(Director::class,'caseChecks');
-        foreach (['تیم در حال بررسی است.','نتیجه به اطلاع شما خواهد رسید.','مشکل موقت بوده است.'] as $s) {
+        foreach (['تیم در حال بررسی است.','نتیجه به اطلاع شما خواهد رسید.','نتیجه را به اطلاع می‌رساند.','مشکل موقت بوده است.'] as $s) {
             $r=$m->invoke(null,"متن مشتری سلام و وقت بخیر. $s بررسی داخلی دریافت محتوا را بسنجید.",
                 ['case_brief'=>'سایت باز نمی‌شود.'],['faithful'=>true]);
             self::assertFalse($r['faithful']);
