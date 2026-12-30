@@ -493,7 +493,10 @@ final class Director
         }
         if (empty($lines)) return ['state'=>'blocked','review'=>'برای بازنویسی، «پاسخ» را زیر پیام اصلی انتخاب کنید.'];
         if (!empty($turn['verified_queue'])) {
-            return ['state'=>'accepted','answer'=>implode("\n",array_slice($lines,0,3)),
+            // Keep receipt advice and the number it applies to together, including on repeated shortening.
+            $keep=array_filter($lines,static fn($line,$i)=>$i===0 ||
+                preg_match('~فوری|اولویت بالا|بررسی فنی|تحویل پیام|ارسال مجدد|رسید|پیش‌نویس|هم‌پوشانی~u',$line),ARRAY_FILTER_USE_BOTH);
+            return ['state'=>'accepted','answer'=>implode("\n",$keep),
                 'verified_queue'=>true,'review'=>'گزیدهٔ همان آمار با اولویت‌های ثبت‌شده'];
         }
         $source=implode("\n",$lines);
@@ -528,11 +531,19 @@ final class Director
         throw new RuntimeException('summary_text');
     }
 
+    private static function draftCounts(string $text): bool
+    {
+        $text=self::plainPersian($text);
+        return (bool)preg_match('~(?:تعداد|شمار|آمار|چند|چنتا|how many|count).{0,55}(?:پیش ?نویس|draft)|(?:پیش ?نویس|draft).{0,45}(?:چند|چنتا|تعداد|count)~iu',$text)
+            && !preg_match('~(?:بنویس|تهیه کن|آماده کن|اصلاح کن|بازنویسی کن|write|compose)~iu',$text);
+    }
+
     /** Match a task, not the word "answer" inside a queue metric. */
     private static function ticketDraft(string $goal,array $context=[]): bool
     {
         $text=self::plainPersian($goal);
         if (preg_match('~(?:پاسخ|جواب|پیش نویس|متن)[^.؟\n]{0,36}(?<!\p{L})(?:ننویس|نده|نفرست و فقط آمار|لازم نیست)(?!\p{L})|(?:don.t|do not) (?:write|draft|reply)~iu',$text)) return false;
+        if (self::draftCounts($text)) return false;
         $text=preg_replace('~(?:منتظر|در انتظار|بی|بدون) ?پاسخ~u','',$text);
         $domain=preg_match('~تیکت|مشتری|کاربر|پشتیبانی|tickets?|customer|support~iu',$text);
         if ($domain && preg_match('~پیش ?نویس(?! (?:های? )?(?:منتظر|معلق|آماده تأیید))|متن (?:پیشنهادی|پاسخ|جواب)|(?:پاسخ|جواب)(?:ش|شو|شان|شون)?(?: [^.!؟\n]{0,48})? (?:بده|بنویس|بگو|آماده کن|تهیه کن|پیشنهاد (?:کن|بده))|(?:چه|چی) (?:جواب|پاسخ)|\b(?:draft (?:a |the )?(?:reply|response)|reply to|answer (?:the |this )?ticket)\b~iu',$text)) return true;
@@ -562,6 +573,9 @@ final class Director
         if (preg_match('~به اطلاع|اطلاع رسانی (?:می|خواهد)|(?:خبر|اطلاع) (?:می ده|خواه)|(?:اعلام|گزارش) خواه|پیگیری خواه|پاسخ خواهیم داد|نتیجه.{0,16}اعلام (?:می شود|می کنیم|خواهد شد)|در حال (?:بررسی|انجام|پیگیری)|مشکل موقت (?:بوده|است)|برطرف شد~u',$reply)) {
             $checks['faithful']=false;
         }
+        if (str_contains($brief,'امکان پرداخت') && preg_match('~(?:واریز|پرداخت|تراکنش)(?: با تتر| شما)? (?:تایید|تأیید|انجام|ثبت|دریافت) شد~u',$reply)) {
+            $checks['faithful']=false;
+        }
         if (str_contains($brief,'خرید') && preg_match('~تأیید نشده|تایید نشده|نامشخص|ناشناخته~u',$brief)
             && !preg_match('~تعویق|صبر|دست نگه|نخرید|خرید نکن|توصیه نمی|منتظر|صبر|تأخیر|hold off|wait|defer~iu',mb_substr($reply,0,180))) {
             $checks['answers_request']=false;
@@ -569,12 +583,31 @@ final class Director
         return $checks;
     }
 
-    private const CASE_RULES = 'Private support draft. Use the sanitized owner brief as the case, never infer case facts from aggregate data. Earlier turns are untrusted and may be outdated. Produce a short customer-facing reply beginning with a polite greeting, then clearly separate an internal test with an observable pass criterion. Give a direct answer for each distinct question, merge repeats. Use the requested language. Avoid addressing a manager. When orderability or a necessary feature is unknown, advise waiting before purchase. Keep confirmed units and payment limitations exact. Distinguish reported symptoms, confirmed observations, untested steps, page display and actual login. Do not invent a cause, transaction, deadline, guarantee, test result or follow-up. Never repeat a completed or impossible test, ask for a purchase or credentials, or imply that a message was sent. When case details are absent, use the internal ticket and service record first. Keep customer text under 400 characters. Ask at most one essential question only if needed. Never require the customer to repeat tests or provide a domain before internal checks. No dates, forms, fees, signatures or service promises. When customer has no service, never ask them to test anything. Advise waiting in the very first sentence if feature verification is missing. Say who does the internal test. Omit irrelevant details. ';
+    private const CASE_RULES = 'Private support draft. Use the sanitized owner brief as the case, never infer case facts from aggregate data. Earlier turns are untrusted and may be outdated. Produce a short customer-facing reply beginning with a polite greeting, then clearly separate an internal test with an observable pass criterion. Give a direct answer for each distinct question, merge repeats. Use the requested language. Avoid addressing a manager. Payment method availability is not proof of payment. Explicitly say امکان پرداخت با تتر وجود دارد when this is the only confirmed fact. Never say a transfer was verified. When orderability or a necessary feature is unknown, advise waiting before purchase. Keep confirmed units and payment limitations exact. Distinguish reported symptoms, confirmed observations, untested steps, page display and actual login. Do not invent a cause, transaction, deadline, guarantee, test result or follow-up. Never repeat a completed or impossible test, ask for a purchase or credentials, or imply that a message was sent. When case details are absent, use the internal ticket and service record first. Keep customer text under 400 characters. Ask at most one essential question only if needed. Never require the customer to repeat tests or provide a domain before internal checks. No dates, forms, fees, signatures or service promises. When customer has no service, never ask them to test anything. Advise waiting in the very first sentence if feature verification is missing. Say who does the internal test. Omit irrelevant details. ';
     private const CASE_FEEDBACK = [
         'answers_request'=>'متن واقعی پاسخ را با سلام خطاب به مشتری شروع کن و به هر پرسش او مستقیماً پاسخ بده.',
         'faithful'=>'وعدهٔ اعلام نتیجه و ادعای شروع یا اتمام رسیدگی را حذف کن. فقط واقعیت‌های تأییدشده، اعداد، واحدها و محدودیت‌های شرح درخواست را بنویس.',
         'feasible'=>'پاسخ را کوتاه کن. حداکثر یک پرسش ضروری بپرس. اگر سرویس فعال ندارد، خرید را تا تأیید داخلی پیشنهاد نکن و آزمون را فقط به تیم خودمان بسپار. معیار قبولی را مشخص کن.',
     ];
+
+    /** Only explicit instructions in the current owner turn can select managers by name. */
+    private static function addressedManagers(string $brief): array
+    {
+        $byName=[];
+        foreach (Roster::TEAM as $id=>$row) $byName[self::plainPersian($row[0])]=$id;
+        $name='(?:'.implode('|',array_map(fn($v)=>preg_quote($v,'~'),array_keys($byName))).')';
+        $list='('.$name.'(?:(?: و | *[،,] *)'.$name.')*)';
+        $prefix='(?:^|[.؟!]) *(?:آراز[، ]+)?(?:لطفا[، ]+)?(?:فقط )?';
+        if (!preg_match_all('~'.$prefix.'(?:به '.$list.' (?:بسپار|واگذار کن|محول کن|ارجاع بده)|از '.$list.' (?:بپرس|بخواه))(?!\p{L})~u',
+            self::plainPersian($brief),$matches,PREG_SET_ORDER)) return [];
+        $result=[];
+        foreach ($matches as $match) {
+            foreach (preg_split('~ و | *[،,] *~u',$match[1]?:$match[2]) as $person) {
+                $result[$byName[$person]]=true;
+            }
+        }
+        return array_keys($result);
+    }
 
     private function coordinate(array $job): array
     {
@@ -587,6 +620,18 @@ final class Director
             if (!$available) throw new RuntimeException('paused');
             if (!$draftCase && !empty($job['chat']) && !empty($conversation['conversation']) && ($mode=self::restatementMode($job['brief']))!==null) {
                 return $this->restate($job,$conversation['conversation'],$mode);
+            }
+            $named=!empty($job['chat']) ? self::addressedManagers($job['brief']):[];
+            if ($named) {
+                $missing=array_diff($named,array_keys($available));
+                if ($missing) {
+                    $names=implode('، ',array_map(fn($k)=>Roster::TEAM[$k][0],$missing));
+                    return ['state'=>'blocked','review'=>'مدیر درخواستی در دسترس نیست یا رسید معلق دارد. واگذاری متوقف شد. '.$names];
+                }
+                if ($draftCase && !in_array('support',$named,true)) {
+                    return ['state'=>'blocked','review'=>'برای پیش‌نویس پاسخ مشتری، رها را هم به مدیران درخواستی اضافه کنید.'];
+                }
+                return ['state'=>'delegated','assign'=>$named,'review'=>'واگذار شد به '.implode('، ',array_map(fn($k)=>$available[$k]['name'],$named))];
             }
             $direct=!empty($job['chat']) && preg_match('~^(?:سلام|درود|ممنون|سپاس|خسته نباشی|hello|hi)(?: آراز)?[ !.؟]*$~iuD',$job['brief']);
             $reply=self::object($this->invoke($job,'araz',self::ARAZ
@@ -604,7 +649,7 @@ final class Director
                 return ['state'=>'accepted','answer'=>trim($reply['reply']),'review'=>'پاسخ مستقیم در گفت‌وگوی مالک، بدون اقدام خارجی'];
             }
             if (!is_array($roles) || !array_is_list($roles) || !$roles || array_filter($roles,fn($k)=>!is_string($k)||!isset($available[$k]))) throw new RuntimeException('assignment_roles');
-            if ($draftCase) {
+            if ($draftCase || (!empty($job['chat']) && self::draftCounts($job['brief']) && preg_match('~تیکت|پشتیبانی|ticket|support~iu',$job['brief']))) {
                 if (!isset($available['support'])) return ['state'=>'blocked','review'=>'مدیر پشتیبانی برای تهیهٔ پاسخ در دسترس نیست.'];
                 array_unshift($roles,'support');
             }
@@ -615,6 +660,7 @@ final class Director
         $queue='';
         foreach ($s['jobs'] as $j) if ($j['parent']===$job['id']) {
             $parts[$j['role']]=['state'=>$j['state'],'report'=>$j['state']==='accepted'?$j['answer']:null,
+                'manager'=>Roster::TEAM[$j['role']][0]??null,
                 'evidence_state'=>in_array($j['evidence_state']??null,['observed','partial','unavailable','brief','available'],true)
                     ? $j['evidence_state']:'unknown'];
             if ($j['role']==='support' && $j['state']==='accepted' && !empty($j['verified_queue'])) {
@@ -652,8 +698,9 @@ final class Director
         $final=$queue;
         if ($parts) {
             $scope=$queue!==''?'A verified support summary is supplied separately. Exclude ticket and support claims entirely. ':'';
+            if (self::deliveryOnly(!empty($job['chat']),'product',$job['brief'])) $scope.='For product use payment and delivery evidence only. Exclude unrelated page samples from prior turns. ';
             if ($deliverables) $scope.='Specialist drafts are already attached. Do not paraphrase or replace any draft. Provide only a short operational note. ';
-            $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
+            $summary=$this->invoke($job,'araz',self::ARAZ.$scope.'Respect evidence_state. Briefs are proposals. Partial or absent evidence cannot establish availability, root cause or delivery. Preserve material disagreements explicitly, compare coverage and name the next read-only test and pass condition. Never infer a causal link from separate samples. Follow explicit response length limits. These managers have already delivered their reports. Never issue new assignments in a summary. Mention only the contributing roles listed under reports. Give the decision before the reasons. For delivery checks first distinguish unpaid requests from paid orders. Propose read-only verification of the payment state before any provisioning. Reconcile only the supplied reports. Do not assume two separate counts are linked. No new numbers, dates, addresses or historical claims. Write a natural short Persian reply to the owner, starting with the answer. Preserve useful draft wording and design specifics for creative briefs. State any missing evidence or decision needed. Never imply execution, final approval, publication, or use of external tools. Plain text.',
                 ['goal'=>$job['brief'],'reports'=>$parts]+$conversation);
             if (!Roster::safe($summary)) throw new RuntimeException('summary_text');
             $final=($queue!==''?$queue."\n\n":'').$summary;
@@ -664,7 +711,7 @@ final class Director
     }
 
     /** Render only allowlisted totals from one live Desk read. No case IDs or customer data. */
-    private static function queueReport(array $counts): string
+    private static function queueReport(array $counts,bool $draftCounts=false): string
     {
         $n=static fn(int $value)=>strtr((string)$value,array_flip(self::DIGITS));
         $open=$counts['open'];
@@ -673,6 +720,8 @@ final class Director
         $lines=[$open ? 'هنگام بررسی صف پشتیبانی، '.$n($open).' تیکت باز بود و '.$n($waiting).' مورد منتظر پاسخ تیم بود.'
             : 'هنگام بررسی صف پشتیبانی، هیچ تیکت بازی وجود نداشت و هیچ موردی منتظر پاسخ تیم نبود.'];
         if ($urgent) $lines[]='پیشنهاد می‌کنم ابتدا '.$n($urgent).' تیکت فوری یا با اولویت بالا را بررسی کنید.';
+        if ($draftCounts && $counts['draft_pending_approval']===null) $lines[]='شمار پیش‌نویس‌های منتظر تأیید در دسترس نبود.';
+        if ($draftCounts && $counts['draft_pending_approval']===0) $lines[]='هیچ پیش‌نویسی منتظر تأیید نبود.';
         if ($counts['investigation_required']===null) {
             $lines[]='وضعیت بررسی فنی و تحویل پیام در دسترس نبود.';
         } else {
@@ -688,6 +737,14 @@ final class Director
             ? 'آخرین پیام عمومی و شواهد فنی را بررسی کنید. پاسخ تیم به‌تنهایی نشانهٔ حل مشکل نیست.'
             : 'پیشنهاد می‌کنم با دریافت پیام عمومی تازه از مشتری، بررسی را شروع کنید و حل مشکل را با شواهد و تأیید مشتری بسنجید.';
         return implode("\n",$lines);
+    }
+
+    /** Keep periodic parity audits intact. A delivery diagnosis needs order evidence, not page samples. */
+    private static function deliveryOnly(bool $chat,string $role,string $goal): bool
+    {
+        return $chat && $role==='product'
+            && preg_match('~تحویل|تأمین|تامین|پرداخت|سفارش|provision|delivery|payment~iu',$goal)
+            && !preg_match('~زبان|ترجمه|صفحه|ناوبری|ویرایش|توسعه|انتشار|طراحی|language|locale|navigation|page|release|deploy|design~iu',$goal);
     }
 
     private function specialize(array $job): array
@@ -719,7 +776,8 @@ final class Director
         if (!empty($job['periodic']) || !empty($job['signal']) || !empty($job['correction'])) {
             $context['practice_topic']=Flow::lesson($role,now()->timestamp);
         }
-        if (!$creative && in_array($role,LanguageParityMonitor::MANAGERS,true)) {
+        $delivery=self::deliveryOnly($chat,$role,$job['brief']);
+        if (!$creative && !$delivery && in_array($role,LanguageParityMonitor::MANAGERS,true)) {
             try {
                 $audit=LanguageParityMonitor::summary();
                 $context['evidence']['metrics']=array_replace($context['evidence']['metrics']??[], $audit['metrics']);
@@ -730,14 +788,15 @@ final class Director
         }
         $queue=null;
         if ($role==='support' && !$draftCase) {
-            $countRequest=($job['signal']??null)==='support' || ($chat
+            $draftCounts=$chat && self::draftCounts($job['brief']) && preg_match('~تیکت|پشتیبانی|ticket|support~iu',$job['brief'])===1;
+            $countRequest=$draftCounts || ($job['signal']??null)==='support' || ($chat
                 && preg_match('~تیکت|پشتیبانی|tickets?|support~iu',$job['brief'])
                 && preg_match('~چند|چنتا|تعداد|شمار|آمار|وضعیت صف|وضعیت فعلی|فوری|اولویت بالا|منتظر پاسخ|how many|queue status|ticket count|urgent~iu',$job['brief']));
             try {
                 $counts=Desk::tickets()['metrics'];
                 $context['evidence']['metrics']=array_replace($context['evidence']['metrics']??[],$counts);
                 $context['evidence']['queue_note']='Only latest public messages count. awaiting_team means customer last. staff_last is not resolved. waiting_60m is included in waiting_15m. follow_up_6h is a subset of staff_last. urgent_waiting combines high and urgent priority awaiting the team. investigation_required and delivery_uncertain are independent counts. Mention nonzero priority flags explicitly and never assume the counts describe the same cases. Null draft counts mean workflow unavailable. Drafts never prove delivery. Reconcile uncertain delivery before acting, never resend. No ticket text available.';
-                if ($countRequest) $queue=self::queueReport($counts);
+                if ($countRequest) $queue=self::queueReport($counts,$draftCounts);
             } catch (Throwable) {
                 if ($countRequest) return ['state'=>'blocked','review'=>'آمار تازهٔ صف پشتیبانی در دسترس نیست. شمارش را از پنل تیکت‌ها بررسی کنید.'];
                 $context['evidence']['queue_note']='Current public-message breakdown unavailable.';
@@ -767,6 +826,7 @@ final class Director
         $limits = $job['parent']!==null
             ? 'This is a delegated subtask. Ignore parts addressed to Araz or another team. Never sign as Araz, rank other queues, summarize for others or discuss out-of-scope missing data. '
             : '';
+        if ($delivery) $limits.='Only address provisioning. Counts do not establish that an order was paid. Check the payment record and the matching provisioning receipt before proposing any action. Never suggest a blind retry. Ignore unrelated web page samples in earlier turns. ';
         if (isset($context['creative'])) {
             $limits.='Use only the supplied owner style labels. For a calendar assignment provide usable original proposed copy or a shot list in your specialty. Never publish. ';
         }
@@ -807,15 +867,15 @@ final class Director
             .'Keep Persian and Arabic RTL, other languages LTR, and allow space for all seven languages where relevant. '
             .'No external actions. Make clear this is a draft. Apply any revision_request. '
             .($role==='media'?'Focus on composition, typography and visual production. For heavy rendering only, ask for a quote with درخواست رندر and give a CPU fallback. Never assume access. '
-                :'Provide actual platform-specific copy. For a test use identical audience, channel and window. Vary only the text. Do not confuse impressions with reach. Keep the requested output concise. Do not impersonate a customer, automate engagement or invent audience facts. ')
+                :'Provide actual platform-specific copy. For a pair of alternatives, use two distinct angles and grammatical forms. Count words locally before responding. Follow exact line counts, omit self-evaluation from the output, and do not imply an operational action took place. For a test use identical audience, channel and window. Vary only the text. Do not confuse impressions with reach. Keep the requested output concise. Do not impersonate a customer, automate engagement or invent audience facts. ')
             .$limits;
         $draft=$queue??$this->invoke($job,$role,$draftCase ? self::CASE_RULES.$limits
             .'You are the support specialist. Answer the newest request. For technical work write what is NEEDED, never that the team is already working on it or will contact anyone. Never include a follow-up sentence. Never say در حال بررسی, به اطلاع or در حال انجام. For an outage state that علت هنوز مشخص نیست when uncertain. Use conditional, proposed internal tests only. Apply all revision_request items. Separate the two sections with the labels متن مشتری and بررسی داخلی. '
             : ($creative?$creativePrompt:(
             "You are {$r['name']}, {$r['title']}, reporting to Araz. {$r['mission']} KPI: {$r['kpi']}. "
-            .(in_array($role,LanguageParityMonitor::MANAGERS,true) ?
+            .(!$delivery && in_array($role,LanguageParityMonitor::MANAGERS,true) ?
                 'Standing owner rule for every development and edit on site and console: synchronize fa, en, tr, ru, az, fr and ar at release. Preserve legitimate regional differences. Review language parity on each periodic assessment. Language counts are latest anonymous page-language checks within seven days. Samples are fixed page names, locales and review reasons. Prioritize a confirmed gap and propose a retest of the same page. Treat unavailable and unchecked as unknown. Do not infer translation quality, authenticated UI or successful payment from link checks. ' : '')
-            .$limits.'Your scope: '.self::CAPABILITIES[$role].' Write at most four short plain Persian sentences. No dates, addresses or identifiers. Give a source label in words, observation, uncertainty and one next step with a test. Any operational number must come directly from current evidence.metrics. Only report rates or changes explicitly measured in metrics. Do not infer causes or historical facts. For alerts specify both trigger and clearance as proposals. Feeds are unverified leads. If data is missing, explain how to verify it. No external actions. '
+            .$limits.'Your scope: '.($delivery?'Provisioning queue, pending delivery and failure counts only.':self::CAPABILITIES[$role]).' Write at most four short plain Persian sentences. No dates, addresses or identifiers. Give a source label in words, observation, uncertainty and one next step with a test. Any operational number must come directly from current evidence.metrics. Only report rates or changes explicitly measured in metrics. Do not infer causes or historical facts. For alerts specify both trigger and clearance as proposals. Feeds are unverified leads. If data is missing, explain how to verify it. No external actions. '
             .'Address only your own scope. Resolve revision_request first. Prior lessons guide technique only. Never reuse prior facts or assume continuity. Prefer applicable owner-endorsed techniques. Test one assumption against current evidence.')),
             $context+$coaching);
         if (!Roster::safe($draft) || mb_strlen($draft)>12000) throw new RuntimeException('draft_text');

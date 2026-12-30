@@ -1,0 +1,3 @@
+# Araz queue summaries
+
+One replacement of Director.php after the supervision release. An explicit assignment by name selects exactly the eligible managers in the current request. A disabled or held role blocks the assignment without substitution. Keep delivery warnings with the counts, preserve deduplicated replies and distinguish asking for draft counts from writing a customer reply. Reject unsupported claims that a payment was received. No change to sending, payment operations, permissions or the chat view. Verify both FPM pools, the owner interface and guest denial. Roll back using the pinned preimage and activate with --phase before.
