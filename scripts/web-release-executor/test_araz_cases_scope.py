@@ -61,7 +61,8 @@ class ArazCaseScopeTest(unittest.TestCase):
         installer = runpy.run_path(str(self.root / 'enroll_installed.py'))
         count = installer['CATALOG_COUNT']
         self.assertGreater(count, len(installer['BEFORE']))
-        self.assertEqual(count, 537)
+        self.assertEqual(count, 541)
+        self.assertEqual(installer['CATALOG_SHA256'], 'c54fa336ecadf4e5f7d59d643c7773e4d7e4a55689ef296fb4472f00dfbac03e')
         self.assertRegex(installer['CATALOG_SHA256'], r'^[0-9a-f]{64}$')
         before = dict(installer['BEFORE'])
         before.update({'example%d.py' % n: 'a'*64 for n in range(count-len(before))})
