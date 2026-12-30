@@ -804,7 +804,8 @@ Schedule::command('dns:reconcile')
 // [managed-dns:end]
 Schedule::command('site:gate --scheduled')
     ->dailyAt('03:00')
-    ->withoutOverlapping(60);
+    ->withoutOverlapping(150)
+    ->runInBackground();
 
 // Hermes owner review; all customer replies require explicit approval.
 \Illuminate\Support\Facades\Schedule::command('hermes:support-review')->everyMinute()->withoutOverlapping(45)->name('hermes:support-review');

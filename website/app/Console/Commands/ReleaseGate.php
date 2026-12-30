@@ -76,6 +76,9 @@ class ReleaseGate extends Command
 
     private const BATCH_SIZE = 32;
     private int $workerPeak = 0;
+    private ?int $deadline = null;
+    private int $pagesChecked = 0;
+    private int $pagesTotal = 0;
 
     public function handle(): int
     {
@@ -95,6 +98,11 @@ class ReleaseGate extends Command
         }
         $monitor = app(\App\Services\MaintenanceReceipt::class);
         $run = $scheduled ? $monitor->start('site_gate') : null;
+        if ($scheduled && $run === null) {
+            $this->error('Scheduled audit already running or unable to claim its receipt.');
+            return self::FAILURE;
+        }
+        $this->pagesChecked = $this->pagesTotal = 0;
         // PHP cannot execute finally after a fatal allocation failure. Reserve a
         // little space to finalize an interrupted parent (e.g. in sitemap generation).
         // MaintenanceReceipt ignores already-finished or superseded run IDs.
@@ -121,14 +129,23 @@ class ReleaseGate extends Command
         $originalCache = config('pagecache.enabled', true);
         $status = self::FAILURE;
         try {
+            if ($scheduled) {
+                $minutes = max(1, (int) config('operations_health.jobs.site_gate.run_limit', 120));
+                $this->deadline = hrtime(true) + $minutes * 60_000_000_000;
+                $this->awaitCapacity();
+            }
             // Audit fresh HTML without filling the disk with every public URL.
             // The small explicit cache contract check below enables it briefly.
             config(['pagecache.enabled' => false]);
             return $status = $this->audit();
         } finally {
+            $this->deadline = null;
             config(['pagecache.enabled' => $originalCache]);
             $peak = max(memory_get_peak_usage(true), $this->workerPeak);
-            $monitor->finish('site_gate', $run, $status === self::SUCCESS, ['peak_memory_bytes' => $peak]);
+            $monitor->finish('site_gate', $run, $status === self::SUCCESS, [
+                'peak_memory_bytes' => $peak,
+                'count' => $this->pagesChecked, 'total' => $this->pagesTotal,
+            ]);
             $reserve = null;
             $this->line(sprintf('site:gate peak memory: %.1f MiB; limit: %s',
                 $peak / (1024 * 1024), ini_get('memory_limit')));
@@ -138,6 +155,23 @@ class ReleaseGate extends Command
                 ini_set('memory_limit', $originalLimit);
             }
         }
+    }
+
+    /** Wait between batches without holding an HTTP worker or skipping pages. */
+    private function awaitCapacity(): void
+    {
+        if ($this->deadline === null) return;
+        $maxLoad = (float) config('operations_health.jobs.site_gate.max_load', 0);
+        $minMiB = (int) config('operations_health.jobs.site_gate.min_available_mib', 0);
+        while (hrtime(true) < $this->deadline) {
+            $load = $maxLoad > 0 && function_exists('sys_getloadavg') ? sys_getloadavg() : false;
+            $info = $minMiB > 0 ? (string) @file_get_contents('/proc/meminfo') : '';
+            $busy = $load && $load[0] >= $maxLoad;
+            $lowMemory = preg_match('/^MemAvailable:\s+(\d+)\s+kB/m', $info, $m) && (int) $m[1] < $minMiB * 1024;
+            if (! $busy && ! $lowMemory) return;
+            sleep(5);
+        }
+        throw new \RuntimeException('Scheduled audit exceeded its time budget. Coverage is incomplete.');
     }
 
     private function audit(): int
@@ -207,7 +241,8 @@ class ReleaseGate extends Command
             $pages = array_slice($pages, 0, $limit);
         }
 
-        $this->info('صفحاتِ sitemap برای رندر: '.count($pages));
+        $this->pagesTotal = count($pages);
+        $this->info('صفحاتِ sitemap برای رندر: '.$this->pagesTotal);
 
         /*
         | RG-DUP-PATH-11 (ممیزی ۷): هیچ URLِ sitemap با الگوی «کدِ کشورِ دوبل»
@@ -406,7 +441,7 @@ class ReleaseGate extends Command
         | sitemap نیست — همان «۶۴ صفحهٔ /order خارج از sitemap». مستثنا: مسیرهای
         | خصوصی/تعاملی، و صفحه‌هایی که خودشان noindex اعلام می‌کنند.
         */
-        $skip = '~^/(en|tr)?/?(account|admin|api|login|register|password|logout|system|report|share|sharing|panel-preview|parts/compare|lookup|tools|webtools|docs/search|sb|payment|blog\?)~';
+        $skip = '~^/(?:(?:fa|en|tr|ru|az|fr|ar)/)?(?:(?:account|admin|api|login|register|password|logout|system|report|share|sharing|panel-preview|parts/compare|lookup|tools|webtools|docs/search|sb|payment)(?:/|$)|blog\?)~';
 
         $paths = array_values(array_filter(array_keys($discovered), fn ($p) => ! preg_match($skip, $p)));
         foreach ($this->batches('links', $paths, $get) as $result) {
@@ -417,6 +452,7 @@ class ReleaseGate extends Command
         }
 
         // ── RG-CACHE-01: بارِ دوم HIT ───────────────────────────────────
+        $this->awaitCapacity();
         config(['pagecache.enabled' => true]);
         try {
             foreach (self::CACHE_SAMPLES as $path) {
@@ -513,11 +549,15 @@ class ReleaseGate extends Command
         // Do not pay for a second application boot when there is nothing to recycle.
         if (count($paths) <= self::BATCH_SIZE
             || (! $this->option('scheduled') && (int) $this->option('limit') > 0)) {
-            yield $this->inspect($mode, $paths, $get);
+            $this->awaitCapacity();
+            $result = $this->inspect($mode, $paths, $get);
+            if ($mode === 'pages') $this->pagesChecked += count($paths);
+            yield $result;
             return;
         }
 
         foreach (array_chunk($paths, self::BATCH_SIZE) as $batch) {
+            $this->awaitCapacity();
             $input = json_encode([$mode, $batch], JSON_THROW_ON_ERROR);
             $args = [PHP_BINARY, '-d', 'memory_limit=384M', base_path('artisan'),
                 'site:gate', '--render-batch', '--no-ansi', '--no-interaction'];
@@ -525,7 +565,8 @@ class ReleaseGate extends Command
             if ($this->getDefinition()->hasOption('env') && is_string($env = $this->option('env')) && $env !== '') {
                 $args[] = '--env='.$env;
             }
-            $child = new Process($args, base_path(), null, $input, 300);
+            $timeout = $this->deadline === null ? 300 : max(1, min(300, ($this->deadline - hrtime(true)) / 1e9));
+            $child = new Process($args, base_path(), null, $input, $timeout);
             if ($child->run() !== 0) {
                 throw new \RuntimeException('Release gate renderer failed for '.$mode.' (exit '.$child->getExitCode().').');
             }
@@ -538,6 +579,7 @@ class ReleaseGate extends Command
                 throw new \RuntimeException('Incomplete release gate renderer response.');
             }
             $this->workerPeak = max($this->workerPeak, $report['peak']);
+            if ($mode === 'pages') $this->pagesChecked += count($batch);
             yield $report['result'];
         }
     }
@@ -567,6 +609,8 @@ class ReleaseGate extends Command
             }
         }
 
+        // This is a disposable renderer. Never change the scheduler or web worker priority.
+        if (function_exists('proc_nice')) @proc_nice(15);
         config(['pagecache.enabled' => false]);
         $result = $this->inspect($mode, $paths, $this->renderer());
         // Raw JSON must never pass through Symfony's console markup formatter.
