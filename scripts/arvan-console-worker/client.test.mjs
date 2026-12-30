@@ -93,9 +93,10 @@ for(const legacy of [true,false]){
   assert.equal(c.calls,0);assert.equal(c.connected,0);assert.equal(c.timerCount,0);
   assert.ok(c.elements.message.textContent);assert.ok(!c.elements.message.textContent.includes('secret'));assert.equal(c.elements.cad.disabled,true);
  });
- test(name+' stalls no longer than fifteen seconds on client dependencies and ignores late completion',async()=>{
+ test(name+' enforces the client load deadline and ignores late completion',async()=>{
   const c=await runClient({legacy,assetsPending:true});assert.equal(c.calls,0);assert.equal(c.assetRequests.length,legacy?9:1);
-  c.tick(15000);await c.completion;
+  c.tick(legacy?40000:15000);await c.completion;
+  if(legacy) assert.match(c.elements.message.textContent,/بارگیری/);
   assert.equal(c.timerCount,0);assert.ok(c.elements.message.textContent);assert.equal(c.connected,0);
   if(legacy)assert.equal(c.removedScripts,9);
   c.finishAssets();for(let i=0;i<32;i++)await Promise.resolve();
@@ -168,4 +169,19 @@ test('provider RFB can translate during construction, handshake and close withou
   assert.ok(label.length>0);
   assert.ok(!label.includes('sensitive detail'));
  }
+});
+
+test('cold legacy downloads can finish after 15s without losing the one-shot launch',async()=>{
+ const c=await runClient({providerI18n:true,assetDelays:[22000]});
+ c.tick(15000);assert.equal(c.calls,0);c.tick(22000);await c.completion;
+ assert.equal(c.connected,1);assert.equal(c.calls,1);
+});
+test('only fixed, public JS assets are preloaded and briefly cacheable',async()=>{
+ const get=path=>handle(new Request('https://vnc.servernet.cloud'+path),{CLIENT_LEGACY:'1'},async()=>new Response('/* fixture */'));
+ const root=await get('/');
+ const paths=[...root.headers.get('Link').matchAll(/<([^>]+)>/g)].map(m=>m[1]);
+ assert.deepEqual(paths,['/console.js',...(await runClient()).assetRequests]);
+ assert.match(root.headers.get('Cache-Control'),/no-store/);
+ for(const path of paths.slice(1))assert.equal((await get(path)).headers.get('Cache-Control'),'private, max-age=300');
+ for(const path of ['/console.js','/socket','/launch'])assert.match((await get(path)).headers.get('Cache-Control'),/no-store/);
 });
