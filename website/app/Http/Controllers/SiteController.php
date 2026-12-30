@@ -538,7 +538,7 @@ class SiteController extends Controller
         }
 
         return match ($segments[0] ?? '') {
-            'vps', 'cloud', 'dedicated', 'hosting', 'gpu', 'domain', 'domains', 'services', 'solutions' => 'products',
+            'vps', 'cloud', 'dedicated', 'hosting', 'gpu', 'domain', 'domains', 'services', 'solutions', 'iran' => 'products',
             'order' => 'orders',
             'blog' => 'blog',
             'docs', 'knowledge' => 'docs',
@@ -606,6 +606,12 @@ class SiteController extends Controller
         };
 
         $add('home');
+        // Public Persian pages only. Account routes and translated aliases are not canonical.
+        foreach (['iran-edge.objects', 'iran-edge.cdn'] as $name) {
+            if (\Illuminate\Support\Facades\Route::has($name)) {
+                $urls[] = ['loc' => route($name), 'lastmod' => null];
+            }
+        }
         foreach (['fa', 'en', 'tr', ...\App\Support\InternationalMarket::PILOT_LOCALES] as $language) {
             $urls[] = ['loc'=>route(($language==='fa' ? '' : $language.'.').'dedicated.auction'), 'lastmod'=>null];
         }
