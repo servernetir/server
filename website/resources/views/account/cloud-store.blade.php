@@ -1304,6 +1304,7 @@
     if (dedicatedTerms) {
       dedicatedTerms.hidden = !dedicatedQuote;
       if (!D.guest) {
+        if (D.cta) D.cta.pay = dedicatedQuote ? D.dedicatedAction : D.ordinaryAction;
         form.querySelectorAll('[data-cvb-action]').forEach(function(label) {
           label.textContent = dedicatedQuote ? D.dedicatedAction : D.ordinaryAction;
         });
