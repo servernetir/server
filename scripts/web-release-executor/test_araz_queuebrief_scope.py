@@ -54,7 +54,7 @@ class ArazQueueBriefScopeTest(unittest.TestCase):
                               and not (line.strip()==b'return' and i and b'invalid_araz_queuebrief_scope' in lines[i-1]))
             self.assertEqual(original, installer['extend'](name, before))
             with self.assertRaises(RuntimeError):
-                installer['extend'](name, before.replace(b'araz_gateway', b'changed_anchor'))
+                installer['extend'](name, before.replace(b'araz_supervision', b'changed_anchor'))
 
     def test_registration_is_bound_to_the_reviewed_catalogue(self):
         import runpy

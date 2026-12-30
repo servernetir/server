@@ -27,9 +27,9 @@ BEFORE = {
     "transaction.py": "8ce62826cb9e040d276a2051329b72875172c7514e45534dfba100fe55e2f88d"
 }
 AFTER = {
-    "bundle.py": "0933d209b95c8d7ef9755f72c4b6365eeba518d667812482624297da8cf36acb",
-    "release_operator.py": "2a04df2b959fe589882ee9b05a0a2b6e2e2679c42469d92c02566b1954f17153",
-    "transaction.py": "ceda332223ae6dd491bb3c943e844159ed86cb753fa91d7e6c4ba588f69c49d1",
+    "bundle.py": "2a757815483388a958331a16d237a75fd8c25daa05dea28b99cb2095ae33623a",
+    "release_operator.py": "476c31c6f41a5dcf639cadf6f33157079b6026edd394158a05ae90691c6ab1e8",
+    "transaction.py": "c2c020c54374633405a4c63ff57a7d33cb385af3db5ce61b9bc58f8ffdefd5bc",
     "araz-queuebrief-20261230-profile.json": "6cf174cb60c1d4c55a083df64576ce48775ec88b9acd75d209fc5d430318aae2",
     "araz_queuebrief_scope.py": "3b4c5a883d09a0dcd519f3d2b16e4306154bc9773c7470c0d6ea28b1c168bf90"
 }
@@ -123,11 +123,11 @@ def extend(name, raw):
     counts=0
     additions=[]
     for i,line in enumerate(lines):
-        if 'araz_gateway' in line and (line.startswith('import ') or line.startswith('    if ') or line.lstrip().startswith('araz_gateway.RELEASE')):
+        if 'araz_supervision' in line and (line.startswith('import ') or line.startswith('    if ') or line.lstrip().startswith('araz_supervision.RELEASE')):
             stop=i+1
             if line.startswith('    if '):
                 while stop<len(lines) and lines[stop].startswith('        '): stop+=1
-            block=''.join(lines[i:stop]).replace('araz_gateway','araz_queuebrief')
+            block=''.join(lines[i:stop]).replace('araz_supervision','araz_queuebrief')
             result.append(block)
             additions.append(block)
             counts+=1
@@ -185,7 +185,7 @@ def main():
     with shared_locks(HOME):
         verify(current, before)
         old_profiles = profiles(current)
-        require('araz-gateway-20261230' in old_profiles and RELEASE not in old_profiles, 'unexpected_existing_profiles')
+        require('araz-supervision-20261230' in old_profiles and RELEASE not in old_profiles, 'unexpected_existing_profiles')
         for name in sorted(set(before) - CHANGED):
             put(stage / name, (current / name).read_bytes(), after[name])
         verify(stage, after)
