@@ -1,0 +1,3 @@
+# Araz case follow-up
+
+Four replacements cover the private support board, routing and review, the work counter and the owner view. Confirm current preimages and route equivalence before installation. Use the reviewed operator, preserve concurrent profiles, and validate both PHP pools, the owner page and anonymous denial. Observe the minute worker and check that a repeated observation adds no duplicate assignments. The owner can inspect partial results even when a review fails. No sending rights, public routes, settings, customer records or financial operations change. For rollback use the recorded attempt, the exact backup and before activation. Keep the private board and usage receipts intact.
