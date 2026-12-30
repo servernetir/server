@@ -253,7 +253,7 @@
                     @if(!empty($r['held']))
                         <p class="feed"><a href="{{ route('admin.araz-org', ['manager'=>$key, 'status'=>'unknown']) }}#ao-jobs">بررسی مصرف نامعلوم</a> · درخواست قبلی تکرار نمی‌شود.</p>
                     @elseif($active && $r['enabled'] && !empty($r['due']))
-                        <p class="muted">نوبت بعد به وقت تهران <bdi dir="ltr">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['due'],'Asia/Tehran')->format('Y-m-d H:i') }}</bdi></p>
+                        <p class="muted">گزارش دوره‌ای بعد به وقت تهران <bdi dir="ltr">{{ \Illuminate\Support\Carbon::createFromTimestamp($r['due'],'Asia/Tehran')->format('Y-m-d H:i') }}</bdi></p>
                     @endif
                     @if($key==='finance')
                         <div id="ao-ledger" class="feed">

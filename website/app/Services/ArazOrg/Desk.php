@@ -38,7 +38,7 @@ final class Desk
     public static function chat(array &$s,array $d): string
     {
         $message=trim($d['brief']);
-        $ref=$d['reply_to']??null;
+        $ref=($d["reply_to"]??null) ?: null;
         $key='chat-'.$d['request_id'];
         if ($old=$s['requests'][$key]??null) {
             $j=$s['jobs'][$old]??[];
@@ -46,7 +46,7 @@ final class Desk
             return $old;
         }
         if (!$s['active'] || self::held($s,'auto') || !array_filter(array_keys(Roster::TEAM),fn($r)=>Board::enabled($s,$r) && !self::held($s,$r))) {
-            throw ValidationException::withMessages(['brief'=>'ابتدا سازمان و حداقل یک مدیر را فعال کنید.']);
+            throw ValidationException::withMessages(['brief'=>'وضعیت فعالیت سازمان، مدیران و رسیدهای معلق را بررسی کنید.']);
         }
         if (!Roster::safe($message) || preg_match('~(?:https?://|[a-z0-9-]+\.(?:ir|com|net|cloud)\b|کوکی|کلید خصوصی|گذرواژه)~iu',$message)) {
             throw ValidationException::withMessages(['brief'=>'متن را بدون مشخصات مشتری، اطلاعات محرمانه یا نشانی وارد کنید.']);
@@ -99,7 +99,7 @@ final class Desk
         $state=[];
         $known=!$rows->contains('author_role','customer');
         $provider=\App\Services\Hermes\HermesSupportState::class;
-        if ($rows->contains('author_role','customer') && class_exists($provider)) {
+        if ($rows->contains('author_role','customer') && (app()->bound($provider) || class_exists($provider))) {
             try { $state=app($provider)->read()['items']??[]; $known=true; } catch (Throwable) { $state=[]; }
         }
         $now=now()->timestamp;

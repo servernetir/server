@@ -143,7 +143,7 @@
         </div>
         <label for="ac-message">پیام به آراز</label>
         <textarea id="ac-message" name="brief" rows="3" required maxlength="800" placeholder="بدون اطلاعات مشتری، نشانی یا مشخصات محرمانه بنویسید…" dir="auto"></textarea>
-        <div class="between"><small data-availability>{{ $desk['chatOpen']?'هر پیام تازه موضوع مستقلی است.':'سازمان یا مدیران متوقف‌اند.' }}</small>
+        <div class="between"><small data-availability>{{ $desk['chatOpen']?'هر پیام تازه موضوع مستقلی است.':'وضعیت توقف مدیران و رسیدهای معلق را بررسی کنید.' }}</small>
             <button type="submit" class="primary" @disabled(!$desk['chatOpen'])>ارسال به آراز</button>
         </div>
         <p class="ac-hint">برای حفظ زمینه از «ادامهٔ گفت‌وگو» استفاده کنید. تا سه پاسخ قبلی همراه پیام به درگاه مدل می‌رود. پردازش هزینه دارد و گزارش‌های پذیرفته‌شده در Brain ثبت می‌شوند. ارسال به مشتری و انتشار محتوا نیاز به تأیید جداگانه دارند.</p>
@@ -177,7 +177,7 @@
     async function refresh(manual=false){
         if(fetching||document.hidden) return;
         const old=find('[data-chat-feed]');
-        if(!manual && (old.contains(document.activeElement)||!window.getSelection().isCollapsed)) return;
+        if(!manual && (old.matches(":focus-within") && document.activeElement.matches("button,a") || !window.getSelection().isCollapsed)) return;
         fetching=true;
         const cancel=new AbortController(), timer=setTimeout(()=>cancel.abort(),12000);
         try{
@@ -197,7 +197,7 @@
             }
             const enabled=next.dataset.enabled==='yes';
             form.querySelector('[type=submit]').disabled=!enabled;
-            find('[data-availability]').textContent=enabled?'برای ارسال، کنترل و اینتر را بزنید.':'سازمان یا مدیران متوقف‌اند.';
+            find('[data-availability]').textContent=enabled?'برای ارسال، کنترل و اینتر را بزنید.':'وضعیت توقف مدیران و رسیدهای معلق را بررسی کنید.';
             sync.textContent='آخرین دریافت · '+new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran'});
         }catch(e){ sync.textContent='دریافت ناموفق بود. صفحه را دوباره باز کنید.'; }
         finally{clearTimeout(timer);fetching=false;}
