@@ -607,7 +607,8 @@ final class Director
         $deliverables=[];
         if (!empty($job['chat'])) foreach ($parts as $role=>$part) {
             if (!(($role==='support' && $draftCase)
-                || (in_array($role,['media','social'],true) && $part['evidence_state']==='brief'))) continue;
+                || (in_array($role,['media','social'],true) && $part['evidence_state']==='brief'
+                    && preg_match('~تیتر|کپشن|شعار|متن نهایی|سناریو|استوری بورد|استوری‌بورد|headline|caption|storyboard|slogan~iu',$job['brief'])))) continue;
             $deliverables[]='پیش‌نویس داخلی از '.Roster::TEAM[$role][0]."\n".$part['report'];
             unset($parts[$role]);
         }
