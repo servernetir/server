@@ -23,8 +23,10 @@ final class ArvanMonitoringHealth
             if (!is_int($approved) || $approved < 946684800 || $approved > $now) {
                 return ['status' => 'unverified', 'reason' => 'central_transport_unavailable'];
             }
-        } catch (Throwable) {
-            return ['status' => 'unverified', 'reason' => 'central_transport_unavailable'];
+        } catch (Throwable $e) {
+            // Do not automatically trust a new socket, even after a planned reboot.
+            return ['status' => 'unverified', 'reason' => 'central_transport_unavailable',
+                'pin_changed' => $e->getMessage() === 'unix_transport_pin_changed'];
         }
         try {
             $run = $this->record(ArvanObservationRegistry::RUN);
@@ -156,7 +158,9 @@ final class ArvanMonitoringHealth
             'target_metrics_unavailable' => 'دادهٔ عامل یا رابط شبکه در جمع‌آورنده موجود نیست',
             'target_metrics_stale' => 'نمونهٔ واقعی جمع‌آورنده کهنه است',
             'source_identity_mismatch' => 'هویت دادهٔ جمع‌آورنده با این سرور تطبیق ندارد',
-            'central_transport_unavailable' => 'اتصال خصوصی پایش تأیید نشده',
+            'central_transport_unavailable' => ! empty($central['pin_changed'])
+                ? 'شناسهٔ سوکت خصوصی عوض شده است. مالک، واحد اجرا و نمونهٔ منطبق را پیش از تأیید مجدد بررسی کنید.'
+                : 'اتصال خصوصی پایش تأیید نشده',
             'central_runner_unavailable' => 'اجرای تازهٔ پایش مرکزی ثبت نشده',
             'central_transport_changed' => 'اتصال پایش هنگام بررسی تغییر کرده',
             'observation_predates_transport_approval' => 'پس از تأیید اتصال، نمونهٔ تازه ثبت نشده',

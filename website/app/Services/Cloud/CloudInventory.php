@@ -28,6 +28,29 @@ class CloudInventory
 {
     public function __construct(private CloudManager $manager) {}
 
+    /** One independent read after a transient fault, never combine snapshots. */
+    private function inventoryRead(CloudProvider $driver, string $slug): array
+    {
+        $start = hrtime(true);
+        try {
+            $first = $driver->listServers();
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            $first = ['ok' => false, 'message' => 'inventory connection timeout', 'servers' => []];
+        }
+        $reason = (string) ($first['message'] ?? '');
+        if (($first['ok'] ?? false) || ! app()->runningInConsole()
+            || ! in_array($slug, ['arvan', 'proxmox', 'hetzner-robot', 'lightnode'], true)
+            || hrtime(true) - $start > 35000000000
+            || preg_match('/401|403|429|token|credential|rate limit|certificate|unauthorized|forbidden|توکن|مجوز|پیکربندی/iu', $reason)
+            || ! preg_match('/timeout|timed? out|connection (?:refused|reset)|cURL error (?:6|7|28)\b|\b50[234]\b|فهرستِ این مناطق خوانده نشد/iu', $reason)) {
+            return $first;
+        }
+        usleep(random_int(350000, 750000));
+        $second = $driver->listServers();
+        return ($second['ok'] ?? false) === true && is_array($second['servers'] ?? null)
+            && blank($second['message'] ?? null) ? $second : $first;
+    }
+
     /**
      * @param  array<int,string>|null  $providers  خالی = همهٔ زیرساخت‌های تنظیم‌شده
      * @return array{
@@ -76,7 +99,14 @@ class CloudInventory
                 continue;
             }
 
-            $res = $driver->listServers();
+            try {
+                $res = $this->inventoryRead($driver, $slug);
+            } catch (\Throwable $failure) {
+                // One broken adapter must not abort checks of the other providers.
+                $checked[] = $slug;
+                $errors[$slug] = 'inventory_exception: '.class_basename($failure);
+                continue;
+            }
             $checked[] = $slug;
 
             if (! ($res['ok'] ?? false)) {

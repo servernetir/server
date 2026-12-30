@@ -245,7 +245,19 @@ class VpsTcCatalog
                 }
                 $checked = ($calculated['ok'] ?? false)
                     ? $money->normalizeQuote($productId, $method, $monthly, $nativeMonthly, $calculated['data'], $custom, $hostname) : null;
-                if ($checked === null || ($checked['configuration_verified'] ?? false) !== true
+                if ($checked === null) {
+                    // A preview discount cannot establish the contractual renewal cost.
+                    // Expose the reason once, without the supplier payload or a price change.
+                    $discount = $calculated['data']['summary']['discount'] ?? null;
+                    if (is_numeric($discount) && is_finite((float) $discount) && (float) $discount > 0) {
+                        try {
+                            ErrorTracker::noteOnce('pricing', 'VPS.TC quote includes a discount. Reconcile renewal terms before sale.',
+                                21600, ['provider' => 'vpstc', 'reason' => 'discount_requires_review'], false);
+                        } catch (\Throwable) {}
+                    }
+                    return null;
+                }
+                if (($checked['configuration_verified'] ?? false) !== true
                     || ! $this->sameAmount($checked['tax_percent'], Setting::get('vpstc_supplier_tax_pct'), true)
                     || ($normalized !== null && $checked['total_amount'] !== $normalized['total_amount'])) { return null; }
                 $normalized = $checked;

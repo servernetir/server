@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        if (! $this->app->bound('db.connector.mariadb')) {
+            $this->app->bind('db.connector.mariadb', \App\Services\ResilientMariaDbConnector::class);
+        }
+
         // Pace only anonymous public crawler GET/HEAD bursts before routing,
         // session creation and catalogue queries consume the shared PHP pool.
         if (in_array(PHP_SAPI, ['fpm-fcgi', 'cgi-fcgi', 'apache2handler', 'litespeed', 'cli-server'], true)

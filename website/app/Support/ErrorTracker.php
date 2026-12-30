@@ -197,6 +197,12 @@ class ErrorTracker
     public static function exception(Throwable $e, ?Request $request): void
     {
         // ۴۰۴ و اعتبارسنجی و احراز هویت خطای سرور نیستند — جدا ثبت می‌شوند
+        // Passport reports rejected bearer tokens before returning a 401. Keep its
+        // audit log intact, without inventing a server failure in the dashboard.
+        if ($request?->is('api/mcp/admin') && $e instanceof \League\OAuth2\Server\Exception\OAuthServerException
+            && $e->getErrorType() === 'access_denied' && $e->getHttpStatusCode() === 401) {
+            return;
+        }
         $status = self::statusOf($e);
 
         if ($status < 500) {

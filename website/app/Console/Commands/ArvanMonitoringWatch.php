@@ -131,7 +131,9 @@ final class ArvanMonitoringWatch extends Command
             File::replace($path, json_encode($state, JSON_THROW_ON_ERROR), 0600);
             if ($bad && $due) {
                 ErrorTracker::note('monitoring', 'Arvan traffic monitoring is missing or stale',
-                    ['affected_count' => count($report['issues'])]);
+                    ['affected_count' => count($report['issues']),
+                        'reasons' => array_count_values($report['issues']),
+                        'central' => $report['central_status'] ?? 'unverified']);
             }
             $this->line(json_encode(['checked' => $report['checked'], 'affected' => count($report['issues']),
                 'notification_attempted' => $due || $recovered], JSON_THROW_ON_ERROR));
