@@ -78,7 +78,7 @@ class BankCardRevealTest extends TestCase
         $this->identity($c);
         $url = "/admin/customers/{$c->id}/national-id/reveal";
         $this->actingAs($this->owner())->get("/admin/customers/{$c->id}")->assertOk()
-            ->assertSee($url, false)->assertSee('نمایش کد ملی')->assertSee('نمایش شماره کارت')
+            ->assertSee($url, false)->assertSee('data-owner-identity', false)->assertDontSee('نمایش کد ملی')->assertSee('نمایش شماره کارت')
             ->assertDontSee('0012345678')->assertDontSee(self::PAN)->assertDontSee('/reveal-card');
         $this->post($url)->assertStatus(406);
         $res = $this->postJson($url)->assertOk()->assertExactJson(['value'=>'0012345678'])->assertSessionMissing('ok');

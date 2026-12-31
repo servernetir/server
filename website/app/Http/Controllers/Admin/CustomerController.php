@@ -483,8 +483,9 @@ class CustomerController extends Controller
             | 🔴 `answered = false` صریح، نه `!answered`.
             | تماسِ در جریان (`null`) از‌دست‌رفته نیست و نباید بجِ قرمز بگیرد.
             */
+            'canAttachNotes' => (bool) $request->user('web')?->isStaff(),
             'notes' => Schema::hasTable('customer_notes')
-                ? \App\Models\CustomerNote::where('customer_id', $customer->id)->with('author')->latest('id')->get()
+                ? \App\Models\CustomerNote::where('customer_id', $customer->id)->with(['author', 'attachments'])->latest('id')->get()
                 : collect(),
             'callsMissed' => Schema::hasTable('phone_calls')
                 ? PhoneCall::where('customer_id', $customer->id)
@@ -810,6 +811,9 @@ class CustomerController extends Controller
         // حذفِ برگشت‌ناپذیر فقط برای مدیر (نه نویسنده) — مثلِ مدیریتِ کاربرانِ پنل
         abort_unless($request->user()->isAdmin(), 403);
 
+        if ($customer->notes()->has('attachments')->exists()) {
+            return back()->withErrors('این پرونده دارای اسناد بایگانی‌شده است و حذف نمی‌شود.');
+        }
         $hasPaid = $customer->invoices()->where('status', 'paid')->exists();
         // اعتبار در هر ارزی (نه فقط تومان) — برای اطمینان از نبودِ سابقهٔ مالی
         $anyCredit = (int) CreditEntry::where('customer_id', $customer->id)->sum('amount');
