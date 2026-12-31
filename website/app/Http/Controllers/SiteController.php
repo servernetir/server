@@ -947,8 +947,14 @@ class SiteController extends Controller
 
         // Also filter late editorial/market entries, independently of the visitor who built this cache.
         return collect(array_column($urls, null, 'loc'))
-            ->reject(fn ($entry) => preg_match('~/(?:en|tr|ru|az|fr|ar)/vps/iran(?:[/?#]|$)~i', $entry['loc']))
+            ->reject(fn ($entry) => self::staysOutOfSitemap($entry['loc']))
             ->values()->all();
+    }
+
+    /** The Persian-only Iran VPS page in other languages, and the noindex parts comparison. */
+    public static function staysOutOfSitemap(string $url): bool
+    {
+        return preg_match('~/(?:(?:en|tr|ru|az|fr|ar)/vps/iran|parts/compare)(?:[/?#]|$)~i', $url) === 1;
     }
 
     /** Cached real registration totals for each TLD's minimum term. */
