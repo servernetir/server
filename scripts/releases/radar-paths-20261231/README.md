@@ -1,0 +1,5 @@
+# Owner Radar maintenance
+
+The private application reads its origin IPv4 from the owner-only file araz-origin in the private Radar directory. Keep that value out of Git. Do not copy entire older views or controllers to an existing deployment. The live owner dashboard has additional local pulse features. Carry only the status rendering changes across that baseline. The report library belongs beside the private CLI reporter, outside the document root.
+
+The route check validates HTTPS and the same-host login redirect. One retry happens only for a failing path. A single failed path is a warning. Existing sample confirmation remains in effect. The report library emits controlled reason codes, deduplicating holds by plan, reason and Tehran day. Any unresolved delivery must be reconciled before another attempt. The view joins only exact target plans. Activation for the gateway and storage requires matching observed runtime evidence. No approval or deployment action is triggered by rendering a row.

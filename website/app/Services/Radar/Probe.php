@@ -108,11 +108,65 @@ final class Probe
             'در ۱۴ روز آخر تمدید خودکار و زنجیرهٔ گواهی را بررسی کن.');
     }
 
+    /** Probe both paths concurrently, never follow authentication redirects. */
+    private function arazEntry(): void
+    {
+        $origin = trim((string)@file_get_contents(Ledger::dir().'/araz-origin'));
+        $direct = filter_var($origin,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4|FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE);
+        $paths = ['Cloudflare'=>null];
+        if ($direct) $paths['مستقیم']=$direct;
+        $results=[];
+        foreach ([6500,5500] as $i=>$budget) {
+            if (!$paths) break;
+            if ($i) usleep(300000);
+            $multi=curl_multi_init();
+            $jobs=[];
+            foreach($paths as $label=>$ip){
+                $h=curl_init('https://araz.servernet.cloud/');
+                curl_setopt_array($h,[CURLOPT_TIMEOUT_MS=>$budget,CURLOPT_CONNECTTIMEOUT_MS=>2800,
+                    CURLOPT_RETURNTRANSFER=>true,CURLOPT_MAXFILESIZE=>65536,CURLOPT_FOLLOWLOCATION=>false,
+                    CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_USERAGENT=>'ServerNetRadar/2',
+                    CURLOPT_PROXY=>'',CURLOPT_RESOLVE=>$ip?["araz.servernet.cloud:443:$ip"]:[]]);
+                curl_multi_add_handle($multi,$h);
+                $jobs[$label]=$h;
+            }
+            do {
+                $rc=curl_multi_exec($multi,$running);
+                if ($running && $rc===CURLM_OK && curl_multi_select($multi,0.2)===-1) usleep(10000);
+            } while($running && $rc===CURLM_OK);
+            $errors=[];
+            while($msg=curl_multi_info_read($multi)) $errors[spl_object_id($msg['handle'])]=$msg['result'];
+            foreach($jobs as $label=>$h){
+                $info=curl_getinfo($h);
+                $code=$info['http_code'];
+                $ms=(int)round($info['total_time']*1000);
+                $err=$errors[spl_object_id($h)]??-1;
+                $dst=parse_url($info['redirect_url']??'');
+                $ok=$err===0 && in_array($code,[301,302,303,307,308],true)
+                    && ($dst['scheme']??'')==='https' && ($dst['host']??'')==='araz.servernet.cloud'
+                    && ($dst['port']??443)===443 && !isset($dst['user']) && ($dst['path']??'')==='/auth/login';
+                $desc=$err?"curl $err":("HTTP $code".($ok?'':' · مسیر نامعتبر'));
+                $results[$label]=[$ok,"$label $desc · $ms ms".($i?' (تکرار)':'')];
+                if($ok)unset($paths[$label]);
+                curl_multi_remove_handle($multi,$h);
+            }
+            curl_multi_close($multi);
+        }
+        $this->add('araz','edge','ورودی پنل آراز',self::entryState(array_column($results,0)),
+            implode(' | ',array_column($results,1)), 'هدایت HTTPS به ورود از آلمان سنجیده می‌شود. هشدار یعنی تنها یک مسیر تأیید شد. پاسخ مدل جداگانه بررسی می‌شود.'.($direct?'':' مقصد مستقیم تنظیم نشده است.'));
+    }
+
+    public static function entryState(array $checks): string
+    {
+        if(count($checks)!==2)return 'unknown';
+        return match(count(array_filter($checks))){2=>'ok',1=>'warn',default=>'down'};
+    }
+
     private function products(): void
     {
+        $this->arazEntry();
         $targets = [
             'storage'=>['فضای ابری Nextcloud','https://storage.servernet.cloud/status.php',null],
-            'araz'=>['ورودی پنل آراز','https://araz.servernet.cloud/','/auth/login'],
             'pbx'=>['ورودی پنل تلفن','https://pbx.servernet.cloud/','/login.php'],
         ];
         foreach ($targets as $id=>[$name,$url,$path]) {

@@ -30,6 +30,13 @@ final class Ledger
                 && ($store['track'][$id]['stable'] ?? 'unknown') !== $r['state'];
             $rows[] = $r;
         }
+        if(function_exists('storage_path')){
+            try{
+                $dir=self::dir();
+                $d=self::read($dir.'/maintenance.json');
+                $rows=self::lifecycle($rows,$d['items']??[],self::read($dir.'/bale-upgrade-results.json'),$now);
+            }catch(\Throwable){/* Keep telemetry readable during receipt outages. */}
+        }
         $age = $now - ($store['at'] ?? 0);
         return ['at'=>$store['at'] ?? null, 'now'=>$now,'stale'=>!$rows || $age < -30 || $age > 185,
             'rows'=>$rows,'events'=>array_slice($store['events'] ?? [],0,60),
@@ -136,6 +143,93 @@ final class Ledger
             $store['queue'] = [];
         }
         return $store;
+    }
+
+    private const HOLD_REASONS=[
+ 'hermes_pending'=>'نسخهٔ مقصد روی دیسک نصب شده، اما فرایند فعال هنوز نسخهٔ مبدأ است. آزمون بازگشت و فعال‌سازی باقی مانده است.',
+ 'hermes_rollback'=>'اجرای نسخهٔ پیشین با کپی دادهٔ مهاجرت‌یافته تأیید نشد.',
+ 'gateway_busy'=>'درگاه هرمس کار فعال دارد و تعویض فرایند به تعویق افتاد.',
+ 'nc_database'=>'بازیابی پایگاه داده و تطبیق جدول‌ها کامل نشده است.',
+ 'nc_file'=>'بازیابی فایل نمونه و تطبیق هش آن کامل نشده است.',
+ 'nc_control'=>'دسترسی مدیریتی معتبر به ماشین نکست‌کلاد برای ارتقا تأیید نشد.',
+ 'nc_apps'=>'سازگاری افزونه‌های فعال با وصلهٔ مقصد تأیید نشده است.',
+ 'nc_media'=>'بستهٔ رسمی وصلهٔ مقصد با امضای معتبر آماده نیست.',
+ 'nc_copy'=>'کپی مستقل و قابل بازیابی داده‌ها و تنظیمات نکست‌کلاد تأیید نشده است.',
+ 'origin'=>'مسیر مستقیم ورودی آراز پس از تکرار تأیید نشد.',
+ 'edge'=>'مسیر عمومی آراز از طریق Cloudflare پس از تکرار تأیید نشد.',
+ 'entry'=>'هیچ‌یک از دو مسیر ورود آراز پس از تکرار تأیید نشد.',
+ 'webhook'=>'ارتباط برگشتی ربات بله سالم نیست.',
+ 'receipt'=>'رسید هرمس با تصمیم‌های فعلی رادار تطابق ندارد.',
+ 'stale'=>'دادهٔ تازه از پایشگر هرمس دریافت نشد.',
+ 'artifact'=>'بسته یا امضای نسخه با اطلاعات تأییدشده مطابقت ندارد.',
+ 'queue'=>'صف پردازش کارهای فعال هنوز تخلیه نشده است.',
+ 'rollback'=>'آزمون بازگشت به نسخهٔ مبدأ موفق نبوده است.',
+ 'restore_vm'=>'آزمون راه‌اندازی نسخهٔ بازیابی‌شده در محیط جدا تکمیل نشده است.',
+ 'test_runtime'=>'اجرای آزمایشی نسخهٔ مقصد با وابستگی‌های همان نسخه تأیید نشد.',
+
+ 'heat'=>'دمای میزبان بالاست. پس از بررسی خنک‌کاری دوباره ارزیابی می‌شود.',
+ 'backup'=>'نسخهٔ پشتیبان مستقل و تازه هنوز تأیید نشده است.',
+ 'restore'=>'آزمون بازیابی کامل نشده است.',
+ 'test'=>'آزمون سازگاری یا سلامت کامل نشده است.',
+ 'load'=>'بار میزبان یا صف‌ها اجازهٔ تغییر امن را نداد.',
+ 'customer'=>'امکان اختلال در سرویس‌های فعال وجود دارد.',
+ 'dependency'=>'یکی از سرویس‌های وابسته آماده نیست.',
+ 'concurrency'=>'عملیات دیگری در جریان است.',
+ 'approval'=>'اعتبار تصمیم یا ارتباط بله نیاز به بررسی دوباره دارد.',
+ 'access'=>'برای اجرای امن، دسترسی یا مسیر بازیابی کافی نیست.',
+ 'drift'=>'نسخه یا بسته از زمان بررسی تغییر کرده است.',
+ 'space'=>'فضای آزاد برای نصب و بازگشت کافی نیست.',
+ 'window'=>'زمان ایمن برای تکمیل کار و بررسی برگشت کافی نبود.',
+ 'runner'=>'مجری آزموده‌شدهٔ این نسخه هنوز آماده نیست.'];
+    public static function lifecycle(array $rows,array $plans,array $reports,int $now): array
+    {
+        $latest=[];
+        foreach($reports as $e){
+            if(!is_array($e)||($e['state']??'')!=='held'||($e['at']??0)>$now)continue;
+            $id=$e['id']??'';
+            if(($latest[$id]['at']??0)<($e['at']??0))$latest[$id]=$e;
+        }
+        foreach($plans as $id=>$item){
+            $p=$item['plan']??[];
+            if(!isset($p[2])||hash('sha256',json_encode($p))!==$id)continue;
+            $byName[$p[0]][]=[$id,$item];
+        }
+        foreach($rows as &$r){
+            $v=$r['installed']??'';
+            if(!$v||$r['state']==='unknown')continue;
+            foreach(array_reverse($byName[$r['id']]??[]) as [$id,$item]){
+                [$k,$from,$to]=$item['plan'];
+                $state=$item['state'];
+                $active=in_array($k,['iran_hermes','distribution_storage'],true)
+                    && $v===$to && $r['at']>=($item['decision']??PHP_INT_MAX);
+                $matches=$v===$from && ($r['target']??'')===$to && $state!=='changed';
+                if(!$matches&&!$active&&!(($state==='done')&&$v===$to))continue;
+                $e=$latest[$id]??[];
+                $why='';
+                $approved=in_array($state,['approved','auto','running','done','rolledback','failed'],true)
+                    || ($active && !empty($item['decision']) && $state==='changed' && !empty($e));
+                $held=in_array($state,['approved','auto'],true)&&($e['at']??0)>=($item['decision']??PHP_INT_MAX);
+                $installed=$state==='done'||$active;
+                if($held){
+                    $why=self::HOLD_REASONS[$e['why']??'']??'علت ثبت نشده است';
+                    $installed=$installed||($k==='iran_hermes'&&($e['why']??'')==='hermes_pending');
+                }
+                $steps=[];
+                if($approved)$steps[]=$state==='auto'?'تأیید شده (خودکار)':'تأیید شده';
+                if($installed)$steps[]='نصب شده';
+                if($active)$steps[]='فعال شده';
+                elseif($held)$steps[]='متوقف شده';
+                elseif($state!=='done')$steps[]=match($state){
+                    'waiting'=>'در انتظار تصمیم','rejected'=>'رد شده','running'=>'در حال اجرا',
+                    'failed'=>'ناموفق','rolledback'=>'بازگشت انجام شد','approved','auto'=>'در انتظار اجرا',
+                    default=>'نامشخص'};
+                $r['maintenance']=['steps'=>$steps,'version'=>$to,'reason'=>$why,
+                    'heldAt'=>$held?$e['at']:null,'active'=>$active];
+                break;
+            }
+        }
+        unset($r);
+        return $rows;
     }
 
     public static function dir(): string

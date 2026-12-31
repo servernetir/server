@@ -46,6 +46,8 @@
 #snr .snr-tools button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 #snr .snr-cols,#snr .snr-item{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,.8fr) minmax(0,1.5fr) 64px 14px;gap:10px;align-items:center;width:100%;padding:11px 18px}
 #snr .snr-cols{padding-block:8px;background:var(--well);color:var(--sub);font-size:12px}
+#snr .snr-name .snr-progress,#snr .snr-hold{white-space:normal;line-height:1.9;margin-top:4px;overflow-wrap:anywhere;color:var(--fg)}
+#snr .snr-hold{border-inline-start:3px solid #d98b22;padding-inline-start:7px;text-align:start}
 #snr .snr-unit{border-top:1px solid var(--line)}
 #snr .snr-item:hover,#snr .snr-item[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 #snr .snr-name b{display:block;color:var(--fg);font-size:13px;font-weight:700;overflow-wrap:anywhere}
@@ -209,7 +211,7 @@ function software(){
 function renderRows(){
  stats();
  const q=normalize(by('query').value),group=by('group').value;
- const found=rows.filter(r=>(group==='all'||group===r.group)&&(!selected||(selected==='issues'?r.state!=='ok':r.state===selected))&&(!q||normalize([r.name,r.metric,groups[r.group],r.id,r.installed,r.target].join(' ')).includes(q)));
+ const found=rows.filter(r=>(group==='all'||group===r.group)&&(!selected||(selected==='issues'?r.state!=='ok':r.state===selected))&&(!q||normalize([r.name,r.metric,groups[r.group],r.id,r.installed,r.target,r.maintenance?.steps?.join(' '),r.maintenance?.reason].join(' ')).includes(q)));
  by('versions').setAttribute('aria-pressed',String(group==='versions'));
  by('count').textContent=f(found.length)+' از '+f(rows.length)+' بررسی';
  by('clear').hidden=!selected&&!q&&group==='all';
@@ -231,6 +233,11 @@ function renderRows(){
    if(r.installed)v.append(el('span','','فعلی '),el('bdi','',r.installed));
    if(r.target&&r.installed!==r.target)v.append(el('span','',r.installed?' · هدف ':'مرجع '),el('bdi','snr-goal',r.target));
    metric.prepend(v);
+  }
+  if(r.maintenance){
+   const m=r.maintenance;
+   name.append(el('small','snr-progress',f(m.version)+' · '+m.steps.join(' · ')));
+   if(m.reason)metric.append(el('div','snr-hold',m.reason+' · '+dt(m.heldAt,'date')));
   }
   b.append(name,tag,metric,time,el('span','snr-arr',open?'⌄':'‹'));unit.append(b);
   b.onclick=()=>{expanded=open?'':r.id;renderRows()};
@@ -255,7 +262,7 @@ function side(id,list){
 }
 function render(){
  const stale=lost||data.stale;
- rows=data.rows.map(r=>stale?{...r,state:'unknown',metric:'دادهٔ تازه دریافت نشد',pending:false,inventory:null,domains:null,installed:null,target:null,hint:'در انتظار دریافت نمونهٔ معتبر'}:r);
+ rows=data.rows.map(r=>stale?{...r,state:'unknown',metric:'دادهٔ تازه دریافت نشد',pending:false,maintenance:null,inventory:null,domains:null,installed:null,target:null,hint:'در انتظار دریافت نمونهٔ معتبر'}:r);
  const rank=r=>r.state==='update'&&r.id==='distribution_storage'?51:r.state==='update'&&r.domains>0?52:order.indexOf(r.state)*50+(['ir_bale','relay','disk','cron','db','web','console'].includes(r.id)?0:r.group==='ops'?10:5);
  rows.sort((a,b)=>rank(a)-rank(b));
  by('mode').textContent=offline?'گزارش ثابت از زیرساخت · فقط برای مدیر':'پنل خصوصی مالک · دریافت خودکار هر ۳۰ ثانیه';
