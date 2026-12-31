@@ -184,7 +184,7 @@ final class Ledger
     public static function lifecycle(array $rows,array $plans,array $reports,int $now): array
     {
         $storage=array_column($rows,null,'id')['storage']??[];
-         $latest=[];
+        $latest=[];
         foreach($reports as $e){
             if(!is_array($e)||($e['state']??'')!=='held'||($e['at']??0)>$now)continue;
             $id=$e['id']??'';
@@ -204,11 +204,11 @@ final class Ledger
                 $observed=in_array($k,['iran_hermes','distribution_storage'],true)
                     && $v===$to && $r['at']>=($item['decision']??PHP_INT_MAX);
                 $active=$observed && ($k==='iran_hermes' || (
-                     ($storage['state']??null)==='ok' && self::fresh($storage,$now)
-                     && ($storage['readyVersion']??null)===$to
-                     && $storage['at']>=max($item['decision']??0,$item['start']??0)
-                 ));
-                 $matches=$v===$from && ($r['target']??'')===$to && $state!=='changed';
+                    ($storage['state']??null)==='ok' && self::fresh($storage,$now)
+                    && ($storage['readyVersion']??null)===$to
+                    && $storage['at']>=max($item['decision']??0,$item['start']??0)
+                ));
+                $matches=$v===$from && ($r['target']??'')===$to && $state!=='changed';
                 if(!$matches&&!$observed&&!(($state==='done')&&$v===$to))continue;
                 $e=$latest[$id]??[];
                 $why='';

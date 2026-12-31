@@ -191,11 +191,11 @@ final class Probe
                     'down'=>'دسترسی ناموفق',default=>'پاسخ نامعتبر'},
                     'وضعیت نصب، حالت نگهداری و نیاز به ارتقای پایگاه داده بررسی می‌شود. انتقال فایل آزمایش نمی‌شود.');
                 // A version string alone is not proof of a completed upgrade.
-                 $version=$d['versionstring']??null;
-                 if($state==='ok' && is_string($version) && preg_match('/^[0-9]+(?:\.[0-9]+){2}$/D',$version)){
-                     $this->rows[$id]['readyVersion']=$version;
-                 }
-             } else {
+                $version=$d['versionstring']??null;
+                if($state==='ok' && is_string($version) && preg_match('/^[0-9]+(?:\.[0-9]+){2}$/D',$version)){
+                    $this->rows[$id]['readyVersion']=$version;
+                }
+            } else {
                 $dst = parse_url($info['redirect_url'] ?? '');
                 $valid = in_array($code,[301,302,303,307,308],true) && ($dst['scheme']??'')==='https'
                     && ($dst['host']??'') === parse_url($url,PHP_URL_HOST) && ($dst['path']??'') === $path;
