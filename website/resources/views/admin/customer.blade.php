@@ -1036,11 +1036,12 @@
         body.focus({preventScroll:true});
       }
       const initialPlaceholder = body.placeholder;
-      document.querySelectorAll('[data-cn-note]').forEach(button => {
-        button.onclick = () => {
-          if (picker.files.length && !confirm('پیوست‌های انتخاب‌شده به این یادداشت منتقل شوند؟')) return;
-          selectNote(button.dataset.cnNote);
-        };
+      // Note cards render after this form. Listen on the document so late cards work too.
+      document.addEventListener('click', event => {
+        const button = event.target.closest('button[data-cn-note]');
+        if (!button) return;
+        if (picker.files.length && !confirm('پیوست‌های انتخاب‌شده به این یادداشت منتقل شوند؟')) return;
+        selectNote(button.dataset.cnNote);
       });
       byId('cancel').onclick = () => {
         if (picker.files.length && !confirm('پیوست‌های انتخاب‌شده کنار گذاشته شوند؟')) return;
