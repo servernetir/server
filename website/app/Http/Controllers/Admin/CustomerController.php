@@ -737,54 +737,63 @@ class CustomerController extends Controller
         return back()->with('ok', 'رمز عبور مشتری تغییر کرد و به او اطلاع داده شد.');
     }
 
-    /**
-     * نمایشِ **یک‌بارهٔ** شمارهٔ کاملِ کارت — فقط برای بازگشتِ وجه.
-     *
-     * ═══ چرا اصلاً وجود دارد ═══
-     *
-     * PANِ کامل در `card_number_enc` هست (به درخواستِ صریحِ کارفرما) ولی
-     * هیچ‌جای رابط نشان داده نمی‌شد. نتیجه‌اش این بود که مدیر برای عودتِ وجه
-     * شماره را نداشت و مجبور شد از مشتری بخواهد دوباره بفرستد — یعنی دادهٔ
-     * حساس از کانالِ ناامن (چت/پیامک) رد شد، دقیقاً برعکسِ چیزی که رمزنگاری
-     * برای آن بود.
-     *
-     * ═══ چرا این‌شکلی و نه یک ستون در جدول ═══
-     *
-     * 🔴 شمارهٔ کارت روی صفحه‌ای که همیشه باز است، با هر اسکرین‌شات و هر
-     * رهگذری پخش می‌شود. پس:
-     *   • فقط با کلیکِ آگاهانه، و فقط همان یک بار در flash
-     *   • فقط مدیر (`admin`)، نه هر کاربرِ پنل
-     *   • در لاگِ فعالیت **ثبت** می‌شود — دیدنِ PAN باید ردِ حسابرسی داشته باشد
-     *   • سقفِ نرخ، تا یک نشستِ لورفته نتواند کلِ جدول را بیرون بکشد
-     *
-     * ⚠️ برای عودتِ وجه معمولاً **شبا** لازم است نه کارت؛ همان‌جا روی صفحه
-     * هست. این دکمه برای موردی است که واقعاً کارت‌به‌کارت لازم شود.
-     */
-    public function revealCard(Request $request, Customer $customer, BankAccount $account): RedirectResponse
+    /** Values never enter the profile HTML, a redirect or the session. */
+    public function revealNationalId(Request $request, Customer $customer): JsonResponse
     {
-        if ((int) $account->customer_id !== (int) $customer->id) {
-            return back()->with('err', 'این حساب بانکی مالِ این مشتری نیست.');
-        }
+        abort_unless(\App\Services\Mcp\AdminAccess::owner($request->user('web')), 403);
 
-        $key = 'reveal-card:'.$request->user()?->id;
+        return $this->disclose($request, $customer, 'national_id_revealed', 'کد ملی', 10,
+            fn () => $customer->identityVerification?->nationalId());
+    }
 
-        if (RateLimiter::tooManyAttempts($key, 10)) {
-            return back()->with('err', 'تعدادِ نمایش زیاد شد؛ چند دقیقه بعد دوباره امتحان کنید.');
-        }
+    /** Both the current and legacy card endpoints use this exact access check. */
+    public function revealCard(Request $request, Customer $customer, BankAccount $account): JsonResponse
+    {
+        abort_unless($request->user('web')?->isAdmin(), 403);
+        abort_unless((int) $account->customer_id === (int) $customer->id, 404);
 
+        return $this->disclose($request, $customer, 'bank_card_revealed', 'شماره کارت بانکی', 16,
+            fn () => str_replace([' ', '-'], '', (string) $account->card_number_enc));
+    }
+
+    private function disclose(Request $request, Customer $customer, string $action, string $label, int $digits, \Closure $read): JsonResponse
+    {
+        abort_unless($request->expectsJson(), 406);
+        $actor = (int) $request->user('web')->getKey();
+        $key = 'customer-disclosure:'.$actor;
+        abort_if(RateLimiter::tooManyAttempts($key, 10), 429);
         RateLimiter::hit($key, 600);
 
-        $pan = (string) ($account->card_number_enc ?? '');
-
-        if ($pan === '') {
-            return back()->with('err', 'شمارهٔ کامل برای این حساب ذخیره نشده — از شبا استفاده کنید.');
+        try {
+            $value = (string) $read();
+        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            $value = '';
+        }
+        if (strlen($value) !== $digits || ! ctype_digit($value)) {
+            return response()->json(['error' => 'unavailable'], 404, ['Cache-Control' => 'private, no-store']);
         }
 
-        ActivityLog::record($customer->id, 'card_revealed',
-            'شمارهٔ کاملِ کارت (بانکِ '.($account->bank_name ?: '؟').' ••••'.$account->card_last4
-            .') برای بازگشتِ وجه نمایش داده شد.', $request, 'staff');
+        // Record access before releasing the value. Never log the value or flash it.
+        $event = ActivityLog::create([
+            'customer_id' => $customer->id,
+            'actor' => 'staff',
+            'action' => $action,
+            'description' => 'مدیر درخواست نمایش '.$label.' را ثبت کرد.',
+            'ip' => $request->ip(),
+        ]);
+        abort_unless($event->exists, 503);
+        // Keep staff identifiers out of customer-facing activity descriptions.
+        \Illuminate\Support\Facades\Log::info('admin.customer.disclosure', [
+            'staff_id' => $actor, 'activity_id' => $event->getKey(), 'action' => $action,
+        ]);
 
-        return back()->with('ok', 'شمارهٔ کارت: '.$pan.'  — این پیام یک‌بارمصرف است.');
+        return response()->json(['value' => $value], 200, [
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'Pragma' => 'no-cache',
+            'X-Robots-Tag' => 'noindex, nofollow, noarchive',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**

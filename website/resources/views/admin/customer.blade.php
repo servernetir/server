@@ -178,7 +178,15 @@
       @if($iv)
         <div><span>نام رسمی</span><b>{{ trim($iv->first_name.' '.$iv->last_name) ?: '—' }}</b></div>
         <div><span>نام پدر</span><b>{{ $iv->father_name ?: '—' }}</b></div>
-        <div><span>کد ملی</span><b dir="ltr">••••• رمزنگاری‌شده</b></div>
+        <div><span>کد ملی</span>
+          @if(blank($iv->getRawOriginal('national_id_enc')))
+            <b>ثبت نشده</b>
+          @elseif(\App\Services\Mcp\AdminAccess::owner(auth('web')->user()))
+            <button type="button" class="ad-btn sm" data-detail-url="/admin/customers/{{ $c->id }}/national-id/reveal" data-detail-title="کد ملی">نمایش کد ملی</button>
+          @else
+            <b>محافظت‌شده</b>
+          @endif
+        </div>
         {{-- ⚠️ ستون `date` کست شده، پس چاپِ مستقیمش «۱۳۶۹-۱۱-۰۳ 00:00:00» می‌داد —
              ساعتِ بی‌معنی روی تاریخِ تولد. مقدار از قبل شمسی است، فقط بریده می‌شود. --}}
         <div><span>تاریخ تولد</span><b dir="ltr">{{ $iv->birth_date ? substr((string) $iv->birth_date, 0, 10) : '—' }}</b></div>
@@ -215,28 +223,106 @@
     <tbody>
       @foreach($c->bankAccounts as $b)
       <tr>
-        <td>{{ $b->bank_name ?: '—' }} <small style="color:var(--dim)" dir="ltr">{{ $b->maskedCard() }}</small>
-          @if(auth()->user()->isAdmin() && filled($b->getRawOriginal('card_number_enc')))
-            <form method="post" action="/admin/customers/{{ $c->id }}/bank-accounts/{{ $b->id }}/reveal" target="_blank" style="display:inline">@csrf<button class="btn btn-glass" type="submit">نمایش کامل</button></form>
-          @endif</td>
+        <td>{{ $b->bank_name ?: '—' }} <small dir="ltr" style="color:var(--dim)">{{ $b->maskedCard() }}</small></td>
         <td dir="ltr" style="color:var(--muted)">{{ $b->iban ?: '—' }}</td>
         <td>{{ $b->owner_name ?: '—' }} @if($b->name_matched)<i style="color:#34d399">✓</i>@endif</td>
         <td><span class="ad-badge {{ $b->status === 'verified' ? 'pub' : 'draft' }}">{{ $b->status === 'verified' ? 'تأییدشده' : $b->status }}</span></td>
-        {{-- ⚠️ عودتِ وجه معمولاً با **شبا** انجام می‌شود که همین کنار هست؛ این
-             دکمه برای موردی است که واقعاً کارت‌به‌کارت لازم شود. نمایش
-             یک‌بارمصرف است و در لاگِ فعالیت ثبت می‌شود. --}}
         <td>
-          <form method="post" action="{{ url('/admin/customers/'.$c->id.'/bank/'.$b->id.'/reveal-card') }}"
-                data-confirm="شمارهٔ کاملِ کارت نمایش داده شود؟ این کار در لاگِ فعالیت ثبت می‌شود.">
-            @csrf
-            <button class="ad-btn sm">نمایش شمارهٔ کارت</button>
-          </form>
+          @if(blank($b->getRawOriginal('card_number_enc')))
+            <small>شمارهٔ کامل ذخیره نشده است</small>
+          @elseif(auth('web')->user()->isAdmin())
+            <button type="button" class="ad-btn sm" data-detail-url="/admin/customers/{{ $c->id }}/bank-accounts/{{ $b->id }}/reveal" data-detail-title="شماره کارت">نمایش شماره کارت</button>
+          @endif
         </td>
       </tr>
       @endforeach
     </tbody>
   </table>
 </div>
+@elseif(auth('web')->user()->isAdmin())
+<div class="ad-panel">
+  <div class="ad-panel-h"><h3>حساب‌های بانکی</h3></div>
+  <p class="sn-empty" style="text-align:start;margin:0">این مشتری کارت بانکی ثبت نکرده است. شمارهٔ پوشیده‌ای که درگاه پرداخت می‌فرستد، برای نمایش کامل کافی نیست.</p>
+</div>
+@endif
+
+@if(auth('web')->user()->isAdmin())
+<dialog id="customer-detail" aria-labelledby="customer-detail-label" aria-describedby="customer-detail-note">
+  <h3 id="customer-detail-label"></h3>
+  <p id="customer-detail-note">این مشاهده ثبت می‌شود. شماره پس از ۳۰ ثانیه یا خروج از این صفحه پنهان می‌شود.</p>
+  <div role="status" id="customer-detail-result"></div>
+  <button type="button" class="ad-btn" autofocus>بستن</button>
+</dialog>
+<style>
+#customer-detail{box-sizing:border-box;width:min(94vw,420px);border:1px solid var(--line);border-radius:18px;background:var(--surface,#121e30);color:var(--text);padding:24px;text-align:center;box-shadow:0 16px 70px #0005}
+#customer-detail::backdrop{background:#030712b8}
+#customer-detail h3{margin:0;font-size:18px}
+#customer-detail p{color:var(--muted);font-size:13px;line-height:1.9;margin:12px 0}
+#customer-detail-result{padding:16px 6px;border-radius:10px;background:var(--surface2);margin:14px 0 20px;overflow-wrap:anywhere}
+#customer-detail-result[dir=ltr]{font:700 clamp(16px,5vw,25px)/1.5 monospace;user-select:all;unicode-bidi:isolate}
+@media print{#customer-detail{display:none!important}}
+</style>
+<script>
+(() => {
+  const box = document.getElementById('customer-detail');
+  const result = document.getElementById('customer-detail-result');
+  let active, timer;
+  function hide() {
+    active?.abort();
+    active = null;
+    clearTimeout(timer);
+    result.textContent = '';
+    result.removeAttribute('dir');
+    if (box.open) box.close();
+  }
+  box.querySelector('button').addEventListener('click', hide);
+  box.addEventListener('cancel', hide);
+  box.addEventListener('click', e => {
+    if (e.target !== box) return;
+    const rect = box.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) hide();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
+  window.addEventListener('pagehide', hide);
+  document.querySelectorAll('[data-detail-url]').forEach(button => {
+    button.addEventListener('click', async () => {
+      hide();
+      const request = active = new AbortController();
+      document.getElementById('customer-detail-label').textContent = button.dataset.detailTitle;
+      result.textContent = 'در حال دریافت…';
+      box.showModal();
+      timer = setTimeout(hide, 30000);
+      try {
+        const response = await fetch(button.dataset.detailUrl, {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store', mode: 'same-origin',
+          signal: request.signal, redirect: 'error',
+          headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content}
+        });
+        if (active !== request) return;
+        if (!response.ok) {
+          result.textContent = ({
+            403: 'این حساب اجازهٔ مشاهده ندارد.',
+            404: 'شمارهٔ کامل در دسترس نیست.',
+            419: 'صفحه را تازه کنید و دوباره وارد شوید.',
+            429: 'سقف دفعات نمایش پر شده است. چند دقیقهٔ دیگر تلاش کنید.'
+          })[response.status] || 'دریافت اطلاعات ممکن نشد. دوباره تلاش کنید.';
+          return;
+        }
+        const {value} = await response.json();
+        if (active !== request || !box.open || document.hidden) return;
+        const isCard = button.dataset.detailUrl.includes('/bank-accounts/');
+        if (typeof value !== 'string' || !(isCard ? /^[0-9]{16}$/ : /^[0-9]{10}$/).test(value)) throw Error();
+        result.dir = 'ltr';
+        result.textContent = isCard ? value.match(/.{4}/g).join(' ') : value;
+        clearTimeout(timer);
+        timer = setTimeout(hide, 30000);
+      } catch {
+        if (active === request) result.textContent = 'دریافت اطلاعات ممکن نشد. صفحه را تازه کنید.';
+      }
+    });
+  });
+})();
+</script>
 @endif
 
 </div>{{-- /pane account (بخشِ اولش) --}}
