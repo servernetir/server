@@ -28,6 +28,17 @@ class SitemapCacheTest extends TestCase
         $this->get('/sitemap-index.xml')->assertOk()->assertSee('/sitemaps/products.xml', false);
     }
 
+    public function test_noindex_comparison_and_foreign_iran_pages_stay_out(): void
+    {
+        foreach (['/parts/compare', '/ru/parts/compare', '/ar/parts/compare?parts=a', '/fr/vps/iran'] as $path) {
+            $this->assertTrue(\App\Http\Controllers\SiteController::staysOutOfSitemap('https://servernet.cloud'.$path), $path);
+        }
+        foreach (['/vps/iran', '/ru/parts', '/ru/parts/cpu', '/parts/cpu/compare-kit', '/en/vps/germany', '/ru/ai/compare'] as $path) {
+            $this->assertFalse(\App\Http\Controllers\SiteController::staysOutOfSitemap('https://servernet.cloud'.$path), $path);
+        }
+        $this->assertStringNotContainsString('/parts/compare<', $this->get('/sitemap.xml')->assertOk()->getContent());
+    }
+
     public function test_the_list_is_rebuilt_after_ten_minutes_and_survives_bad_storage(): void
     {
         $builds = 0;
