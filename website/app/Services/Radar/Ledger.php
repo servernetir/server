@@ -183,7 +183,8 @@ final class Ledger
  'runner'=>'مجری آزموده‌شدهٔ این نسخه هنوز آماده نیست.'];
     public static function lifecycle(array $rows,array $plans,array $reports,int $now): array
     {
-        $latest=[];
+        $storage=array_column($rows,null,'id')['storage']??[];
+         $latest=[];
         foreach($reports as $e){
             if(!is_array($e)||($e['state']??'')!=='held'||($e['at']??0)>$now)continue;
             $id=$e['id']??'';
@@ -200,17 +201,22 @@ final class Ledger
             foreach(array_reverse($byName[$r['id']]??[]) as [$id,$item]){
                 [$k,$from,$to]=$item['plan'];
                 $state=$item['state'];
-                $active=in_array($k,['iran_hermes','distribution_storage'],true)
+                $observed=in_array($k,['iran_hermes','distribution_storage'],true)
                     && $v===$to && $r['at']>=($item['decision']??PHP_INT_MAX);
-                $matches=$v===$from && ($r['target']??'')===$to && $state!=='changed';
-                if(!$matches&&!$active&&!(($state==='done')&&$v===$to))continue;
+                $active=$observed && ($k==='iran_hermes' || (
+                     ($storage['state']??null)==='ok' && self::fresh($storage,$now)
+                     && ($storage['readyVersion']??null)===$to
+                     && $storage['at']>=max($item['decision']??0,$item['start']??0)
+                 ));
+                 $matches=$v===$from && ($r['target']??'')===$to && $state!=='changed';
+                if(!$matches&&!$observed&&!(($state==='done')&&$v===$to))continue;
                 $e=$latest[$id]??[];
                 $why='';
                 $approved=in_array($state,['approved','auto','running','done','rolledback','failed'],true)
                     || ($active && !empty($item['decision']) && $state==='changed' && !empty($e));
                 $held=in_array($state,['approved','auto'],true)&&($e['at']??0)>=($item['decision']??PHP_INT_MAX);
-                $installed=$state==='done'||$active;
-                if($held){
+                $installed=$state==='done'||$observed;
+                if($held&&!$observed){
                     $why=self::HOLD_REASONS[$e['why']??'']??'علت ثبت نشده است';
                     $installed=$installed||($k==='iran_hermes'&&($e['why']??'')==='hermes_pending');
                 }
@@ -218,13 +224,14 @@ final class Ledger
                 if($approved)$steps[]=$state==='auto'?'تأیید شده (خودکار)':'تأیید شده';
                 if($installed)$steps[]='نصب شده';
                 if($active)$steps[]='فعال شده';
+                elseif($observed)$steps[]='در انتظار تأیید سلامت';
                 elseif($held)$steps[]='متوقف شده';
                 elseif($state!=='done')$steps[]=match($state){
                     'waiting'=>'در انتظار تصمیم','rejected'=>'رد شده','running'=>'در حال اجرا',
                     'failed'=>'ناموفق','rolledback'=>'بازگشت انجام شد','approved','auto'=>'در انتظار اجرا',
                     default=>'نامشخص'};
                 $r['maintenance']=['steps'=>$steps,'version'=>$to,'reason'=>$why,
-                    'heldAt'=>$held?$e['at']:null,'active'=>$active];
+                    'heldAt'=>$held&&!$observed?$e['at']:null,'active'=>$active];
                 break;
             }
         }

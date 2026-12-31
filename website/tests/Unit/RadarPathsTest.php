@@ -32,4 +32,19 @@ final class RadarPathsTest extends TestCase
         self::assertEmpty($f('approved',[$e],['state'=>'unknown']+$r));
         self::assertTrue($f('changed',[$e],['installed'=>$p[2],'state'=>'ok']+$r)['active']);
     }
+
+    public function test_storage_needs_a_matching_fresh_ready_status_after_start(): void
+    {
+        $p=['distribution_storage','32.0.6','32.0.15'];
+        $id=hash('sha256',json_encode($p));
+        $r=['id'=>$p[0],'state'=>'ok','installed'=>$p[2],'at'=>100];
+        $s=['id'=>'storage','state'=>'ok','readyVersion'=>$p[2],'ttl'=>185,'at'=>101];
+        $items=[$id=>['plan'=>$p,'state'=>'running','decision'=>80,'start'=>90]];
+        $f=fn($check,$now=102)=>Ledger::lifecycle([$r,$check],$items,[],$now)[0]['maintenance'];
+        foreach([['state'=>'warn'],['state'=>'update'],['readyVersion'=>'32.0.6'],['at'=>88],['readyVersion'=>null]] as $bad){
+            self::assertFalse($f($bad+$s)['active']);
+        }
+        self::assertFalse($f($s,300)['active']);
+        self::assertTrue($f($s)['active']);
+    }
 }
