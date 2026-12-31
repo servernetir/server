@@ -3180,6 +3180,8 @@ Route::prefix('admin')->group(function () {
         | نمایشِ یک‌بارهٔ شمارهٔ کاملِ کارت — فقط `admin`، نه هر کاربرِ پنل.
         | دیدنِ PAN در لاگِ فعالیت ثبت می‌شود و سقفِ نرخ دارد.
         */
+        Route::post('/customers/{customer}/national-id/reveal',
+            [\App\Http\Controllers\Admin\CustomerController::class, 'revealNationalId'])->middleware(['admin', 'throttle:10,1']);
         Route::post('/customers/{customer}/bank/{account}/reveal-card',
             [\App\Http\Controllers\Admin\CustomerController::class, 'revealCard'])->middleware('admin');
         // تنظیمِ دستیِ کیفِ پول (افزایش/کاهش با توضیحِ اجباری) — دفتر افزودنی است

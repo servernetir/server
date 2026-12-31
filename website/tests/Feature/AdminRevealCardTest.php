@@ -69,9 +69,9 @@ class AdminRevealCardTest extends TestCase
         $c = $this->customerWithCard();
 
         $this->actingAs($this->admin())
-            ->post($this->url($c))
-            ->assertRedirect()
-            ->assertSessionHas('ok', fn ($m) => str_contains((string) $m, self::PAN));
+            ->postJson($this->url($c))
+            ->assertOk()->assertExactJson(['value'=>self::PAN])
+            ->assertSessionMissing('ok');
     }
 
     /**
@@ -84,10 +84,10 @@ class AdminRevealCardTest extends TestCase
     {
         $c = $this->customerWithCard();
 
-        $this->actingAs($this->admin())->post($this->url($c));
+        $this->actingAs($this->admin())->postJson($this->url($c));
 
         $this->assertTrue(
-            ActivityLog::where('customer_id', $c->id)->where('action', 'card_revealed')->exists(),
+            ActivityLog::where('customer_id', $c->id)->where('action', 'bank_card_revealed')->exists(),
             'نمایشِ شمارهٔ کارت باید در لاگِ فعالیت ثبت شود.'
         );
     }
@@ -97,12 +97,12 @@ class AdminRevealCardTest extends TestCase
     {
         $c = $this->customerWithCard();
 
-        $this->actingAs($this->admin())->post($this->url($c));
+        $this->actingAs($this->admin())->postJson($this->url($c));
 
-        $row = ActivityLog::where('customer_id', $c->id)->where('action', 'card_revealed')->first();
+        $row = ActivityLog::where('customer_id', $c->id)->where('action', 'bank_card_revealed')->first();
 
         $this->assertStringNotContainsString(self::PAN, (string) $row?->description);
-        $this->assertStringContainsString('7890', (string) $row?->description);
+        $this->assertStringNotContainsString('7890', (string) $row?->description);
     }
 
     /** 🔴 حسابِ مشتریِ دیگر از این مسیر خوانده نمی‌شود */
@@ -112,9 +112,8 @@ class AdminRevealCardTest extends TestCase
         $b = $this->customerWithCard();
 
         $this->actingAs($this->admin())
-            ->post('/admin/customers/'.$a->id.'/bank/'.$b->bankAccounts->first()->id.'/reveal-card')
-            ->assertRedirect()
-            ->assertSessionHas('err');
+            ->postJson('/admin/customers/'.$a->id.'/bank/'.$b->bankAccounts->first()->id.'/reveal-card')
+            ->assertNotFound()->assertDontSee(self::PAN);
     }
 
     /** کاربرِ غیرِمدیرِ پنل اجازه ندارد */
@@ -127,12 +126,12 @@ class AdminRevealCardTest extends TestCase
             'password' => bcrypt('secret-for-test'), 'role' => 'support',
         ]);
 
-        $this->actingAs($staff)->post($this->url($c));
+        $this->actingAs($staff)->postJson($this->url($c));
 
         // سنجه، **اثر** است نه کدِ وضعیت: هرچه میدل‌ور بکند، نباید شماره‌ای
         // دیده شده باشد — و تنها ردِ دیده‌شدن همین ردیفِ لاگ است.
         $this->assertFalse(
-            ActivityLog::where('customer_id', $c->id)->where('action', 'card_revealed')->exists(),
+            ActivityLog::where('customer_id', $c->id)->where('action', 'bank_card_revealed')->exists(),
             'کاربرِ غیرِمدیر نباید بتواند شماره را ببیند.'
         );
     }
