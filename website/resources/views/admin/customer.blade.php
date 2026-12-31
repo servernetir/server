@@ -182,7 +182,7 @@
           @if(blank($iv->getRawOriginal('national_id_enc')))
             <b>ثبت نشده</b>
           @elseif(\App\Services\Mcp\AdminAccess::owner(auth('web')->user()))
-            <button type="button" class="ad-btn sm" data-detail-url="/admin/customers/{{ $c->id }}/national-id/reveal" data-detail-title="کد ملی">نمایش کد ملی</button>
+            <b dir="ltr" style="user-select:all;unicode-bidi:isolate" data-owner-identity="/admin/customers/{{ $c->id }}/national-id/reveal" aria-live="polite"></b>
           @else
             <b>محافظت‌شده</b>
           @endif
@@ -967,16 +967,197 @@
 <div class="ct-pane" data-pane="support">
   <div class="ad-panel" style="margin:0 0 16px">
     <div class="ad-panel-h"><h3>یادداشت‌های داخلی</h3><span class="ad-badge">فقط کارکنان</span></div>
-    <form method="post" action="/admin/customers/{{ $c->id }}/notes" style="padding:16px">@csrf
-      <textarea name="body" required maxlength="5000" rows="3" class="ad-input" style="width:100%" placeholder="اطلاعاتی که فقط تیم سرورنت باید ببیند…"></textarea>
-      <button class="btn btn-primary" type="submit" style="margin-top:8px">ثبت یادداشت</button>
+    <style>
+      .cn-wrap{padding:16px;display:grid;gap:12px;min-width:0}
+      .cn-wrap textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:86px}
+      .cn-row,.cn-files{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+      .cn-row{justify-content:space-between}
+      .cn-hint,.cn-wrap small,.cn-file small{color:var(--muted);font-size:12px;line-height:1.9}
+      .cn-file{display:grid;gap:5px;width:min(144px,100%);min-width:0;padding:8px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--surface2);text-align:center;font-size:12px}
+      .cn-file img,.cn-pdf{display:grid;place-items:center;object-fit:contain;width:100%;height:90px;border-radius:6px;background:var(--surface)}
+      .cn-pdf{color:#f87171;font-weight:700;font-size:20px}
+      .cn-file bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+      .cn-file a{color:var(--cyan);text-decoration:none}
+      .cn-file a:hover{text-decoration:underline}
+      .cn-file button{font:inherit;min-height:30px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:7px;cursor:pointer}
+      #cn-error{color:#f87171;font-size:13px}
+      #cn-error:empty,.cn-files:empty{display:none}
+      #cn-pick{max-width:100%;font:inherit;font-size:13px;color:var(--muted)}
+      #cn-pick::file-selector-button{border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit;padding:8px;cursor:pointer}
+    </style>
+    <form method="post" action="/admin/customers/{{ $c->id }}/notes" enctype="multipart/form-data" id="cn-compose" class="cn-wrap">
+      @csrf
+      <input type="hidden" name="_customer_note_form" value="{{ $c->id }}">
+      <textarea name="body" @required(!$canAttachNotes) id="cn-body" aria-label="متن یادداشت داخلی" maxlength="5000" rows="3" class="ad-input" placeholder="{{ $canAttachNotes ? 'یادداشت بنویسید یا تصویر را اینجا بچسبانید (Ctrl+V)…' : 'متن یادداشت داخلی…' }}">{{ (string) old('_customer_note_form') === (string) $c->id && is_string(old('body')) ? old('body') : '' }}</textarea>
+      @if($canAttachNotes)
+      <input type="hidden" name="existing_note_id" id="cn-existing" value="" autocomplete="off">
+      <div id="cn-target" hidden>
+        <span id="cn-context"></span>
+        <button type="button" class="btn btn-glass" id="cn-cancel">انصراف</button>
+      </div>
+      <div class="cn-row">
+        <label for="cn-pick">پیوست تصویر یا PDF</label>
+        <input id="cn-pick" name="attachments[]" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple aria-describedby="cn-help">
+      </div>
+      <div id="cn-help" class="cn-hint">
+        حداکثر ۶ فایل PNG، JPG، WebP یا PDF، هر فایل تا ۴ و در مجموع تا ۱۲ مگابایت.
+        <br>یادداشت دارای پیوست بعد از ثبت قابل ویرایش یا حذف نیست.
+      </div>
+      @if((string) old('_customer_note_form') === (string) $c->id && $errors->any())
+        <small>اگر فایلی داشتید، پیش از ثبت دوباره آن را پیوست کنید.</small>
+      @endif
+      <div class="cn-files" id="cn-preview"></div>
+      <div role="alert" id="cn-error"></div>
+      @endif
+      <div class="cn-row">
+        <small role="status" id="cn-summary"></small>
+        <button class="btn btn-primary" type="submit">ثبت یادداشت</button>
+      </div>
     </form>
+    @if($canAttachNotes)
+    <script>
+    (() => {
+      const byId = id => document.getElementById('cn-' + id);
+      const form = byId('compose'), picker = byId('pick'), body = byId('body');
+      const list = byId('preview'), error = byId('error'), summary = byId('summary');
+      const existing = byId('existing'), target = byId('target'), save = form.querySelector('button[type="submit"]');
+      let draft = body.value;
+      function selectNote(id) {
+        if (!existing.value) draft = body.value;
+        existing.value = id;
+        target.hidden = !id;
+        byId('context').textContent = id ? 'افزودن پیوست به یادداشت شمارهٔ ' + id + '، متن ذخیره‌شده حفظ و پس از ثبت قفل می‌شود.' : '';
+        body.value = id ? '' : draft;
+        body.name = id ? '' : 'body';
+        body.maxLength = id ? 0 : 5000;
+        body.placeholder = id ? 'تصویر را اینجا بچسبانید (Ctrl+V)…' : initialPlaceholder;
+        save.textContent = id ? 'ثبت پیوست و قفل یادداشت' : 'ثبت یادداشت';
+        form.scrollIntoView({block:'center'});
+        body.focus({preventScroll:true});
+      }
+      const initialPlaceholder = body.placeholder;
+      document.querySelectorAll('[data-cn-note]').forEach(button => {
+        button.onclick = () => {
+          if (picker.files.length && !confirm('پیوست‌های انتخاب‌شده به این یادداشت منتقل شوند؟')) return;
+          selectNote(button.dataset.cnNote);
+        };
+      });
+      byId('cancel').onclick = () => {
+        if (picker.files.length && !confirm('پیوست‌های انتخاب‌شده کنار گذاشته شوند؟')) return;
+        picker.value = '';
+        files = [];
+        error.textContent = '';
+        render();
+        selectNote('');
+      };
+      const mb = 1024 * 1024;
+      const types = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+      let files = [], urls = [];
+      function render() {
+        list.replaceChildren();
+        urls.forEach(url => URL.revokeObjectURL(url));
+        urls = [];
+        files.forEach((file, i) => {
+          const card = document.createElement('div');
+          card.className = 'cn-file';
+          if (file.type === 'application/pdf') {
+            const icon = document.createElement('span');
+            icon.className = 'cn-pdf';
+            icon.textContent = 'PDF';
+            card.append(icon);
+          } else {
+            const image = document.createElement('img');
+            image.alt = 'پیش‌نمایش پیوست ' + (i + 1);
+            image.src = URL.createObjectURL(file);
+            urls.push(image.src);
+            card.append(image);
+          }
+          const name = document.createElement('bdi'), remove = document.createElement('button');
+          name.textContent = file.name;
+          name.title = file.name;
+          remove.type = 'button';
+          remove.textContent = 'برداشتن';
+          remove.setAttribute('aria-label', 'برداشتن پیوست ' + (i + 1));
+          remove.onclick = () => sync(files.filter((_, n) => n !== i));
+          card.append(name, remove);
+          list.append(card);
+        });
+        const size = files.reduce((total, f) => total + f.size, 0) / mb;
+        summary.textContent = files.length ? files.length.toLocaleString('fa-IR') + ' پیوست · ' +
+          size.toLocaleString('fa-IR', { maximumFractionDigits: 2 }) + ' مگابایت' : '';
+      }
+      function sync(next) {
+        const batch = new DataTransfer();
+        next.forEach(file => batch.items.add(file));
+        picker.files = batch.files;
+        files = next;
+        error.textContent = '';
+        render();
+      }
+      function add(incoming) {
+        const next = files.concat(incoming);
+        let message = '';
+        if (next.length > 6) message = 'بیش از ۶ فایل انتخاب شده است.';
+        else if (next.some(f => !types.includes(f.type))) message = 'فقط تصویر PNG، JPG، WebP یا فایل PDF پذیرفته می‌شود.';
+        else if (next.some(f => !f.size || f.size > 4 * mb)) message = 'فایل خالی یا بزرگ‌تر از ۴ مگابایت است.';
+        else if (next.reduce((sum, f) => sum + f.size, 0) > 12 * mb) message = 'حجم کل پیوست‌ها بیش از ۱۲ مگابایت است.';
+        sync(message ? files : next);
+        if (message) error.textContent = 'آخرین انتخاب اضافه نشد. ' + message;
+      }
+      if (typeof DataTransfer === 'function') {
+        picker.addEventListener('change', () => add(Array.from(picker.files)));
+        form.addEventListener('paste', e => {
+          const incoming = Array.from(e.clipboardData?.files || []);
+          if (!incoming.length) return;
+          e.preventDefault();
+          add(incoming);
+        });
+        if (picker.files.length) add(Array.from(picker.files));
+      }
+      form.addEventListener('submit', e => {
+        if ((existing.value || !body.value.trim()) && !picker.files.length) {
+          e.preventDefault();
+          error.textContent = existing.value ? 'یک پیوست انتخاب کنید.' : 'متن یادداشت یا دست‌کم یک پیوست وارد کنید.';
+          body.focus();
+        }
+      });
+    })();
+    </script>
+    @endif
     @forelse($notes as $note)
       {{-- ⚠️ `--border` در این پروژه تعریف نشده؛ توکنِ مرز `--line` است.
            متغیرِ ناموجود بی‌fallback یعنی کلِ اعلانِ CSS دور انداخته
            می‌شود — خطی که باید باشد اصلاً کشیده نمی‌شود، با کدِ ۲۰۰ و
            بی‌هیچ خطایی. `CssVariablesDefinedTest` همین را می‌گیرد. --}}
       <div style="padding:14px 16px;border-top:1px solid var(--line)">
+        @if($canAttachNotes && $note->attachments->isNotEmpty())
+          <div class="cn-row">
+            <span class="ad-badge">سند داخلی · فقط خواندنی</span>
+            <small class="cn-hint">{{ $note->author?->name ?? 'کارمند حذف‌شده' }} · {{ sdate($note->created_at) }}</small>
+          </div>
+          @if(filled($note->body))
+            <p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:2">{{ $note->body }}</p>
+          @endif
+          <div class="cn-files" style="margin-top:12px">
+            @foreach($note->attachments as $attachment)
+              @php
+                $cnPath = '/admin/customers/'.$c->id.'/notes/'.$note->id.'/attachments/'.$attachment->id;
+                $cnName = 'پیوست '.fa_num($loop->iteration);
+              @endphp
+              <div class="cn-file">
+                @if($attachment->mime_type === 'application/pdf')
+                  <span class="cn-pdf">PDF</span>
+                @else
+                  <a href="{{ $cnPath }}" target="_blank" rel="noopener noreferrer" aria-label="مشاهدهٔ {{ $cnName }}">
+                    <img loading="lazy" src="{{ $cnPath }}" alt="{{ $cnName }}">
+                  </a>
+                @endif
+                <small>{{ fa_num(number_format((int) ceil($attachment->size_bytes / 1024))) }} کیلوبایت</small>
+                <a href="{{ $cnPath }}?download=1">دانلود {{ $cnName }}</a>
+              </div>
+            @endforeach
+          </div>
+        @else
         <form method="post" action="/admin/customers/{{ $c->id }}/notes/{{ $note->id }}">@csrf @method('put')
           <textarea name="body" required maxlength="5000" rows="2" class="ad-input" style="width:100%">{{ $note->body }}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;color:var(--dim);font-size:12px">
@@ -986,6 +1167,10 @@
         </form>
         @if(auth()->user()->isAdmin() || auth()->id() === $note->user_id)
           <form method="post" action="/admin/customers/{{ $c->id }}/notes/{{ $note->id }}" data-confirm="این یادداشت داخلی حذف شود؟" style="margin-top:6px">@csrf @method('delete')<button class="btn btn-glass" type="submit" style="color:#ff6b6b">حذف</button></form>
+          @if($canAttachNotes)
+            <button type="button" class="btn btn-glass" style="margin-top:8px" data-cn-note="{{ $note->id }}">افزودن پیوست به یادداشت شمارهٔ {{ fa_num($note->id) }}</button>
+          @endif
+        @endif
         @endif
       </div>
     @empty
@@ -1356,7 +1541,7 @@
 
   /* اگر اعتبارسنجی سرور خطا داد، فرم باید **باز** برگردد — وگرنه مدیر پیامِ
    * خطا را می‌بیند و فرمی که خطا داده پنهان است. */
-  @if($errors->any() && ! old('_customer_ticket_form'))
+  @if($errors->any() && ! old('_customer_ticket_form') && ! old('_customer_note_form'))
     btn.click();
   @endif
 })();
@@ -1366,7 +1551,36 @@
   var panes = document.querySelectorAll('.ct-pane');
   if (!tabs.length) return;
 
+  const identity = document.querySelector('[data-owner-identity]');
+  let reading;
+  function showIdentity(name) {
+    if (!identity) return;
+    if (name !== 'account') {
+      reading?.abort();
+      reading = null;
+      identity.textContent = '';
+      return;
+    }
+    if (reading || /^[0-9]{10}$/.test(identity.textContent)) return;
+    const pending = reading = new AbortController();
+    identity.textContent = 'در حال دریافت…';
+    fetch(identity.dataset.ownerIdentity, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', mode: 'same-origin', redirect: 'error',
+      signal: pending.signal,
+      headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content}
+    }).then(async response => {
+      const data = response.ok ? await response.json() : {};
+      if (reading !== pending) return;
+      identity.textContent = typeof data.value === 'string' && /^[0-9]{10}$/.test(data.value)
+        ? data.value : (response.status === 429 ? 'محدودیت موقت نمایش' : 'در دسترس نیست');
+    }).catch(() => {
+      if (reading === pending) identity.textContent = 'دریافت نشد';
+    }).finally(() => { if (reading === pending) reading = null; });
+  }
+  window.addEventListener('pagehide', () => showIdentity(''));
+  window.addEventListener('pageshow', event => { if (event.persisted) showIdentity(location.hash.slice(1)); });
   function show(name) {
+    showIdentity(name);
     tabs.forEach(function (t) { t.classList.toggle('on', t.dataset.tab === name); });
     // هر تب می‌تواند چند تکه داشته باشد، پس همهٔ هم‌نام‌ها با هم روشن می‌شوند
     panes.forEach(function (p) { p.classList.toggle('on', p.dataset.pane === name); });

@@ -3168,6 +3168,8 @@ Route::prefix('admin')->group(function () {
             Route::get('/customers/{customer}', [\App\Http\Controllers\Admin\CustomerController::class, 'show'])
                 ->name('admin.customer');
             Route::post('/customers/{customer}/notes', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'store']);
+            Route::get('/customers/{customer}/notes/{note}/attachments/{attachment}',
+                [\App\Http\Controllers\Admin\CustomerNoteController::class, 'attachment'])->middleware('throttle:120,1,customer-evidence:');
             Route::put('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'update']);
             Route::delete('/customers/{customer}/notes/{note}', [\App\Http\Controllers\Admin\CustomerNoteController::class, 'destroy']);
             // Read-only month grid for staff. Calendar events and account writes remain admin-only.
