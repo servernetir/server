@@ -385,6 +385,83 @@ jobs:
           receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
           print("Six package preimages matched; disposable forward and rollback passed:",d["package_delta_counts"])
           PY
+      - name: Checkout immutable current application for distinct Web Push compatibility probe
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: b4ea8d0fb33353aaba5591026237f1fdcc39a929
+          path: application-current-20261231
+          persist-credentials: false
+      - name: Test current application against scoped candidate plus explicit current-only runtime records
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C application-current-20261231 rev-parse HEAD)" = b4ea8d0fb33353aaba5591026237f1fdcc39a929
+          export COMPOSER_HOME="$RUNNER_TEMP/observed-lock-composer"
+          unset COMPOSER_NO_AUDIT
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"observed-lock"
+          receipt=root/"current-application-probe.json"
+          app=Path("application-current-20261231/website")
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def idx(rows):
+              result={p["name"]:p for p in rows}
+              assert len(result)==len(rows)
+              return result
+          original=root/"verified-identity-candidate.lock"
+          prior=json.loads((root/"identity-receipt.json").read_text())
+          assert prior["fresh_locked_audit"] and prior["package_delta_forward_rollback_fixture"]
+          assert sha(original)==prior["candidate_sha256"]
+          old=json.loads(original.read_text())
+          current=json.loads((app/"composer.lock").read_text())
+          manifest=json.loads((app/"composer.json").read_text())
+          assert manifest["require"]["minishlink/web-push"]=="^11.0"
+          assert current["content-hash"]=="474789ad1531872a126bb86742b54e18"
+          a,b=idx(old["packages"]),idx(current["packages"])
+          extras={"minishlink/web-push","php-http/httplug","php-http/promise","spomky-labs/base64url","spomky-labs/pki-framework","symfony/polyfill-php83","web-token/jwt-library","web-token/jwt-rsa15","web-token/jwt-unsecured"}
+          assert set(b)-set(a)==extras and set(a)-set(b)=={"symfony/polyfill-deepclone"}
+          assert len(a)==93 and len(b)==101
+          combined={**{n:b[n] for n in extras},**a}
+          assert len(combined)==102 and all(combined[n]==p for n,p in a.items())
+          assert idx(old["packages-dev"]).keys()==idx(current["packages-dev"]).keys()
+          probe={**current,"packages":[combined[n] for n in sorted(combined)],"packages-dev":old["packages-dev"]}
+          assert probe["content-hash"]==current["content-hash"]
+          assert idx(probe["packages"])["laravel/framework"]["version"]=="v13.48.0"
+          assert idx(probe["packages"])["minishlink/web-push"]["version"]=="v11.0.0"
+          # This is a separate compatibility experiment, never the six-package install candidate.
+          # Root manifest remains untouched; no resolver, no downgrade, no audit exceptions.
+          (app/"composer.lock").write_text(json.dumps(probe,ensure_ascii=False,indent=4)+"\n")
+          data={"state":"constructed_not_audited","source_sha":"b4ea8d0fb33353aaba5591026237f1fdcc39a929","candidate_lock_sha256":sha(original),"probe_lock_sha256":sha(app/"composer.lock"),"runtime_records":len(combined),"current_only_records":sorted(extras),"retained_live_only_records":sorted(set(a)-set(b)),"production_install_authorized":False,"full_application_compatibility":False}
+          receipt.write_text(json.dumps(data,sort_keys=True,indent=2)+"\n")
+          print("Constructed distinct 102-record current-application compatibility probe")
+          PY
+          cd application-current-20261231/website
+          test ! -e .env
+          test ! -e bootstrap/cache/config.php
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          composer install --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+          composer check-platform-reqs --no-plugins
+          python3 ../tools/security/run-offline.py -- php -r 'require "vendor/autoload.php"; if (!class_exists(Minishlink\WebPush\WebPush::class) || !class_exists(Minishlink\WebPush\Subscription::class)) exit(1); if (Composer\InstalledVersions::getPrettyVersion("laravel/framework")!=="v13.48.0") exit(2); echo "Web Push class loading and retained framework version passed\n";'
+          python3 ../tools/security/run-offline.py -- php vendor/bin/phpunit \
+            tests/Feature/SessionCookieDomainTest.php \
+            tests/Feature/ConsoleHostTest.php \
+            tests/Feature/SecurityControlsTest.php \
+            tests/Feature/PaymentTerminalStateTest.php \
+            tests/Feature/WalletPrimitivesTest.php \
+            tests/Feature/GpuPublicOrderTest.php \
+            tests/Feature/TicketAttachmentTest.php \
+            tests/Unit/SafeUrlTest.php
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"observed-lock/current-application-probe.json"
+          data=json.loads(p.read_text())
+          assert hashlib.sha256(Path("composer.lock").read_bytes()).hexdigest()==data["probe_lock_sha256"]
+          data.update(state="focused_current_application_tests_passed",fresh_locked_audit=True,web_push_classes_loaded=True,production_install_authorized=False,full_application_compatibility=False)
+          p.write_text(json.dumps(data,sort_keys=True,indent=2)+"\n")
+          PY
       - name: Retain independently checked lock and non-installation receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -394,5 +471,6 @@ jobs:
             ${{ runner.temp }}/observed-lock/verified-identity-candidate.lock
             ${{ runner.temp }}/observed-lock/identity-receipt.json
             ${{ runner.temp }}/observed-lock/six-package-delta-receipt.json
+            ${{ runner.temp }}/observed-lock/current-application-probe.json
           if-no-files-found: warn
           retention-days: 7
