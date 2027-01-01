@@ -1,0 +1,466 @@
+name: Exact audited production vendor delta rehearsal
+on:
+  push:
+    branches: [growth/exact-production-security-delta-20261211]
+    paths:
+      - '.github/workflows/exact-production-security-delta-20261211.yml'
+permissions:
+  contents: read
+jobs:
+  delta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 4ed6ba73f4bafb4beffac82410d01677601342cb
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: bb5c7ecabd6489f3ffb193159a5fc0637571705e
+          path: candidate-runtime
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.29'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, zip
+          coverage: none
+          tools: composer:2.11.3
+      - name: Reconstruct only the exact independently audited lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          test "$(git -C reviewed rev-parse HEAD)" = 4ed6ba73f4bafb4beffac82410d01677601342cb
+          test "$(git -C candidate-runtime rev-parse HEAD)" = bb5c7ecabd6489f3ffb193159a5fc0637571705e
+          python3 - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          old, fixed = Path("baseline/website"), Path("reviewed/website")
+          require(sha(old/"composer.json") == "a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34", "wrong manifest")
+          require(sha(old/"composer.lock") == "c9b4158a96aa38b89e3fe48434b39e681b92f869bd01b6d7dfa4397e0892899b", "wrong baseline")
+          require(sha(fixed/"composer.lock") == "2b40a891f299b51ec07ce4df041df3866cd6e330e40248b0991828cce502a1f3", "wrong reviewed lock")
+          runtime = Path("candidate-runtime/website")
+          require(sha(runtime/"composer.lock") == "72e4872863da976e573d148e29f291eefa7e0236c9c83746145fc87d2e5a8031", "wrong merged runtime lock")
+          a, b, c = [json.loads((x/"composer.lock").read_text()) for x in (old,fixed,runtime)]
+          def index(obj):
+              m = {p["name"]:p for p in obj["packages"]}
+              require(len(m)==len(obj["packages"]), "duplicate package")
+              return m
+          updates = {
+              "laravel/framework","laravel/mcp","league/commonmark","guzzlehttp/guzzle","guzzlehttp/psr7","nesbot/carbon",
+              "symfony/error-handler","symfony/http-foundation","symfony/http-kernel","symfony/mailer","symfony/mime",
+              "symfony/psr-http-message-bridge","symfony/routing","vlucas/phpdotenv","graham-campbell/result-type","phpoption/phpoption",
+          }
+          additions = {"symfony/yaml","symfony/polyfill-time"}
+          before, reviewed = index(a), index(c)
+          require(len(before)==90 and len(reviewed)==101, "package counts")
+          require(updates <= before.keys() and not additions & before.keys(), "wrong package preimage")
+          require(updates | additions <= reviewed.keys(), "missing candidate record")
+          after = {**before, **{n:reviewed[n] for n in updates | additions}}
+          require(set(after)-set(before)==additions and not set(before)-set(after), "package set drift")
+          require({n for n in before if before[n]!=after[n]}==updates, "package record drift")
+          candidate = {**a,"packages":[after[n] for n in sorted(after)]}
+          require(len(index(candidate))==92, "candidate count")
+          # Copy only the independently audited Pint development record. Preserve
+          # the production baseline's remaining development records and metadata.
+          def dev_index(obj):
+              records = {p["name"]:p for p in obj["packages-dev"]}
+              require(len(records)==len(obj["packages-dev"]), "duplicate dev package")
+              return records
+          pint = "laravel/pint"
+          old_dev, new_dev = dev_index(a), dev_index(b)
+          require(pint not in before and pint not in after, "Pint in runtime scope")
+          require(pint in old_dev and pint in new_dev, "missing Pint dev record")
+          require(old_dev[pint]["version"]=="v1.29.3", "wrong Pint preimage")
+          fixed_pint = new_dev[pint]
+          require(fixed_pint["version"]=="v1.32.2", "wrong Pint version")
+          require(fixed_pint["source"]["reference"]==fixed_pint["dist"]["reference"]=="35f43b86c3aa960b3167ad147ff8308fb30766c4", "wrong Pint reference")
+          candidate["packages-dev"] = [fixed_pint if p["name"]==pint else p for p in a["packages-dev"]]
+          candidate_dev = dev_index(candidate)
+          require(candidate_dev.keys()==old_dev.keys(), "dev package set drift")
+          require({n for n in old_dev if old_dev[n]!=candidate_dev[n]}=={pint}, "dev record drift")
+          require({k:v for k,v in candidate.items() if k not in ("packages","packages-dev")}=={k:v for k,v in a.items() if k not in ("packages","packages-dev")}, "lock metadata drift")
+          root = Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          for label in ("before","after"):
+              dst = root/label
+              dst.mkdir(parents=True,exist_ok=False)
+              shutil.copyfile(old/"composer.json", dst/"composer.json")
+              if label=="before":
+                  shutil.copyfile(old/"composer.lock", dst/"composer.lock")
+              else:
+                  (dst/"composer.lock").write_text(json.dumps(candidate,ensure_ascii=False,indent=4)+"\n",encoding="utf-8")
+              # Only synthetic application autoload inputs; never production maps.
+              for folder in ("app","database/factories","database/seeders"):
+                  (dst/folder).mkdir(parents=True)
+              (dst/"app/helpers.php").write_text("<?php function servernet_delta_fixture(): bool { return true; }\n")
+          require(sha(root/"after/composer.lock")=="0ddbcd4cbbc7ea51fb7509605c107a363d9fcd8066787e63229c71f4bcbb09ce","candidate is not byte-identical to audited artifact")
+          print("Exact independently audited 17 December production lock reconstructed, 16 updates + 2 additions, 90 -> 92 runtime packages; no resolution performed")
+          PY
+      - name: Build isolated before and after vendor trees and enforce fresh audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          export COMPOSER_HOME="$RUNNER_TEMP/exact-delta-composer-home"
+          unset COMPOSER_NO_AUDIT
+          cd "$RUNNER_TEMP/exact-delta/after"
+          composer validate --no-check-publish --no-plugins
+          composer audit --locked --no-plugins
+          for variant in before after; do
+            cd "$RUNNER_TEMP/exact-delta/$variant"
+            composer install --no-dev --no-autoloader --prefer-dist --no-progress --no-interaction --no-scripts --no-plugins
+            composer dump-autoload --no-dev --no-scripts --no-plugins --no-interaction
+          done
+          composer check-platform-reqs --no-dev --no-plugins
+          php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Dev-only Pint absent from runtime\n";'
+          php -r 'require "vendor/autoload.php"; foreach(["laravel/framework"=>"13.46.0","guzzlehttp/guzzle"=>"8.8.1","guzzlehttp/psr7"=>"3.6.2","nesbot/carbon"=>"3.15.2","laravel/mcp"=>"1.3.0","league/commonmark"=>"2.10.11","symfony/polyfill-time"=>"1.42.0","symfony/yaml"=>"8.1.14","symfony/error-handler"=>"8.1.15","symfony/http-foundation"=>"8.1.15","symfony/http-kernel"=>"8.1.15","symfony/mailer"=>"8.1.15","symfony/mime"=>"8.1.15","symfony/psr-http-message-bridge"=>"8.1.15","symfony/routing"=>"8.1.15","vlucas/phpdotenv"=>"5.8.1","graham-campbell/result-type"=>"1.2.0","phpoption/phpoption"=>"1.10.0"] as $p=>$v){if(ltrim(Composer\InstalledVersions::getPrettyVersion($p),"v")!==$v) exit(1);} if(!servernet_delta_fixture()) exit(2); $f=new Illuminate\Validation\Factory(new Illuminate\Translation\Translator(new Illuminate\Translation\ArrayLoader(),"en")); if(!$f->make(["a"=>"20","b"=>"200"],["a"=>["numeric","lte:b","multiple_of:2"],"b"=>["numeric"]])->passes()) exit(3); if(!$f->make(["a"=>"202","b"=>"200"],["a"=>["numeric","lte:b"],"b"=>["numeric"]])->fails()) exit(4); if(Carbon\CarbonImmutable::parse("2024-02-29","UTC")->addDay()->toDateString()!=="2024-03-01") exit(5); $r=new GuzzleHttp\Psr7\Request("GET","https://example.invalid/path"); if($r->getUri()->getHost()!=="example.invalid") exit(6); echo "Eighteen versions, fixture autoload, two validation cases, leap day and offline request fixture passed\n";'
+          php -r 'require "vendor/autoload.php"; $data=Dotenv\Dotenv::parse("SN_FIXTURE_BASE=alpha\nSN_FIXTURE_VALUE=\"\${SN_FIXTURE_BASE}-beta\""); if (($data["SN_FIXTURE_VALUE"]??null)!=="alpha-beta") exit(7); $request=Symfony\Component\HttpFoundation\Request::create("https://example.invalid/items?q=test"); if ($request->query->get("q")!=="test") exit(8); $routes=new Symfony\Component\Routing\RouteCollection(); $routes->add("fixture",new Symfony\Component\Routing\Route("/items/{id}")); $matcher=new Symfony\Component\Routing\Matcher\UrlMatcher($routes,new Symfony\Component\Routing\RequestContext()); if ($matcher->match("/items/42")["id"]!=="42") exit(9); $message=(new Symfony\Component\Mime\Email())->from("sender@example.invalid")->to("receiver@example.invalid")->subject("fixture")->text("hello"); if ($message->getSubject()!=="fixture") exit(10); echo "Offline Dotenv, HTTP, routing and mail composition fixtures passed\n";'
+      - name: Reconcile package trees and rehearse bounded delta and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, stat, tempfile
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def inventory(root):
+              result={}
+              for p in (root/"vendor").rglob("*"):
+                  mode=p.lstat().st_mode
+                  require(stat.S_ISDIR(mode) or stat.S_ISREG(mode), "nonregular entry")
+                  if stat.S_ISREG(mode):
+                      result[p.relative_to(root).as_posix()]=sha(p)
+              for name in ("composer.json","composer.lock"):
+                  result[name]=sha(root/name)
+              return result
+          def identity(root):
+              lock=json.loads((root/"composer.lock").read_text())["packages"]
+              installed=json.loads((root/"vendor/composer/installed.json").read_text())["packages"]
+              def records(rows):
+                  d={p["name"]:(p["version"],p.get("source",{}).get("reference"),p.get("dist",{}).get("reference")) for p in rows}
+                  require(len(d)==len(rows),"duplicate identity")
+                  return d
+              require(records(lock)==records(installed),"installed identity mismatch")
+          observed = {
+              "vendor/laravel/framework/": [1953,"0efcb66bb5764f5e2aec917792933ecfd518a67e6d7e8f29142a143c56999483"],
+              "vendor/laravel/mcp/": [197,"9c476b0516cfda291f5418d303c18015c17efd0c2663b45001ae810dc4d7e81e"],
+              "vendor/league/commonmark/": [307,"5bdf47940ba69458d8fcfdbb06f5359a301d41bea66039b2354bcd71665ed4f3"],
+              "vendor/guzzlehttp/guzzle/": [83,"197d6f04d59ca5085705a6621037f42056bd8838ad29d98104f133c7b40017bf"],
+              "vendor/guzzlehttp/psr7/": [63,"3c64c1a734e90389219b52d4d99e11ec248f023284baf55edad852402d05a429"],
+              "vendor/nesbot/carbon/": [928,"654f4d55d37db734f74f689d7cf2b0063ff29530c31274b6ecf0d8a42252e67c"],
+              "vendor/symfony/yaml/": [0,None],
+              "vendor/symfony/polyfill-time/": [0,None],
+              "vendor/symfony/error-handler/": [52,"9072f9958f6d68a5ee59f1ad666152ce69eff1fe3ab6fc6d1f6cfdd1ad14b7a6"],
+              "vendor/symfony/http-foundation/": [120,"079d8d6e8c5b427f92ece7f57ad6695114c98569147c780b2143aad7e063f15e"],
+              "vendor/symfony/http-kernel/": [182,"22a295bf6a43db37464b63fc8a4b1685ff7a435ec32953442bb358ae41d48867"],
+              "vendor/symfony/mailer/": [68,"6266a225830194a29a169d63144f8e909e7d1f3e559cdde6b0004c35813791b8"],
+              "vendor/symfony/mime/": [74,"6305dccd268f8303ef1a77a734400bd05dce20c3fb5c96536d0a0e17fb02228c"],
+              "vendor/symfony/psr-http-message-bridge/": [11,"625c862275fb21f77fe24786766684aca3f7282a6c96932bc93fa7e7fac59317"],
+              "vendor/symfony/routing/": [79,"3f13341702293c81bd0c9b489058435e41b112cee7bf59a7d98572e7fcf9a515"],
+              "vendor/vlucas/phpdotenv/": [43,"1327c78073c3e449bb705538a9759bc49eb804117ee45cdd0f37df3210bcc954"],
+              "vendor/graham-campbell/result-type/": [5,"193e169c11545575de80651086d3f37d267ce698ca42e4128e8cc69a96d1ab3e"],
+              "vendor/phpoption/phpoption/": [6,"6d77d1a2a464a530bcd2738ad9368d3e40f9dacb253a8cb5103e85091f2eb2ad"],
+              "vendor/composer/": [12,"e0054735e843113c5adb96aed22173c09670250486e455d03d2069bad3d43e5f"],
+          }
+          root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          before,after=root/"before",root/"after"
+          identity(before); identity(after)
+          a,b=inventory(before),inventory(after)
+          def summary(entries,prefix):
+              rows={k:v for k,v in entries.items() if k.startswith(prefix)}
+              return [len(rows),hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest() if rows else None]
+          matches={p:summary(a,p)==v for p,v in observed.items()}
+          print("Read-only observations vs isolated baseline:",json.dumps(matches,sort_keys=True))
+          require(all(v for p,v in matches.items() if p!="vendor/composer/"),"package preimage drift; stop")
+          # Composer creates exactly one new bin proxy for the newly added YAML package.
+          # Prove its ownership from the exact audited lock and installed package metadata.
+          proxy="vendor/bin/yaml-lint"
+          bin_entry="Resources/bin/yaml-lint"
+          target="vendor/symfony/yaml/"+bin_entry
+          def bin_owners(packages):
+              return [(p["name"],entry) for p in packages for entry in p.get("bin",[]) if Path(entry).name=="yaml-lint"]
+          old_packages=json.loads((before/"composer.lock").read_text())["packages"]
+          new_packages=json.loads((after/"composer.lock").read_text())["packages"]
+          installed_packages=json.loads((after/"vendor/composer/installed.json").read_text())["packages"]
+          require(bin_owners(old_packages)==[],"unexpected old YAML bin owner")
+          expected_owner=[("symfony/yaml",bin_entry)]
+          require(bin_owners(new_packages)==expected_owner and bin_owners(installed_packages)==expected_owner,"wrong or ambiguous YAML bin owner")
+          require(proxy not in a and proxy in b and target in b and target not in a,"YAML proxy or target not a new regular file")
+          proxy_bytes=(after/proxy).read_bytes()
+          require(b"/symfony/yaml/Resources/bin/yaml-lint" in proxy_bytes,"generated proxy target mismatch")
+          require(bool((after/proxy).stat().st_mode & stat.S_IXUSR),"generated proxy not executable")
+          def delta_category(path,old_hash,new_hash):
+              if path==proxy:
+                  require(old_hash is None and new_hash is not None,"YAML proxy must be a new file")
+                  return proxy
+              category=next((p for p in observed if path.startswith(p)),path)
+              require(category in observed or path in ("composer.lock","vendor/autoload.php"),"unrelated file delta: "+path)
+              return category
+          require(delta_category(proxy,None,"fixture-hash")==proxy,"new YAML proxy rejected")
+          rejected=0
+          for args in [(proxy,"old","new"),(proxy,"old",None),("vendor/bin/other",None,"new"),(proxy+".bak",None,"new")]:
+              try:
+                  delta_category(*args)
+              except ValueError:
+                  rejected+=1
+          require(rejected==4,"proxy scope regression")
+          print("Exact lock-declared YAML proxy: one positive and four negative scope checks passed")
+          rows=[]
+          counts={}
+          for path in sorted(a.keys() | b.keys()):
+              if a.get(path)==b.get(path):
+                  continue
+              category=delta_category(path,a.get(path),b.get(path))
+              counts[category]=counts.get(category,0)+1
+              rows.append({"path":path,"before":a.get(path),"after":b.get(path)})
+          require(set(observed)-{"vendor/composer/"} <= counts.keys(),"incomplete package delta")
+          require("composer.lock" in counts and rows,"missing lock delta")
+          require(counts.get(proxy)==1,"missing exact YAML proxy delta")
+          # Exercise all changed bytes including added/deleted paths in a disposable fixture.
+          with tempfile.TemporaryDirectory() as td:
+              fixture=Path(td)
+              def current(row):
+                  p=fixture/row["path"]
+                  return sha(p) if p.is_file() else None
+              def put(row,side):
+                  p=fixture/row["path"]
+                  if row[side] is None:
+                      p.unlink(missing_ok=True)
+                  else:
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      shutil.copyfile((before if side=="before" else after)/row["path"],p)
+              def transition(pre,post):
+                  if any(current(r)!=r[pre] for r in rows):
+                      return False
+                  for r in rows: put(r,post)
+                  require(all(current(r)==r[post] for r in rows),"fixture hash mismatch")
+                  return True
+              for r in rows: put(r,"before")
+              sentinel=fixture/"unrelated-sentinel"; sentinel.write_text("unchanged")
+              require(transition("before","after"),"forward failed")
+              changed=next(r for r in rows if r["before"] and r["after"])
+              target=fixture/changed["path"]; target.write_bytes(b"fixture conflict")
+              snapshot=[current(r) for r in rows]
+              require(not transition("after","before") and snapshot==[current(r) for r in rows],"rollback conflict not guarded")
+              put(changed,"after")
+              require(transition("after","before"),"rollback failed")
+              target.write_bytes(b"fixture conflict")
+              snapshot=[current(r) for r in rows]
+              require(not transition("before","after") and snapshot==[current(r) for r in rows],"forward conflict not guarded")
+              require(sentinel.read_text()=="unchanged","unrelated fixture changed")
+          receipt={"files":len(rows),"added":sum(r["before"] is None for r in rows),"removed":sum(r["after"] is None for r in rows),"groups":counts,"package_observations":matches,"autoload_entry_matches":a.get("vendor/autoload.php")=="f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439","fixture_rollback_checks":4,"yaml_proxy_scope_checks":5,"production_install_authorized":False}
+          print(json.dumps(receipt,sort_keys=True))
+          # Build-derived hashes only; no live maps or vendor payload leave the runner.
+          (root/"offline-delta.json").write_text(json.dumps({"summary":receipt,"changes":rows},indent=2)+"\n")
+          PY
+      - name: Retain isolated delta receipt only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-offline-delta-receipt
+          path: ${{ runner.temp }}/exact-delta/offline-delta.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Checkout pinned current application autoload inputs
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 97e1ea458241bb10912c5a75f6a3d15a2c8f69a8
+          path: application
+          persist-credentials: false
+      - name: Checkout pinned fresh application inputs for comparison
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 39c581e8ee30bb1829b024e2553627de538b5dbc
+          path: application-current
+          persist-credentials: false
+      - name: Rehearse real application Composer metadata without application boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C application rev-parse HEAD)" = 97e1ea458241bb10912c5a75f6a3d15a2c8f69a8
+          export COMPOSER_HOME="$RUNNER_TEMP/exact-delta-composer-home"
+          unset COMPOSER_NO_AUDIT
+          python3 - <<'PY'
+          import hashlib, json, os, re, shutil, subprocess
+          from pathlib import Path
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          def digest(rows):
+              return hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+          root=Path(os.environ["RUNNER_TEMP"])/"exact-delta"
+          src=Path("application/website").resolve()
+          selected_sha="97e1ea458241bb10912c5a75f6a3d15a2c8f69a8"
+          inputs=("app","database/factories","database/seeders")
+          expected={
+              "vendor/autoload.php":"f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439",
+              "vendor/composer/autoload_classmap.php":"8766eabf70169cc158484bb99a27a803ca519eb644d1d73a7b4a20936b6ef19d",
+              "vendor/composer/autoload_files.php":"7ff345665159312c1a103b4add2f201459158b89ba35a919bf5d25fffb552cd4",
+              "vendor/composer/autoload_namespaces.php":"ede505407590638a435137f4e060136f1008de79fc169b3de9793423b0cea38c",
+              "vendor/composer/autoload_psr4.php":"f447190ba4e6608743699e5a5378c038a012941de55cd3b8366a28583354617f",
+              "vendor/composer/autoload_real.php":"9ef856a5d91030fb08ee985853502e1f148f8cf15ef975de4f501024d6de0247",
+              "vendor/composer/autoload_static.php":"81ae23693f97f63cd4bdf2876db907df00dd1c6da623c757089f88822a97ba88",
+              "vendor/composer/installed.php":"96f57b8fb33c8f489fce6941822e574f43015884644ceff14d9fce55fbecb3a6",
+              "vendor/composer/installed.json":"96780714440d9da30ca83d4c4f36ff95130a4bbd3931ff20cc5712f6b5f2ca95",
+              "vendor/composer/InstalledVersions.php":"1e4525198301d1ed1f87ac3df2a8555a6f139f8df30a703d0b775a61963c96e4",
+              "vendor/composer/ClassLoader.php":"d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+              "vendor/composer/platform_check.php":"e27d0448a8c585a967dae8446998752d3402949c13373163b72c2fcfe8a0dc26",
+          }
+          # Exact current read-only observations, not live files or a deployment manifest.
+          source_manifest=json.loads((src/"composer.json").read_text())
+          production_manifest=json.loads((root/"before/composer.json").read_text())
+          require(source_manifest["autoload"]==production_manifest["autoload"],"application autoload contract changed")
+          require(source_manifest["config"]["optimize-autoloader"]==production_manifest["config"]["optimize-autoloader"]==True,"optimization contract changed")
+          # Do not adopt new dependencies or a new root manifest from this application checkout.
+          # Rebuild metadata in private, disposable CI trees from the exact audited production locks.
+          pattern=re.compile(r"\s*'((?:[^'\\]|\\.)*)'\s*=>\s*\$(vendorDir|baseDir)\s*\.\s*'((?:[^'\\]|\\.)*)',\s*")
+          def maps(s):
+              app,vendor={},{}
+              for line in s.splitlines():
+                  if "=>" not in line:
+                      continue
+                  m=pattern.fullmatch(line)
+                  require(m is not None,"unparsed classmap entry")
+                  name,base,path=m.groups()
+                  require(name not in app and name not in vendor,"duplicate classmap entry")
+                  require(path.startswith("/") and ".." not in path.split("/"),"unexpected classmap path")
+                  (app if base=="baseDir" else vendor)[name]=base+":"+path
+              return app,vendor
+          app,vendor=maps(r"""    'App\\Example' => $baseDir . '/app/Example.php',
+              'Vendor\\Example' => $vendorDir . '/example/src/Example.php',""")
+          require(len(app)==len(vendor)==1,"classmap parser fixture")
+          for invalid in ("'X' => unexpected,", "'X' => $baseDir . '/../secret',", "'X' => $baseDir . '/app/a.php',\n'X' => $vendorDir . '/a.php',"):
+              try:
+                  maps(invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise ValueError("classmap parser accepted invalid fixture")
+          # Compare only reviewed immutable Git inputs, in disposable CI trees.
+          # The live classmap is not exported and the original exact-byte gate is unchanged.
+          candidates=[
+              ("historical-baseline",Path("baseline/website").resolve(),"5b69c756d59c3f6ec6f647c231b0ce003f75444c"),
+              ("previous-application",src,selected_sha),
+              ("fresh-application",Path("application-current/website").resolve(),"39c581e8ee30bb1829b024e2553627de538b5dbc"),
+              ("current-develop",Path("candidate-runtime/website").resolve(),"bb5c7ecabd6489f3ffb193159a5fc0637571705e"),
+          ]
+          live_groups={
+              "app/Auth":[1,"ed5880511f074044cf7767138326826591ab70732fab43ed958466f34c3b6247"],
+              "app/Console":[125,"0b55e600e3387093b30012a773f237d5b4dbfb9ec9561fe03b7c8360f4219aa3"],
+              "app/Http":[188,"44e7b4349cd44f8b5e9cd5afc46b288363ce1fac18ecf2c781d81845b8fa158d"],
+              "app/Mail":[6,"de684b228da940bff00b4009838758272ae932ad2241f21a03fb99b026ccff2f"],
+              "app/Mcp":[14,"7ff0fc73e2db3fe6d3d2169394144fec88dc1e290f2186e18b10d0468cb456f5"],
+              "app/Models":[127,"43d808cf3800c4142a471848f384c6d9db54939ff0503af5c728abc02198ce70"],
+              "app/Providers":[3,"e5f00430a6c0e7bf2969b321d127fc07103184512d2a8c252a3c5fa63eeac9dc"],
+              "app/Services":[498,"8d987c8355a444719ffd3c291155d3e99ad58980aa58cfe3eb253e0aa54b082b"],
+              "app/Support":[30,"6e0308c1aecc2c49c69e1a39a7d92c10882bc2825426c5c230accb238753a038"],
+              "database/factories":[1,"30724eaca94041d0410684279f55b13af33f70ca15e2caa12c1e0eea22c6a80c"],
+              "database/seeders":[8,"aa87f1a7db78f6d4a8439973cf26c5ffc779490a55062f31865b6317f38ba6ca"],
+          }
+          def grouped(mapping):
+              groups={}
+              for name,path in mapping.items():
+                  require(path.startswith("baseDir:/"),"invalid app class base")
+                  key="/".join(path[len("baseDir:/"):].split("/")[:2])
+                  groups.setdefault(key,{})[name]=path
+              return {k:[len(g),digest(g)] for k,g in groups.items()}
+          def eligible(hashes,app,vendor):
+              return (hashes==expected and len(app)==1001 and len(vendor)==5834
+                      and digest(app)=="7cc2082962077dc686a7ded484ea2671a9a08dd9fb93ac1d62f91be14e1fe2cf"
+                      and digest(vendor)=="fd88ae9b17b00c5a09dcd8bf4a95172e1acdc218ed457becc9b0f357ceff1821"
+                      and grouped(app)==live_groups)
+          require(sum(v[0] for v in live_groups.values())==1001,"inconsistent observed group count")
+          # A partial preimage cannot qualify even if one of the files matches.
+          require(not eligible(expected,{},{}),"empty application accepted")
+          require(not eligible({}, {}, {}),"missing metadata accepted")
+          require(grouped({"X":"baseDir:/app/Example/Foo.php"})=={"app/Example":[1,digest({"X":"baseDir:/app/Example/Foo.php"})]},"grouping fixture")
+          probes={}
+          exact=[]
+          for label,origin,commit in candidates:
+              require(subprocess.check_output(["git","-C",str(origin.parent),"rev-parse","HEAD"],text=True).strip()==commit,"candidate checkout drift")
+              manifest=json.loads((origin/"composer.json").read_text())
+              if manifest["autoload"]!=production_manifest["autoload"] or manifest["config"]["optimize-autoloader"]!=True:
+                  probes[label]={"sha":commit,"manifest_compatible":False}
+                  continue
+              dst=root/("probe-"+label)
+              dst.mkdir(exist_ok=False)
+              for name in ("composer.json","composer.lock"):
+                  shutil.copyfile(root/"before"/name,dst/name)
+              shutil.copytree(root/"before/vendor",dst/"vendor")
+              for rel in inputs:
+                  source=origin/rel
+                  require(source.is_dir() and not source.is_symlink(),"missing probe input")
+                  require(not any(p.is_symlink() for p in source.rglob("*")),"symlink in probe input")
+                  shutil.copytree(source,dst/rel)
+              subprocess.run(["composer","dump-autoload","--no-dev","--no-scripts","--no-plugins","--no-interaction","--optimize"],cwd=dst,check=True)
+              require(sha(dst/"composer.lock")==sha(root/"before/composer.lock"),"probe lock mutated")
+              pa,pv=maps((dst/"vendor/composer/autoload_classmap.php").read_text())
+              hashes={p:sha(dst/p) for p in expected}
+              pg=grouped(pa)
+              matched=eligible(hashes,pa,pv)
+              probes[label]={"sha":commit,"manifest_compatible":True,"app_count":len(pa),"vendor_count":len(pv),"groups":{k:{"count":pg.get(k,[0])[0],"matches_live":pg.get(k)==live_groups.get(k)} for k in sorted(pg.keys()|live_groups.keys())},"metadata_matches":{k:hashes[k]==expected[k] for k in expected},"exact":matched}
+              if matched:
+                  exact.append((origin,commit))
+          # Select a whole immutable snapshot only, never synthesize mixed source.
+          # If no candidate reproduces all bytes, leave the original strict gate to fail.
+          if exact:
+              src,selected_sha=exact[0]
+          print("Pinned source preimage probes:",json.dumps(probes,sort_keys=True))
+          result={"source_probes":probes,"selected_exact_source":bool(exact)}
+          variants={}
+          for label in ("before","after"):
+              dst=root/("real-"+label)
+              dst.mkdir(exist_ok=False)
+              for name in ("composer.json","composer.lock"):
+                  shutil.copyfile(root/label/name,dst/name)
+              shutil.copytree(root/label/"vendor",dst/"vendor")
+              for rel in inputs:
+                  origin=src/rel
+                  require(origin.is_dir() and not origin.is_symlink(),"missing autoload input")
+                  require(not any(p.is_symlink() for p in origin.rglob("*")),"symlink in autoload input")
+                  shutil.copytree(origin,dst/rel)
+              subprocess.run(["composer","dump-autoload","--no-dev","--no-scripts","--no-plugins","--no-interaction","--optimize"],cwd=dst,check=True)
+              require(sha(dst/"composer.lock")==sha(root/label/"composer.lock"),"lock mutated during autoload generation")
+              a,v=maps((dst/"vendor/composer/autoload_classmap.php").read_text())
+              hashes={p:sha(dst/p) for p in expected}
+              metadata={p.relative_to(dst).as_posix():sha(p) for p in (dst/"vendor/composer").iterdir() if p.is_file()}
+              variants[label]=(a,v,metadata)
+              result[label]={"application_classes":len(a),"vendor_classes":len(v),"application_mapping_digest":digest(a),"vendor_mapping_digest":digest(v),"metadata_hashes":hashes,"composer_metadata_count":len(metadata)}
+          a,v,m=variants["before"]
+          aa,vv,mm=variants["after"]
+          before_matches={p:result["before"]["metadata_hashes"][p]==h for p,h in expected.items()}
+          changed=sorted(p for p in m.keys()|mm.keys() if m.get(p)!=mm.get(p))
+          allowed=["vendor/composer/"+p for p in ("autoload_classmap.php","autoload_files.php","autoload_psr4.php","autoload_static.php","installed.json","installed.php")]
+          exact_preimage=all(before_matches.values()) and len(m)==12 and len(a)==1001 and len(v)==5834 and digest(a)=="7cc2082962077dc686a7ded484ea2671a9a08dd9fb93ac1d62f91be14e1fe2cf" and digest(v)=="fd88ae9b17b00c5a09dcd8bf4a95172e1acdc218ed457becc9b0f357ceff1821"
+          result.update({"application_source_sha":selected_sha,"before_matches_live":before_matches,"changed_metadata":changed,"application_mapping_preserved":a==aa,"exact_live_preimage":exact_preimage,"bounded_metadata_delta":changed==sorted(allowed),"production_install_authorized":False})
+          (root/"real-application-metadata.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
+          print(json.dumps({k:result[k] for k in ("before_matches_live","changed_metadata","application_mapping_preserved","exact_live_preimage","bounded_metadata_delta")},sort_keys=True))
+          require(bool(exact) and exact_preimage,"no pinned Git application snapshot reproduces the observed live metadata")
+          require(a==aa,"application classmap changed under vendor upgrade")
+          require(changed==sorted(allowed),"generated metadata delta differs from reviewed scope")
+          PY
+      - name: Retain real application metadata reconciliation receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: real-application-metadata-reconciliation
+          path: ${{ runner.temp }}/exact-delta/real-application-metadata.json
+          if-no-files-found: warn
+          retention-days: 7
