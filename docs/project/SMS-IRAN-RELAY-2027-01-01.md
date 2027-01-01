@@ -29,6 +29,10 @@ This can return while the path is broken. Options for the owner:
 1. Ask the Iranian data centre and the German provider about packet loss from Germany to our Iranian network. This is the root.
 2. Limit the number of simultaneous HTTPS connections from that network on the German host, so it cannot take all slots.
 
+### Recovery
+
+At 20:45 UTC, n8n answered the German host normally again (200 in 0.3 seconds) and only 1 of 21 open HTTPS connections came from our Iranian network. The last recorded SMS failure was at 19:06 UTC, which makes 61 since 00:15 UTC. We changed nothing. The cause of the packet loss is not known, so it can happen again. The unconfirmed messages were not resent.
+
 ## The change
 
 | File | Purpose |
