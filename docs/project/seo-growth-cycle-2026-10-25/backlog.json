@@ -603,7 +603,15 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": null,
+    "active_run": {
+      "run_id": "growth-20270102-0028-vendor-refresh",
+      "task_id": "SEC-framework-vendor",
+      "base_sha": "89096c9e25fb46d079bb6607101952a21ee3b4f2",
+      "started_at_utc": "2027-01-01T23:29:00Z",
+      "lease_expires_at_utc": "2027-01-02T00:19:00Z",
+      "phase": "fresh_candidate_metadata_reproducibility",
+      "note": "Independent security CI only; refresh CommonMark against current upstream, no production or translation writes."
+    },
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
