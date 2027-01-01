@@ -74,9 +74,13 @@ class N8nRelaySender extends SignedRelaySender
     {
         // The relay can accept a message before its HTTP response is lost.
         // Never resend a potentially accepted envelope automatically.
+        // The route, including the relay in Iran, is chosen before the single POST, never after it.
+        $options = \App\Services\FlowRoute::options((string) $this->url);
+        $relay = $options === [] ? \App\Services\FlowRoute::relayFor(
+            (string) $this->url, config('services.sms.n8n_relay.fallback_url')) : null;
         $res = Http::asJson()->acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(15)
-            ->withOptions(\App\Services\FlowRoute::options((string) $this->url))
-            ->post((string) $this->url, ['envelope' => $envelope]);
+            ->withOptions($options)
+            ->post($relay ?? (string) $this->url, ['envelope' => $envelope]);
 
         if ($res->status() === 429) {
             throw new RelayDeliveryException('rate_limited');
