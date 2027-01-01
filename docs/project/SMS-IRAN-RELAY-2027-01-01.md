@@ -10,7 +10,24 @@ The site (Germany) posts each signed SMS envelope to the n8n webhook (Iran). Sin
 
 Failures were recorded from 00:15 to 01:50 and from 07:10 to 08:28 UTC. There is no record of successful SMS to say what happened between those times.
 
-Sign-in kept working for the customers who tried: login and registration codes go out once through Bale when SMS fails, and administrator sign-in codes go by email. An Iranian customer without a Bale account gets no code during such an outage.
+Sign-in kept working for the customers who tried: login and registration codes go out once through Bale when SMS fails, and administrator sign-in codes go by email. An Iranian customer without a Bale account gets no code during such an outage. By 16:45 UTC, 12 people had asked for a login or registration code since the failures began; 10 completed it and 2 did not (13:23 and 16:33 UTC).
+
+## The website outage on the same day
+
+From about 12:44 UTC until at least 14:33 UTC, HTTPS to the website was very slow or failed, with one short recovery near 13:19. At 16:44 UTC it was normal again. All 53 pages in the crawl returned 200. Apache had not been restarted, and nothing was changed by us.
+
+What was measured:
+
+- The application host was idle (load about 2 on 4 cores). Port 80 answered while port 443 hung, also when the host called its own public address.
+- At 13:35 UTC, 132 of 177 open HTTPS connections came from our own Iranian network.
+- At 16:44 UTC, connections from that network still showed lost replies: repeated retransmissions and a send window of one segment. SMS still failed.
+
+Likely cause, not proven: replies from Germany to our Iranian network are lost, so requests from agents and services there stay open and use up Apache's connection slots. Small packets pass, which is why the TLS handshake with n8n succeeds and the answer never arrives. Several timers on the Iranian node call the website regularly. Which of them opened the 132 connections is not known.
+
+This can return while the path is broken. Options for the owner:
+
+1. Ask the Iranian data centre and the German provider about packet loss from Germany to our Iranian network. This is the root.
+2. Limit the number of simultaneous HTTPS connections from that network on the German host, so it cannot take all slots.
 
 ## The change
 
@@ -38,7 +55,7 @@ The envelope contains a mobile number and may contain a login code. It is signed
 
 ## Installing it, after the owner's approval
 
-1. Choose the host. `servernet.ir` now redirects every path to servernet.cloud, including the old `/sms-relay.php`, so it cannot be used unchanged. `ir.servernet.ir` answers HTTPS from Germany but also redirects. The file needs an address that is exempt from the redirect.
+1. Choose the host. It must be in Iran, on a **different network** from n8n. The broken part is the path from abroad into our own Iranian network, so a host in the same data centre would be cut off in the same way. `servernet.ir` and `ir.servernet.ir` redirect every path to servernet.cloud and answer through Cloudflare, so a good answer from them says nothing about a usable Iranian host.
 2. Put `relay/flow-relay.php` there. A GET from the site's host must return `{"status":"ok"}`. This is the first real proof that this host can reach n8n; it has not been tested. If it says `unavailable`, stop, because the relay would not help.
 3. Release the three website files through the normal release process with the address still empty.
 4. Set `SMS_RELAY_N8N_FALLBACK_URL` and test with a signed envelope that has an empty mobile field. Expect `ignored` with `invalid_mobile`. Do not test with a customer's number.
