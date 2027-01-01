@@ -105,12 +105,14 @@ jobs:
               "symfony/polyfill-intl-idn":["packages","v1.43.0","533d68cf99c8f8ee2e8893c59ed59192e92cfd74"],
               "doctrine/lexer":["packages","3.0.3","71d305eaa6480d3d3460c7d053d1da7749fa9cca"],
               "nesbot/carbon":["packages","3.17.0","05dde16e4a413e72ac500454b4890fb5e4c27057"],
-              "league/commonmark":["packages","2.12.0","10aa7e58cf977bd51c3207d9b2535681b1d3d0c6"],
+              "league/commonmark":["packages","2.13.2","1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"],
               "egulias/email-validator":["packages","4.0.7","e5e9c9f956ab8539002cc7c5569f119cd7b599b5"],
               "nette/utils":["packages","v4.1.7","08d394957db169a7295fcd455f63af200721610d"],
           }
           current_source=records(json.loads(Path("current-source/website/composer.lock").read_text()))
-          require(all(current_source[n]==v for n,v in updates.items()),"reviewed develop identities changed")
+          require(all(current_source[n]==v for n,v in updates.items() if n!="league/commonmark"),"reviewed develop identities changed")
+          # CommonMark 2.13.2 is a separately pinned upstream release (2026-12-31).
+          # The complete resolved identity comparison below still checks its exact source/dist reference.
           expected.update(updates)
           require({n for n in observed if observed[n]!=expected[n]}==set(updates),"scope changed")
           root=Path(os.environ["RUNNER_TEMP"])/"observed-lock"
@@ -385,6 +387,74 @@ jobs:
           receipt.write_text(json.dumps(d,sort_keys=True,indent=2)+"\n")
           print("Six package preimages matched; disposable forward and rollback passed:",d["package_delta_counts"])
           PY
+      - name: Reproduce generated Composer metadata in two clean historical application roots
+        shell: bash
+        run: |
+          set -euo pipefail
+          export COMPOSER_HOME="$RUNNER_TEMP/observed-lock-composer"
+          unset COMPOSER_NO_AUDIT
+          test "$(git -C baseline rev-parse HEAD)" = 5b69c756d59c3f6ec6f647c231b0ce003f75444c
+          for variant in a b; do
+            work="$RUNNER_TEMP/metadata-rehearsal-$variant"
+            mkdir "$work"
+            git -C baseline archive HEAD website | tar -x -C "$work"
+            cp "$RUNNER_TEMP/observed-lock/verified-identity-candidate.lock" "$work/website/composer.lock"
+            (
+              cd "$work/website"
+              test ! -e .env
+              test ! -e vendor
+              test ! -e bootstrap/cache/config.php
+              composer validate --no-check-publish --no-plugins
+              composer audit --locked --no-plugins
+              composer install --no-dev --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist --optimize-autoloader
+              composer check-platform-reqs --no-dev --no-plugins
+              cmp composer.lock "$RUNNER_TEMP/observed-lock/verified-identity-candidate.lock"
+              php -r 'require "vendor/autoload.php"; if (Composer\InstalledVersions::getPrettyVersion("league/commonmark")!=="2.13.2" || Composer\InstalledVersions::isInstalled("laravel/pint")) exit(1); echo "Candidate autoload passed\n";'
+            )
+          done
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          root=tmp/"observed-lock"
+          receipt=json.loads((root/"identity-receipt.json").read_text())
+          sha=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert receipt["fresh_locked_audit"] and receipt["package_delta_forward_rollback_fixture"]
+          assert sha(root/"verified-identity-candidate.lock")==receipt["candidate_sha256"]
+          names=["autoload.php"]+["composer/"+n for n in ("ClassLoader.php","InstalledVersions.php","autoload_classmap.php","autoload_files.php","autoload_namespaces.php","autoload_psr4.php","autoload_real.php","autoload_static.php","installed.json","installed.php","platform_check.php")]
+          # Aggregate hashes from a fresh read-only production observation, not exported file contents.
+          live=dict(zip(names,[
+              "f7bdb06b0380cec2cb5b051b15c31f60beb4768d325a4a81fc509a8ac63f4439",
+              "d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2",
+              "1e4525198301d1ed1f87ac3df2a8555a6f139f8df30a703d0b775a61963c96e4",
+              "92e9f5fc1715f4e11d9d3d66f302db7cef43b033d622fd77c20cff05eeeb8890",
+              "3d30d4929f6801bf9a0409b4c6da3f13a30a4512c865f4169c79d6001d9627a7",
+              "ede505407590638a435137f4e060136f1008de79fc169b3de9793423b0cea38c",
+              "e403e518cf38390500925ccea9872bdbd9c4da27cf27ae7f207ab56edf4fcb0d",
+              "9ef856a5d91030fb08ee985853502e1f148f8cf15ef975de4f501024d6de0247",
+              "4c25eb0a0741020d00b62c2ce7c1ea6cd80234ea6f0aa09697195bfb570dd469",
+              "2041c14fc12279488ee7bf4d1a98b7f35edaac6f03334cb807f03412e5079566",
+              "135dbfbbef0b59fa2018fb2742fc34564a425a9bf5639add2f8ba396aa364248",
+              "e27d0448a8c585a967dae8446998752d3402949c13373163b72c2fcfe8a0dc26"]))
+          results={}
+          expected={p["name"]:(p["version"],p["source"]["reference"]) for p in json.loads((root/"verified-identity-candidate.lock").read_text())["packages"]}
+          assert len(expected)==93
+          for variant in ("a","b"):
+              app=tmp/f"metadata-rehearsal-{variant}"/"website"
+              assert sha(app/"composer.json")=="a36194f33f674e2c91170a7b1fc46ee0cd0a4518adfb0c85121a0b6f1adf8d34"
+              vendor=app/"vendor"
+              meta=json.loads((vendor/"composer/installed.json").read_text())
+              actual={p["name"]:(p["version"],p["source"]["reference"]) for p in meta["packages"]}
+              assert len(meta["packages"])==93 and actual==expected and meta["dev"] is False
+              assert not meta["dev-package-names"]
+              assert all((vendor/n).is_file() and not (vendor/n).is_symlink() for n in names)
+              results[variant]={n:sha(vendor/n) for n in names}
+          equal=[n for n in names if results["a"][n]==results["b"][n]]
+          out={"candidate_lock_sha256":receipt["candidate_sha256"],"commonmark":"2.13.2","runtime_records":93,"metadata_paths":len(names),"reproduced_paths":equal,"nonreproduced_paths":[n for n in names if n not in equal],"matching_live_hashes":[n for n in names if results["a"][n]==live[n]],"production_install_authorized":False,"exact_live_metadata_preimage_verified":False}
+          (root/"metadata-rehearsal.json").write_text(json.dumps(out,sort_keys=True,indent=2)+"\n")
+          print(json.dumps(out,sort_keys=True))
+          if len(equal)!=len(names): raise RuntimeError("generated metadata is not byte reproducible across clean roots")
+          PY
       - name: Checkout immutable current application for distinct Web Push compatibility probe
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -472,5 +542,6 @@ jobs:
             ${{ runner.temp }}/observed-lock/identity-receipt.json
             ${{ runner.temp }}/observed-lock/six-package-delta-receipt.json
             ${{ runner.temp }}/observed-lock/current-application-probe.json
+            ${{ runner.temp }}/observed-lock/metadata-rehearsal.json
           if-no-files-found: warn
           retention-days: 7
