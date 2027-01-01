@@ -603,15 +603,7 @@
     "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
     "owner_request_date": "2026-12-04",
     "horizon_days": 90,
-    "active_run": {
-      "run_id": "growth-20270102-0028-vendor-refresh",
-      "task_id": "SEC-framework-vendor",
-      "base_sha": "89096c9e25fb46d079bb6607101952a21ee3b4f2",
-      "started_at_utc": "2027-01-01T23:29:00Z",
-      "lease_expires_at_utc": "2027-01-02T00:19:00Z",
-      "phase": "fresh_candidate_metadata_reproducibility",
-      "note": "Independent security CI only; refresh CommonMark against current upstream, no production or translation writes."
-    },
+    "active_run": null,
     "coordination": "Preserve legacy root history and any live lease. Claim this program with a run ID and current develop SHA before each change; inspect overlapping PRs and server locks. Only the claiming run releases its lease.",
     "rules": [
       "Read fresh AGENTS and current code before changes.",
@@ -1215,71 +1207,71 @@
     ],
     "security_prerequisite": {
       "id": "SEC-framework-vendor",
-      "status": "focused_compatibility_and_independent_artifact_verified_production_blocked",
+      "status": "refreshed_commonmark_and_reproducible_metadata_ci_verified_production_blocked",
       "latest_receipt": {
-        "run_id": "growth-20270101-0032-vendor-metadata",
+        "run_id": "growth-20270102-0028-vendor-refresh",
         "task_id": "SEC-framework-vendor",
-        "base_sha": "9f624c5bbf9cc84b7019b402c99183eb84a22fbf",
-        "started_at_utc": "2027-01-01T00:32:00Z",
-        "lease_expires_at_utc": "2027-01-01T01:02:00Z",
-        "phase": "fresh_preimage_and_isolated_metadata_rehearsal",
-        "note": "Security-only independent scope; no translation, financial or production writes.",
+        "base_sha": "89096c9e25fb46d079bb6607101952a21ee3b4f2",
+        "started_at_utc": "2027-01-01T23:29:00Z",
+        "lease_expires_at_utc": "2027-01-02T00:19:00Z",
+        "phase": "fresh_candidate_metadata_reproducibility",
+        "note": "Independent security CI only; refresh CommonMark against current upstream, no production or translation writes.",
         "completed_date_utc": "2027-01-01",
-        "outcome": "focused_compatibility_and_independent_artifact_verified_production_blocked",
-        "lease_commit": "e999947d40c92570192fb2648f7ccbaf6fc5cbb8",
+        "outcome": "refreshed_commonmark_and_reproducible_metadata_ci_verified_production_blocked",
+        "lease_commit": "6f101bb2d3b3b96cd363c70a073512b977eaecad",
         "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
-        "report_commit": "c197a3a6a6e33405bc0fd3fd626cd0b751a4df9d",
+        "report_commit": "0515b100088b355df86a9de646a2d48c90f9d1e9",
         "pull_request": 971,
-        "head_sha": "d0bccde86e89175ac3ab5e70169f38d3c7834043",
-        "git": "existing_draft_pr_unchanged_receipt_committed",
+        "head_sha": "cdb8aca2932636f9a44e34e7c8e68500eceead85",
+        "git": "draft_pr_updated_not_merged",
         "live": {
           "framework": "v13.48.0",
           "commonmark": "2.11.1",
-          "serializable_closure": "v2.2.0",
           "carbon": "3.16.0",
           "runtime_count": 93,
           "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
           "installed_lock_versions_match": true,
-          "web_push_installed": false,
+          "package_tree_digests_matched": 8,
           "metadata_hashes_observed": 12,
           "scope": "approved read-only"
         },
         "tests": {
           "ci": {
-            "run": 52880029824,
-            "job": 163706211284,
+            "run": 53216691438,
+            "job": 164797641994,
             "conclusion": "success",
+            "locked_audit": "no advisories reported",
             "historical_tests": 78,
             "historical_assertions": 954,
             "current_tests": 94,
             "current_assertions": 1343,
             "current_runtime_records": 102,
-            "locked_audit": "no advisories reported"
+            "clean_candidate_runtime_installs": 2,
+            "candidate_runtime_records": 93,
+            "metadata_reproduced": 12,
+            "metadata_matching_live": 8,
+            "metadata_different_from_live": 4,
+            "package_delta_paths": 176,
+            "isolated_forward_rollback": true,
+            "candidate_commonmark": "2.13.2",
+            "candidate_lock_sha256": "23ca38d637e7b8642a51f280a9c2614a16e6e8e68fc1cb61ec43e41c119e4a11",
+            "artifact": 18431668677,
+            "artifact_digest_ci_reported": "e1144da09aaad0a38e3dcbeac18c77d436033eb87e52f408d04219b0c924c2f0"
           },
-          "independent_artifact": {
-            "id": 18293878776,
-            "sha256": "5a5e2a4f07d781cee8d3202bafd510fe68b2cd8f997706ce8327637a56959a57",
-            "candidate_lock_sha256": "f04d2764432ee04977e9a98c4a503022409fd7f6b60cd1102cbaedb222b59603",
-            "result": "passed",
-            "unique_lock_records": 126,
-            "package_manifests": 6,
-            "changed_paths": 144,
-            "checks": "CRC, cross-receipt hashes, path safety, count conservation, authorization flags"
-          },
-          "live_behavior": "not run"
+          "independent_artifact_download": false
         },
         "production_installed": false,
         "production_verified": false,
         "private_brain": "not_written_no_authorized_brain_target",
-        "rollback": "CI disposable forward/rollback verified; no live change or rollback",
+        "rollback": "176-path disposable package forward/reverse passed; no production write or rollback",
         "blockers": [
-          "Exact generated Composer metadata reconciliation, release-specific trusted vendor profile and locked preimage/backup unproven",
-          "Activation and HTTP acceptance pending"
+          "Four generated metadata files differ from live; exact application/classmap preimage and bounded vendor release profile not established.",
+          "Release-locked backup, activation and HTTP acceptance pending."
         ],
         "cost": "No purchase or paid activity initiated",
-        "next_action": "Reconcile generated metadata in isolated checkout and qualify exact release profile; only then bounded prepare/apply/activation if all gates pass."
+        "next_action": "Reconcile the four differing Composer metadata files against approved live application classmap, then qualify scoped trusted profile via Git and tests; no production install until all gates pass."
       },
-      "next_action": "Inspect actual CI logs for 102-record current-application probe; keep original six-package candidate distinct. Reconcile fresh Composer metadata, trusted profile, private release-locked backup and runtime acceptance before installation."
+      "next_action": "Reconcile the four differing Composer metadata files against approved live application classmap, then qualify scoped trusted profile via Git and tests; no production install until all gates pass."
     },
     "run_receipts": [
       {
@@ -4821,6 +4813,69 @@
         ],
         "cost": "No purchase or paid activity initiated",
         "next_action": "Reconcile generated metadata in isolated checkout and qualify exact release profile; only then bounded prepare/apply/activation if all gates pass."
+      },
+      {
+        "run_id": "growth-20270102-0028-vendor-refresh",
+        "task_id": "SEC-framework-vendor",
+        "base_sha": "89096c9e25fb46d079bb6607101952a21ee3b4f2",
+        "started_at_utc": "2027-01-01T23:29:00Z",
+        "lease_expires_at_utc": "2027-01-02T00:19:00Z",
+        "phase": "fresh_candidate_metadata_reproducibility",
+        "note": "Independent security CI only; refresh CommonMark against current upstream, no production or translation writes.",
+        "completed_date_utc": "2027-01-01",
+        "outcome": "refreshed_commonmark_and_reproducible_metadata_ci_verified_production_blocked",
+        "lease_commit": "6f101bb2d3b3b96cd363c70a073512b977eaecad",
+        "report": "docs/project/SEO-GROWTH-EXECUTION-2026-12-04.md",
+        "report_commit": "0515b100088b355df86a9de646a2d48c90f9d1e9",
+        "pull_request": 971,
+        "head_sha": "cdb8aca2932636f9a44e34e7c8e68500eceead85",
+        "git": "draft_pr_updated_not_merged",
+        "live": {
+          "framework": "v13.48.0",
+          "commonmark": "2.11.1",
+          "carbon": "3.16.0",
+          "runtime_count": 93,
+          "lock_sha256": "16069775a059fe423c1731b39db352d7a1b98b4666d71e6202a65e8605d94c53",
+          "installed_lock_versions_match": true,
+          "package_tree_digests_matched": 8,
+          "metadata_hashes_observed": 12,
+          "scope": "approved read-only"
+        },
+        "tests": {
+          "ci": {
+            "run": 53216691438,
+            "job": 164797641994,
+            "conclusion": "success",
+            "locked_audit": "no advisories reported",
+            "historical_tests": 78,
+            "historical_assertions": 954,
+            "current_tests": 94,
+            "current_assertions": 1343,
+            "current_runtime_records": 102,
+            "clean_candidate_runtime_installs": 2,
+            "candidate_runtime_records": 93,
+            "metadata_reproduced": 12,
+            "metadata_matching_live": 8,
+            "metadata_different_from_live": 4,
+            "package_delta_paths": 176,
+            "isolated_forward_rollback": true,
+            "candidate_commonmark": "2.13.2",
+            "candidate_lock_sha256": "23ca38d637e7b8642a51f280a9c2614a16e6e8e68fc1cb61ec43e41c119e4a11",
+            "artifact": 18431668677,
+            "artifact_digest_ci_reported": "e1144da09aaad0a38e3dcbeac18c77d436033eb87e52f408d04219b0c924c2f0"
+          },
+          "independent_artifact_download": false
+        },
+        "production_installed": false,
+        "production_verified": false,
+        "private_brain": "not_written_no_authorized_brain_target",
+        "rollback": "176-path disposable package forward/reverse passed; no production write or rollback",
+        "blockers": [
+          "Four generated metadata files differ from live; exact application/classmap preimage and bounded vendor release profile not established.",
+          "Release-locked backup, activation and HTTP acceptance pending."
+        ],
+        "cost": "No purchase or paid activity initiated",
+        "next_action": "Reconcile the four differing Composer metadata files against approved live application classmap, then qualify scoped trusted profile via Git and tests; no production install until all gates pass."
       }
     ]
   }
