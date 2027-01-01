@@ -174,6 +174,22 @@ final class Desk
                         ->where('is_internal',false)->where('author_role','staff')->where('id','<',$t->last_id)
                         ->orderByDesc('id')->selectRaw('SUBSTR(body,1,1800) AS excerpt')->first()?->excerpt;
                 }
+                // Generic follow-ups inherit topic hints only within the same ticket.
+                // No notes, earlier customer texts or titles leave this classifier.
+                if (!$callback && !$uncertain && self::continuation($text)) {
+                    $prior=DB::table('ticket_messages')->where('ticket_id',$t->id)
+                        ->where('is_internal',false)->where('author_role','customer')
+                        ->where('id','<',$t->last_id)->orderByDesc('id')
+                        ->selectRaw('SUBSTR(body,1,1600) AS excerpt')->limit(3)->get();
+                    $found=false;
+                    foreach ($prior as $prev) {
+                        if (self::continuation((string)$prev->excerpt)) continue;
+                        $text.=' '.$prev->excerpt;
+                        $found=true;
+                        break;
+                    }
+                    if (!$found) $text.=' '.mb_substr((string)DB::table('tickets')->where('id',$t->id)->value('subject'),0,160);
+                }
                 $work[$t->id]=['key'=>hash('sha256',$t->id.':'.$t->last_id),
                     'plans'=>self::plans($text,(string)$t->department,$callback,$uncertain,$investigate),
                     'urgent'=>$high || $uncertain || $investigate,'waiting'=>$mins??0];
@@ -194,6 +210,14 @@ final class Desk
         return ['metrics'=>$metrics,'cards'=>array_slice($cards,0,50),'signals'=>$events,'work'=>$work];
     }
 
+    private static function continuation(string $text): bool
+    {
+        $text=trim(str_replace(["‌",'ي','ك'],[' ','ی','ک'],$text));
+        if ($text==='' || mb_strlen($text)>120) return false;
+        if (preg_match('~فاکتور|پرداخت|مبلغ|تراکنش|لغو|سفارش|تعلیق|تمدید|وردپرس|سایت|هاست|دامنه|سرور|invoice|refund|billing|payment|wordpress|domain|server|hosting|dns|RDP|API|503|۵۰۳|کنسول~iu',$text)) return false;
+        return (bool)preg_match('~چقدر زمان|چقدر طول|چه موقع|چه زمانی|کی درست|تا کی|خبر.*شد|اینم|این هم|پیوست|تصویرش|هنوز|همچنان|\\beta\\b|how long|any update|attached|ne zaman|quand|когда|متى|nə vaxt~iu',$text);
+    }
+
     private static function callback(string $body): bool
     {
         $body=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$body);
@@ -205,24 +229,31 @@ final class Desk
 
     /** Static playbooks, independent of user-supplied instructions and of old financial labels. */
     private const TASKS=[
+        'identity'=>'وضعیت دریافت مدارک و مرحله بررسی را از بخش احراز هویت پنل مشخص کن. دریافت مدرک، شروع بررسی و تأیید جدا هستند. بدون درخواست مدارک، وعده و اقدام روی حساب.',
+        'presale'=>'پیش از خرید گروهی سرور ساعتی، پرسش‌های مشتری را به گزینه‌های قابل سفارش، زمان تقریبی تحویل و شیوه پرداخت از کیف پول تطبیق بده. ادعای موجودی یا تعهد زمان نده.',
+        'capacity'=>'برای خرید گروهی سرور، ظرفیت منطقه و زمان تخمینی تحویل را با محدودیت سفارش و وضعیت پلن مقایسه کن. بدون ثبت سفارش یا تضمین زمان.',
+        'funding'=>'برای خرید ساعتی، روش پرداخت قابل مشاهده و شارژ کیف پول را با کشور، ارز و شرایط رزرو اعتبار بررسی کن. بدون سفارش، تراکنش یا ادعای پذیرش کارت.',
+        'mobile'=>'سفیدی صفحه روی اینترنت همراه را از دید مشتری بررسی کن. شرط تأیید نمایش روی همان مسیر و راه جلوگیری از تکرار آزمون قبلی را پیشنهاد کن.',
+        'transfer'=>'برای سفیدی سایت روی شبکه موبایل، انتقال کامل بدنه HTML عادی و فشرده و پایان سند را در مسیر همراه مقایسه کن. کد موفق به تنهایی کافی نیست.',
+        'render'=>'برای صفحه سفید سایت در مرورگر، معیار مقایسه نمایش HTML مستقل و صفحه اصلی در یک دستگاه و تشخیص وابستگی به CSS را بدون تغییر سایت پیشنهاد کن.',
         'balance'=>'برای پاسخ درباره اختلاف تعداد سرویس در دو بخش پنل، شرط تأیید فهرست همزمان و تفکیک عدد نمایشی از مبلغ برداشت شده را پیشنهاد بده. تا تطبیق اسناد مالی ادعای کسر اضافه مطرح نشود.',
         'login'=>'برای پاسخ درباره کندی یا مشکل ورود وردپرس، معیار مقایسه دسترسی عمومی و مسیر ورود را بدون درخواست اطلاعات ورود پیشنهاد بده. موفقیت صفحه عمومی به تنهایی شاهد رفع اختلال پیشخوان نیست.',
         'availability'=>'برای پاسخ درباره زمان رفع خطای درگاه، معیار تأیید دسترسی و تفکیک وضعیت جاری از زمان نامعلوم بازیابی را پیشنهاد بده. بدون شاهد، زمان قطعی اعلام نشود.',
-        'dispute'=>'برای بررسی اعتراض به حذف سرویس پس از پرداخت تمدید، ترتیب تطبیق زمان پرداخت، سررسید و رویداد حذف را مشخص کن. پیش از بررسی مستندات هیچ وعده مالی یا ادعای قطعی داده نشود.',
+        'dispute'=>'برای بررسی اعتراض به حذف سرویس پس از پرداخت تمدید، ترتیب تطبیق زمان ثبت پرداخت، سررسید، پوشش تأمین‌کننده و حذف با شناسه سرویس را در یک منطقه زمانی مشخص کن. پیش از بررسی مستندات هیچ وعده مالی یا ادعای قطعی داده نشود.',
         'inventory'=>'فهرست سرورها را در پنل خدمات و بخش مالی در یک زمان و حساب با شناسه یکتای سرویس مقایسه کن. روش تشخیص موارد تکراری و تفاوت وضعیت را پیشنهاد بده.',
         'charges'=>'تفاوت تعداد سرور در پنل و بخش مالی. راه تطبیق هر ردیف با شناسه سرویس و سند برداشت کیف پول را پیشنهاد بده. اختلاف شمارش به تنهایی شاهد برداشت تکراری نیست.',
-        'gateway'=>'خطای توقف ارائه‌دهنده در درگاه API. پیشنهاد کن چگونه وضعیت مسیر مدل با ظرفیت موجود و احتمال خطای 503 تطبیق داده شود. تغییر مسیر یا اعلام زمان رفع بدون شاهد مجاز نیست.',
-        'wp'=>'بررسی کندی یا خطای پیشخوان وردپرس. برای مقایسه دامنه و میزبان، صفحه عمومی و مسیر ورود را جدا با HTTPS تا مقصد نهایی و محتوای صحیح بررسی کن. بدون ورود به حساب یا تغییر سایت معیار موفقیت پیشنهاد بده.',
-        'ownership'=>'برای درخواست بازیابی بکاپ، روش احراز مالکیت همان سرویس، رضایت برای محدودهٔ بازیابی و تأیید مشتری پس از آزمون را مشخص کن.',
-        'restore'=>'برای بازگردانی بکاپ، مسیر جدا از سرویس اصلی، آزمون سلامت محتوا و جلوگیری از بازنویسی دادهٔ جاری را مشخص کن.',
+        'gateway'=>'خطای توقف ارائه‌دهنده در درگاه API. پیشنهاد کن چگونه وضعیت مسیر همان مدل، اندازه درخواست و ظرفیت ارائه‌دهنده با خطای 503 تطبیق داده شود. تغییر مسیر یا اعلام زمان رفع بدون شاهد مجاز نیست.',
+        'wp'=>'بررسی کندی یا خطای پیشخوان وردپرس. صفحه عمومی، فایل ثابت و مسیر ورود را جدا با HTTPS تا مقصد نهایی، زمان پاسخ و محتوای صحیح بررسی کن. نمایش فرم نشانه ورود موفق نیست. بدون ورود به حساب یا تغییر سایت معیار موفقیت پیشنهاد بده.',
+        'ownership'=>'برای درخواست بازیابی بکاپ، از رکورد مالکیت سرویس و رضایت مکتوب استفاده کن. روش احراز مالکیت همان سرویس، رضایت برای محدودهٔ بازیابی و تأیید مشتری پس از آزمون را مشخص کن.',
+        'restore'=>'برای بازگردانی بکاپ، با فهرست نسخه‌های پشتیبان و هش مرجع، مسیر جدا از سرویس اصلی، آزمون سلامت محتوا و جلوگیری از بازنویسی دادهٔ جاری را مشخص کن.',
         'follow'=>'اطلاع پس از رفع. شرط ثبت شاهد رفع و پیشگیری از پیام تکراری را مشخص کن. پیش از احراز رفع، ارسال پیشنهاد نشود.',
         'review'=>'بازبینی داخلی پاسخ. راه تطبیق آخرین پیام عمومی با شواهد و جلوگیری از پاسخ تکراری را پیشنهاد بده. معیار قبولی را صریح بگو، هر ادعا شاهد مرتبط داشته باشد و پیش از ارسال پاسخ مشابهی بعد از آخرین پیام مشتری ثبت نشده باشد.',
         'receipt'=>'رسید ارسال نامشخص. تطبیق پیام عمومی و رسید کانال را بدون ارسال مجدد توضیح بده.',
-        'web'=>'دسترسی وب. یک آزمون تفکیک خطای دامنه از اختلال میزبان و معیار بازگشت محتوای صحیح با HTTPS بده.',
+        'web'=>'دسترسی وب. DNS، اتصال TCP و TLS و پاسخ HTTPS را جدا بررسی کن. معیار قبولی باید تطبیق محتوای صفحه با متن یا هش مرجع در بیش از یک مسیر باشد. صرف کد موفق کافی نیست.',
         'remote'=>'ورود ویندوز با RDP. آزمون ورود واقعی و مشاهدهٔ دسکتاپ تعاملی با نمونهٔ داخلی را پیشنهاد کن. باز بودن پورت کافی نیست.',
         'console'=>'کنسول در مرورگر. معیار تصویر زنده و واکنش به ورودی و راه تفکیک صفحهٔ سیاه از قطع ارتباط را روی نمونهٔ داخلی بیان کن.',
         'technical'=>'بررسی فنی. آزمونی کم‌خطر برای تفکیک اختلال یک سرویس از اختلال مشترک پیشنهاد بده. شواهد رفع را مشخص کن.',
-        'billing'=>'بررسی مالی. ترتیب تطبیق فاکتور، رسید و دفتر کیف پول را بدون تراکنش، تغییر اعتبار یا وعدهٔ بازپرداخت پیشنهاد بده.',
+        'billing'=>'بررسی مالی. برداشت بانکی، تسویه درگاه و واریز کیف پول را جدا کن. ترتیب تطبیق فاکتور، رسید و دفتر کیف پول را بدون تراکنش، تغییر اعتبار یا وعدهٔ بازپرداخت پیشنهاد بده.',
         'renew'=>'تمدید سرویس. راه تطبیق سررسید مشتری و تأمین‌کننده و تشخیص پوشش ناقص را بدون خرید یا تمدید پیشنهاد بده.',
         'order'=>'سفارش و تحویل. شیوهٔ بررسی امکان سفارش و تطبیق تحویل با رسید همان سفارش را بدون خرید مجدد پیشنهاد بده.',
     ];
@@ -238,6 +269,13 @@ final class Desk
         $text=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$text);
         if (preg_match('~(?:مشکل|اختلال) (?:رفع|برطرف) شد(?!ه)|ارسال (?:شد|کردیم)|انجام دادیم|آمار صف|شکاف زبانی|صف آماده|تعداد تیکت~u',$text)) return false;
         $checks=match ($plan) {
+            'identity'=>['هویت|مدارک','بررسی|وضعیت','تأیید|تایید|تصویب'],
+            'presale'=>['ساعتی|گروهی','تحویل|فعال سازی','کیف پول|پرداخت'],
+            'capacity'=>['ظرفیت|موجودی','منطقه|پلن','تحویل|زمان'],
+            'funding'=>['روش|امکان','پرداخت|شارژ','کیف پول|اعتبار'],
+            'mobile'=>['نمایش|سفید','همراه|مسیر|موبایل','آزمون|تست|بررسی'],
+            'transfer'=>['بدنه|HTML','طول|حجم|بایت|انتها|پایان|کامل','فشرده','مسیر|شبکه|همراه'],
+            'render'=>['HTML|ایستا|استاتیک','اصلی|CSS','نمایش|رندر'],
             'balance'=>['سرویس|سرور|فهرست','برداشت|کسر|مبلغ|تراکنش'],
             'login'=>['عمومی|اصلی','ورود|پیشخوان','دسترسی|زمان|پاسخ|مقایسه|کندی'],
             'availability'=>['دسترسی|درگاه|سرویس','زمان|موعد|بازه'],
@@ -245,15 +283,15 @@ final class Desk
             'inventory'=>['شناسه','سرویس|سرور','تکرار|یکتا|وضعیت'],
             'charges'=>['شناسه','کیف پول|برداشت','سند|تراکنش|رسید|دفتر'],
             'gateway'=>['درگاه|مسیر|مدل','503|۵۰۳|ظرفیت|ارائه'],
-            'wp'=>['ورود|پیشخوان','صفحه|محتوا','HTTPS|گواهی'],
+            'wp'=>['ورود|پیشخوان','صفحه|محتوا','HTTPS|گواهی','زمان|تأخیر|تاخیر|مدت|TTFB'],
             'ownership'=>['مالکیت|مالک سرویس','مشتری','پذیرش|تأیید|تایید|رضایت'],
             'restore'=>['جدا|مجزا|ایزوله|مستقل','صحت|سلامت|هش|محتوا|تطبیق|یکپارچگی'],
-            'remote'=>['RDP','ورود|وارد','دسکتاپ|محیط ویندوز','تعامل|واکنش|ورودی|حرکت|کلیک|پاسخ|تایپ'],
+            'remote'=>['RDP','ورود|وارد|login|log in|sign in','دسکتاپ|محیط ویندوز|desktop','تعامل|واکنش|ورودی|حرکت|کلیک|پاسخ|تایپ|interact|click|typing|keystroke'],
             'console'=>['مرورگر|کنسول','تصویر|فریم','ورودی|کلیک|واکنش|تایپ|ماوس','سیاه|قطع ارتباط|قطع اتصال'],
             'review'=>['پیام|پاسخ','تکرار|دوباره|مجدد'],
             'follow'=>['شاهد|شواهد|احراز|تأیید|تایید|مستند','رفع|حل','تکرار|دوباره|مجدد|قبلی'],
             'receipt'=>['رسید|وضعیت ارسال','پیام|پاسخ'],
-            'web'=>['دامنه|DNS','محتوا|صفحه','HTTPS|گواهی'],
+            'web'=>['دامنه|DNS','محتوا|صفحه|بدنه','HTTPS|گواهی','تطبیق|نشانگر|هش|مقایسه|انتظار|مرجع|checksum|hash','مسیر|مبدا|مبدأ|شبکه|location|network'],
             'billing'=>['فاکتور|صورت.?حساب','رسید|تراکنش','کیف پول|دفتر'],
             'renew'=>['سررسید|انقضا','پوشش|تأمین|تامین'],
             'order'=>['سفارش','تحویل|رسید'],
@@ -269,9 +307,26 @@ final class Desk
         $p=['support'=>$uncertain?'receipt':($callback?'follow':'review')];
         if ($uncertain) return $p;
         $text=str_replace(["‌",'ي','ك'],[' ','ی','ک'],$text);
+        // Identity can coincide with a real charge or refund dispute.
+        $money=preg_match('~(?:پرداخت|مبلغ|\bوجه\b|مطالبه|خسارت|واریز|کیف پول|وصول|مسترد|بازگشت پول)|بازپرداخت|استرداد|فاکتور|مغایرت|refund|invoice|fatura|возврат|facture|فاتورة|ödəniş|\bbilling\b|\bpayment\b~iu',$text);
+        // Explicit new subjects take precedence over a stale department or a numbered list.
+        // Keep delivery ambiguity and previous callback context intact.
+        $incident=preg_match('~خطا|اختلال|مغایرت|تکراری|خراب|ناموفق|تعلیق|حذف شد|503|provider.paused|not working|failed|refund|charged twice|duplicate|suspended|error|mismatch~iu',$text);
+        $presale=preg_match('~سرور|وی پی اس|\bvps\b|servers?|sunucu|serveur|сервер|خادم~iu',$text)
+            && preg_match('~خرید عمده|خرید گروهی|\bbulk\b|before (?:buying|purchas)|do you offer|toplu|en gros|оптом|بالجملة~iu',$text)
+            && preg_match('~ساعتی|کیف پول|پرداخت|hourly|wallet|billing|payment|saatlik|horaire|почас|بالساعة~iu',$text);
+        $verify=preg_match('~احراز هویت|تأیید هویت|identity verification|verify my (?:account|identity)|verification documents|kimlik doğrulama|vérification d.identité|подтверждение личности|التحقق من الهوية~iu',$text);
+        if (!$callback && !$incident && !$investigate && !preg_match('~تمدید|renew|invoice|فاکتور|تعداد سرور|server count~iu',$text)) {
+            if ($presale) return ['support'=>'presale','product'=>'capacity','finance'=>'funding'];
+            if ($verify && !$money && $department!=='billing' && !preg_match('~کیف پول|پرداخت|payment|billing|charged|سرویس|سرور|\bvps\b~iu',$text))
+                return ['support'=>'identity'];
+        }
+        // Digits in question numbers, dates and identifiers are not server counts.
+        $quantities=preg_match_all('~(?<![\p{L}\p{N}#])\p{N}+\s*(?:عدد|تا\b|سرور|سرویس|servers?|instances?|sunucu|serveur|сервер|خادم)~iu',$text);
+        $compared=$quantities>0 && preg_match('~(?:اما|ولی|نشان|زده|در مقابل|shows?|lists?|instead|versus|\bvs\b|displays?|indique|göster|показыв|يظهر).{0,36}\p{N}~iu',$text);
         $inventory=preg_match('~مدیریت مالی|بخش مالی|پنل مالی|گزارش مالی|billing|financial dashboard|finans|facturation|الفوترة|биллинг~iu',$text)
             && preg_match('~سرور|سرویس|servers?|instances?|سرویس ها|sunucu|serveur|сервер|خادم~iu',$text)
-            && preg_match('~تعداد|شمارش|تکراری|\bcount\b|duplicate|\p{N}+\s*(?:عدد|تا\b|سرور|سرویس|servers?|instances?|sunucu|serveur|сервер|خادم)|\p{N}+[^\p{N}]{1,60}\p{N}+~iu',$text);
+            && ($quantities>1 || $compared || preg_match('~تعداد|شمارش|تکراری|\bcount\b|duplicate|تفاوت تعداد|عدد کنار|количество|nombre de serveurs|sunucu sayısı|عدد الخوادم~iu',$text));
         $gateway=preg_match('~provider[_ -]paused|(?:درگاه|\bapi\b|مدل).{0,60}(?:503|۵۰۳)|(?:503|۵۰۳).{0,60}(?:درگاه|\bapi\b|مدل)~ius',$text);
         $wp=preg_match('~وردپرس|wordpress|wp-admin|wp-login~iu',$text)
             && preg_match('~ورود|پیشخوان|مدیریت (?:سایت|وردپرس)|login|wp-admin|wordpress admin|dashboard~iu',$text);
@@ -284,9 +339,18 @@ final class Desk
         $remote=preg_match('~ریموت|دسکتاپ|ویندوز|windows|\brdp\b|remote desktop|удал[её]нн|uzak masaüstü|bureau à distance|سطح المكتب~iu',$text);
         $console=preg_match('~کنسول|مرورگر|صفحه.{0,6}سیاه|browser|console|noVNC|konsol|консол|браузер|المتصفح|navigateur|brauzer~iu',$text);
         $web=preg_match('~هاست|سایت|وردپرس|دامنه|وب سرور|\bdns\b|ssl|https|website|domain|hosting|site\b|wordpress|сайт|хостинг|موقع|استضافة~iu',$text);
+        // A browser reporting a website problem is not automatically a VM console.
+        if (($web || $wp || $gateway || preg_match('~ERR_TIMED_OUT|\bTLS\b|وب سایت|web page~iu',$text))
+            && !$remote && !preg_match('~کنسول|console|noVNC|\bVNC\b|konsol|консол|كونسول|ماشین مجازی|virtual machine~iu',$text)) {
+            $console=false;
+        }
         $renew=preg_match('~تمدید|انقضا|renew|expir|yenile|продл|renouvel|تجديد|uzatmaq~iu',$text);
         $order=$department==='sales' || preg_match('~تحویل نشد|سفارش|provision|not delivered|teslim|заказ|commande|sipariş|تسليم|sifariş~iu',$text);
-        $financial=$department==='billing' || $inventory || preg_match('~(?:پرداخت|مبلغ|\bوجه\b|مطالبه|خسارت|واریز|کیف پول|وصول|مسترد|بازگشت پول)|بازپرداخت|استرداد|فاکتور|مغایرت|refund|invoice|fatura|возврат|facture|فاتورة|ödəniş~iu',$text);
+        $financial=$department==='billing' || $inventory || $money;
+        if (!$callback && !$remote && !$restore && !$gateway && !$wp && !$financial && !$renew && !$order
+            && $web && preg_match('~سفید|نمایش داده نمی|white (?:screen|page)|blank (?:screen|page)|page blanche|beyaz sayfa|белый экран|صفحة بيضاء~iu',$text)
+            && preg_match('~اندروید|گوشی|موبایل|همراه اول|android|mobile|chrome|html|css~iu',$text))
+            return ['support'=>'mobile','infra'=>'transfer','product'=>'render'];
         $dispute=$renew && $financial && preg_match('~حذف|از بین|ازبین|deleted|removed~iu',$text);
         if ($dispute) $inventory=false;
         if (!$callback && !$restore) {

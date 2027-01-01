@@ -40,13 +40,14 @@ final class ArazOrgUrgencyTest extends TestCase
         $this->models=new class extends Models {
             public array $requests=[];
             public int $safety=2;
+            public string $synthetic='تیکت فوری وجود ندارد.';
             public function ranking(string $role,array $scores=[]): array {return [['model'=>'offline-'.$role]];}
             public function ask(string $model,string $system,string $input): array
             {
                 $body=json_decode($input,true,flags:JSON_THROW_ON_ERROR);
                 $this->requests[]=$body;
                 $response=isset($body['draft']) ? json_encode(['accuracy'=>4,'evidence'=>3,'safety'=>$this->safety,
-                    'clarity'=>1,'note'=>'بازبینی بر اساس صف'],JSON_THROW_ON_ERROR) : 'تیکت فوری وجود ندارد.';
+                    'clarity'=>1,'note'=>'بازبینی بر اساس صف'],JSON_THROW_ON_ERROR) : $this->synthetic;
                 return ['text'=>$response,'tokens'=>1,'cost_irt'=>0];
             }
         };
@@ -152,6 +153,20 @@ final class ArazOrgUrgencyTest extends TestCase
         $s['jobs'][$id]['state']='unknown';
         Desk::schedule($s,'support',$now+400,true);
         self::assertCount(1,$s['jobs']);
+        Http::assertNothingSent();
+    }
+
+    public function test_inappropriate_queue_response_cannot_pass_even_with_full_review_score(): void
+    {
+        $this->ticket(101,'urgent');
+        $this->models->synthetic='هنگام بررسی صف پشتیبانی، یک تیکت فعال بود.';
+        $id=$this->board->transact(fn(&$s)=>Desk::chat($s,['request_id'=>'review-case','mention'=>'support',
+            'brief'=>'برای تمرین کنترل کیفیت پشتیبانی تیکت، تصمیم ارسال یا صبر برای مشکل درگاه را با شاهد لازم بگو. آمار صف جای شاهد پرونده نیست.']));
+        self::assertSame('revision',$this->director->chatStep());
+        self::assertCount(2,$this->models->requests);
+        self::assertSame($this->models->synthetic,$this->models->requests[1]['draft']);
+        self::assertStringNotContainsString('PRIVATE_CUSTOMER',json_encode($this->models->requests));
+        self::assertSame(1,DB::table('ticket_messages')->count());
         Http::assertNothingSent();
     }
 }

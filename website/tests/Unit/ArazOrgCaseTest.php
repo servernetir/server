@@ -384,4 +384,115 @@ final class ArazOrgCaseTest extends TestCase
         self::assertSame('follow',$work[3]['plans']['support']);
         self::assertStringContainsString('شرط قبولی',Desk::focus('gateway'));
     }
+
+    public function test_numbered_pre_sales_and_identity_are_not_generic_network_or_ledger_faults(): void
+    {
+        $this->openTicket(1,'technical',"We plan to purchase VPS servers in bulk.\n1. Is hourly billing available?\n2. How fast are servers activated?\n3. Is the wallet shared?\n4. Is Mastercard accepted on the website?");
+        $this->openTicket(2,'technical','Please approve my account. My identity verification documents were submitted for review.');
+        $this->openTicket(3,'technical','کیف پول چند سرور را پوشش می‌دهد؟ خرید عمده سرور ساعتی با چه روش پرداختی ممکن است؟');
+        $this->openTicket(4,'technical','احراز هویت برای حساب من در انتظار بررسی است، لطفاً تأیید کنید.');
+        $work=$this->poll()['work'];
+        foreach ([1,3] as $i) self::assertSame(['support'=>'presale','product'=>'capacity','finance'=>'funding'],$work[$i]['plans']);
+        foreach ([2,4] as $i) self::assertSame(['support'=>'identity'],$work[$i]['plans']);
+        self::assertStringNotContainsString('Mastercard accepted on the website',json_encode($this->state));
+    }
+
+    public function test_mobile_browser_and_missing_console_require_different_evidence(): void
+    {
+        $this->openTicket(1,'technical',"نسخه سایت روی مرورگر اندروید همراه اول صفحه سفید دارد. تست HTML مستقل از PHP و CSS می‌خواهم.");
+        $this->openTicket(2,'technical',"صفحه سیاه کنسول ویندوز در مرورگر. لطفا RDP را بررسی کنید.");
+        $this->openTicket(3,'technical','I have 4 servers but billing shows 8.');
+        $w=$this->poll()['work'];
+        self::assertSame(['support'=>'mobile','infra'=>'transfer','product'=>'render'],$w[1]['plans']);
+        self::assertSame('remote',$w[2]['plans']['infra']);
+        self::assertSame('console',$w[2]['plans']['product']);
+        self::assertSame('inventory',$w[3]['plans']['product']);
+        self::assertFalse(Desk::matchesPlan('identity','نشست روتر و خطای وب سرور مقایسه شوند.'));
+        self::assertTrue(Desk::matchesPlan('identity','وضعیت بررسی مدارک را در پنل احراز هویت بدون وعده تأیید کنترل کنید.'));
+        self::assertFalse(Desk::matchesPlan('transfer','دسترس بودن سایت را با پاسخ موفق کنترل کنید.'));
+        self::assertTrue(Desk::matchesPlan('transfer','مقایسه طول بدنه HTML عادی و فشرده در مسیر شبکه همراه برای بررسی انتقال.'));
+    }
+
+    public function test_queue_words_inside_case_reviews_do_not_trigger_stock_statistics(): void
+    {
+        $f=new \ReflectionMethod(\App\Services\ArazOrg\Director::class,'queueQuery');
+        foreach (['آمار صف پشتیبانی چطور است؟','چند تیکت فوری باز است؟','How many support tickets are awaiting a reply?', 'تعداد پیش نویس تیکت را بگو'] as $s)
+            self::assertTrue($f->invoke(null,$s),$s);
+        foreach (['آمار صف نده. برای دو مورد تصمیم ارسال یا صبر بگو.','مشکل سایت مشتری و بررسی چند دستگاه را پیگیری کن.','سؤال مشتری درباره تعداد سرور است، آمار صف جای شاهد پرونده نیست.','بدون آمار صف، فقط آزمون تفکیک و شرط قبولی بده.','برای هر پرونده تصمیم ارسال و شاهد لازم را بگو.'] as $s)
+            self::assertFalse($f->invoke(null,$s),$s);
+    }
+
+    public function test_followup_classification_is_local_sanitized_and_nonsticky(): void
+    {
+        $this->openTicket(1,'technical','API 503 provider_paused marker-private-sample');
+        $this->message(1,'staff','اطلاعات مالی و فاکتور مخفی',true);
+        $this->message(1,'customer','چقدر زمان می‌برد؟');
+        $this->openTicket(2,'technical','در مرورگر خطای سایت ERR_TIMED_OUT دارم');
+        $this->openTicket(3,'technical','کنسول در مرورگر صفحه سیاه دارد');
+        $this->openTicket(4,'technical','API 503 provider_paused');
+        $this->message(4,'customer','سایت باز نمی‌شود');
+        $this->openTicket(5,'technical','ورود به پیشخوان وردپرس سایت در مرورگر کند است');
+        $this->openTicket(6,'technical','شماره پرداخت را پیوست کردم.');
+        $this->message(6,'customer','اینم تصویرش');
+        $w=$this->poll()['work'];
+        self::assertSame(['support'=>'availability','infra'=>'gateway'],$w[1]['plans']);
+        self::assertSame(['support'=>'review','infra'=>'web'],$w[2]['plans']);
+        self::assertSame('console',$w[3]['plans']['product']);
+        self::assertSame('web',$w[4]['plans']['infra']);
+        self::assertSame(['support'=>'login','infra'=>'wp'],$w[5]['plans']);
+        self::assertSame('billing',$w[6]['plans']['finance']);
+        self::assertStringNotContainsString('marker-private-sample',json_encode($this->state));
+        self::assertTrue(Desk::matchesPlan('remote','RDP login desktop interaction'));
+        self::assertFalse(Desk::matchesPlan('remote','RDP پورت باز است'));
+    }
+
+    public function test_customer_facts_are_separated_from_examples_and_attachments(): void
+    {
+        $m=new \ReflectionMethod(Director::class,'caseChecks');
+        $check=static fn($brief,$r)=>$m->invoke(null,"متن مشتری\nسلام، ".$r."\nبررسی داخلی\nآزمون تیم داخلی با معیار پذیرش",['case_brief'=>$brief],
+            ['faithful'=>true,'answers_request'=>true,'feasible'=>true]);
+        $ticket='تصویر را قبلاً فرستاده است. هر دو تلاش ناموفق و برگشت بانکی معلوم نیست.';
+        self::assertFalse($check($ticket,'امکان پرداخت با تتر وجود دارد.')['faithful']);
+        self::assertFalse($check($ticket,'Pay with USDT.')['faithful']);
+        self::assertFalse($check($ticket,'لطفا تصویر رسید را ارسال کنید.')['feasible']);
+        self::assertFalse($check($ticket,'مبلغ به حساب شما برگردانده شد.')['faithful']);
+        self::assertTrue($check($ticket,'وضعیت برگشت وجه هنوز مشخص نیست.')['faithful']);
+        self::assertTrue($check('امکان پرداخت با تتر وجود دارد.','امکان پرداخت با تتر وجود دارد.')['faithful']);
+        self::assertFalse($check('امکان پرداخت با تتر وجود دارد.','پرداخت با تتر تایید شد.')['faithful']);
+        self::assertTrue((new \ReflectionMethod(Director::class,'ticketDraft'))->invoke(null,'برای بازنویسی پاسخ تیکت، متن مشتری زیر دویست نویسه و آزمون داخلی جداگانه.'));
+    }
+
+    public function test_hourly_start_has_no_implicit_debit_and_numbers_are_checked(): void
+    {
+        $b='سرور ساعتی با اعتبار آزاد ۱۰۰۰۰۰ تومان، هزینه ساعت اول ۱۰۰۰۰ تومان و ذخیره نگهداری ۱۲۰۰۰۰ تومان.';
+        $m=new \ReflectionMethod(Director::class,'startExample');
+        self::assertSame(['minimum_irt'=>130000,'shortfall_irt'=>30000],$m->invoke(null,$b));
+        self::assertNull($m->invoke(null,str_replace('تومان','ریال',$b)));
+        self::assertNull($m->invoke(null,$b.' اعتبار آزاد ۳ تومان'));
+        $run=static fn($r)=>(new \ReflectionMethod(Director::class,'caseChecks'))->invoke(null,
+            "متن مشتری\nسلام، ".$r."\nبررسی داخلی\nآزمون تیم داخلی با معیار قبول",['case_brief'=>$b],['faithful'=>true])['faithful'];
+        self::assertTrue($run('حداقل ۱۳۰٬۰۰۰ تومان لازم است. کسری ۳۰٬۰۰۰ تومان است و ذخیره کسر نمی شود.'));
+        self::assertFalse($run('حداقل ۱۲۰۰۰۰ تومان است. کسری ۲۰۰۰۰ تومان.'));
+        self::assertFalse($run('حداقل ۱۳۰۰۰۰ تومان است. کسری ۳۰۰۰۰ تومان است. ذخیره نگهداری کسر می شود.'));
+    }
+
+    public function test_identity_and_numbered_questions_preserve_independent_billing_evidence(): void
+    {
+        $this->openTicket(1,'technical','برای احراز هویت، مبلغ واریز کرده ام و رسید دارم.');
+        $this->openTicket(2,'technical','1. VPS 2. billing page shows my payment. Can you check this?');
+        $this->openTicket(3,'technical','What is the status of the API 503?');
+        $this->message(3,'customer','How long will it take?');
+        $w=$this->poll()['work'];
+        foreach ([1,2] as $i) self::assertSame('billing',$w[$i]['plans']['finance']);
+        self::assertSame('availability',$w[3]['plans']['support']);
+        self::assertSame('gateway',$w[3]['plans']['infra']);
+    }
+
+    public function test_http_status_alone_is_not_delivery_and_login_test_includes_timing(): void
+    {
+        self::assertFalse(Desk::matchesPlan('web','DNS دامنه و گواهی HTTPS و صفحه کد ۲۰۰ دارد.'));
+        self::assertTrue(Desk::matchesPlan('web','از دو مسیر DNS و TLS در HTTPS بررسی و محتوای فایل با هش مرجع تطبیق داده شود.'));
+        self::assertFalse(Desk::matchesPlan('wp','HTTPS صفحه ورود باز شد.'));
+        self::assertTrue(Desk::matchesPlan('wp','زمان پاسخ و محتوای صفحه ورود و صفحه اصلی در HTTPS بررسی شود.'));
+    }
 }
