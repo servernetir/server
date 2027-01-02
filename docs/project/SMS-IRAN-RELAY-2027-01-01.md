@@ -27,11 +27,26 @@ Likely cause, not proven: replies from Germany to our Iranian network are lost, 
 This can return while the path is broken. Options for the owner:
 
 1. Ask the Iranian data centre and the German provider about packet loss from Germany to our Iranian network. This is the root.
-2. Limit the number of simultaneous HTTPS connections from that network on the German host, so it cannot take all slots.
+2. Free lost connections sooner on the German host. See the mechanism below.
 
 ### Recovery
 
 At 20:45 UTC, n8n answered the German host normally again (200 in 0.3 seconds) and only 1 of 21 open HTTPS connections came from our Iranian network. The last recorded SMS failure was at 19:06 UTC, which makes 61 since 00:15 UTC. We changed nothing. The cause of the packet loss is not known, so it can happen again. The unconfirmed messages were not resent.
+
+### Mechanism, seen on 2 January at 00:45 UTC
+
+The loss was back on the path to our Iranian network, although n8n still answered and the website was fast. 117 of 132 open HTTPS connections came from that network. 102 of them had data that was never confirmed. In 91 connections exactly the TLS handshake (4096 bytes) had arrived and the reply after it was being sent again and again, some for up to nine minutes.
+
+The callers seen on the Iranian node are regular agents: the country agent, the port forwarding agent and the studio guest worker. Each call is short. When the reply is lost the caller gives up, but Apache keeps the connection until its own timeout. New calls keep coming, so the slots fill up. That connects the packet loss to the website outage.
+
+Large replies vanish just after a complete TLS handshake while the handshake itself passes. The data centre can use this to look for filtering or a faulty device on the route.
+
+Prevention needs root on the German server, which our management connection does not have:
+
+- Apache `TimeOut` in WHM, Apache Configuration, Global Configuration: a lower value such as 60 seconds frees lost connections sooner.
+- A higher `Max Request Workers` gives more room, within the server's memory.
+
+The current values could not be read from the application account.
 
 ## The change
 
