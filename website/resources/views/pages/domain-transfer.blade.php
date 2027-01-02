@@ -19,6 +19,7 @@
       ? trans('domain-transfer') : [];
   $L = fn (string $k) => $localCopy[$k] ?? lc($c[$k] ?? []);
   $isFa = app()->getLocale() === 'fa';
+  $continuity = $c['continuity'][app()->getLocale()] ?? $c['continuity']['en'];
   $n    = fn ($v) => $isFa ? fa_num((string) $v) : (string) $v;
 
   $signedIn = auth('customer')->check();
@@ -124,6 +125,14 @@
         <li>{!! preg_replace('~\*\*(.+?)\*\*~u', '<b>$1</b>', e($h)) !!}</li>
       @endforeach
     </ul>
+
+    <h2 class="sec-title" style="margin-top:64px">{{ $continuity[0] }}</h2>
+    <div class="dt-card">
+      <p>{{ $continuity[1] }}</p>
+      <p>{{ $continuity[2] }}</p>
+      <p><a href="{{ lroute('hub.dns') }}">{{ $continuity[3] }}</a> ·
+        <a href="https://www.icann.org/en/contracted-parties/accredited-registrars/resources/domain-name-transfers/inter-registrar-transfer-information" rel="noopener noreferrer">{{ $continuity[4] }}</a></p>
+    </div>
 
     {{-- ══ پرسش‌ها ══ --}}
     <h2 class="sec-title" style="margin-top:64px">{{ $L('faq') }}</h2>
