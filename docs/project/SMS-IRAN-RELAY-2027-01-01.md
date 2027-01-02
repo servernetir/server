@@ -41,6 +41,8 @@ The callers seen on the Iranian node are regular agents: the country agent, the 
 
 Large replies vanish just after a complete TLS handshake while the handshake itself passes. The data centre can use this to look for filtering or a faulty device on the route.
 
+The same symptom also affects ArvanCloud's API, which is on a different Iranian network. At 12:46 UTC on 2 January, two of three requests completed TLS and then got no answer, while three other Iranian sites answered every time. The Arvan traffic meter recorded 178 failed readings on 1 and 2 January and inferred no charge for them. The fault is therefore more likely on the German server's route or address than only in our own data centre. This also weakens the case for the relay below: a host on another Iranian network is not certain to be reachable, so its readiness must be watched for several days first.
+
 Prevention needs root on the German server, which our management connection does not have:
 
 - Apache `TimeOut` in WHM, Apache Configuration, Global Configuration: a lower value such as 60 seconds frees lost connections sooner.
