@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Select a transport for the existing Flow hostname. Only anonymous readiness
@@ -16,6 +17,7 @@ final class FlowRoute
     private const EDGES = ['104.21.64.202', '172.67.136.53'];
     private const KEY = 'flow:route:v2';
     private const LAST_EDGE = 'flow:recent-edge:v2';
+    private const RELAY = 'flow:relay:v1';
 
     public static function options(string $url): array
     {
@@ -27,6 +29,34 @@ final class FlowRoute
             return self::resolve(self::select(...));
         } catch (\Throwable) {
             return [];
+        }
+    }
+
+    /**
+     * The reviewed relay in Iran, only when no known route to n8n answers and the relay says n8n is ready.
+     * Null keeps the normal URL. Call this after options(), which fills the route cache on success.
+     */
+    public static function relayFor(string $url, ?string $relay): ?string
+    {
+        if (!app()->environment('production') || !str_starts_with($url, self::ORIGIN.'/')
+            || !is_string($relay) || !preg_match('~^https://[a-z0-9.-]+/[A-Za-z0-9/_.-]+$~D', $relay)) {
+            return null;
+        }
+        try {
+            if (in_array(Cache::get(self::KEY), ['direct', ...self::EDGES], true)) {
+                return null;
+            }
+            if (Cache::get(self::RELAY) === $relay) {
+                return $relay;
+            }
+            $ready = Http::acceptJson()->withoutRedirecting()->connectTimeout(2)->timeout(4)->get($relay);
+            if ($ready->status() !== 200 || $ready->json('status') !== 'ok') {
+                return null;
+            }
+            Cache::put(self::RELAY, $relay, 30);
+            return $relay;
+        } catch (\Throwable) {
+            return null;
         }
     }
 

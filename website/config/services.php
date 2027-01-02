@@ -273,6 +273,8 @@ return [
         'n8n_relay' => [
             'url' => env('SMS_RELAY_N8N_URL', 'https://flow.servernet.cloud/webhook/servernet-sms-relay'),
             'secret' => env('SMS_RELAY_N8N_SECRET', env('BALE_OTP_RELAY_SECRET', env('BALE_SMS_RELAY_SECRET'))),
+            // HTTPS address of relay/flow-relay.php on our own host in Iran. Empty keeps today's behaviour.
+            'fallback_url' => env('SMS_RELAY_N8N_FALLBACK_URL'),
         ],
 
         // جایگزین — اگر روزی از آی‌پی‌پنل رفتیم
